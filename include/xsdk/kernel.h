@@ -868,6 +868,9 @@ void XamLoaderLaunchTitle(const char *path, uint32_t flags);
 // The data the next title is started with (xam_info.cc:247-255).
 uint32_t XamLoaderSetLaunchData(const void *data, uint32_t size);
 void XamLoaderTerminateTitle(void);
+// Counts as input for the console's auto-off and screen dimming, which go by the time since the last input
+// (xenia:src/xenia/kernel/xam/xam_input.cc, a stub there; no arguments).
+void XamResetInactivity(void);
 // A listener for the notification areas whose bits mask sets, an area being bits 25-30 of a notification's id; its
 // handle, or 0 (xenia:src/xenia/kernel/xam/xam_notify.cc:21-41, xnotifylistener.h:25-32).
 HANDLE XamNotifyCreateListener(uint64_t mask, uint32_t max_version);

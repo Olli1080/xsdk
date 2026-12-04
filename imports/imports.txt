@@ -150,6 +150,7 @@ xam.xex       0x04B  NetDll_XNetGetEthernetLinkStatus
 xam.xex       0x04E  NetDll_XNetGetOpt
 xam.xex       0x191  XamInputGetState
 xam.xex       0x192  XamInputSetState
+xam.xex       0x1A1  XamResetInactivity
 xam.xex       0x1A4  XamLoaderLaunchTitle
 xam.xex       0x1A6  XamLoaderSetLaunchData
 xam.xex       0x1A7  XamLoaderGetLaunchDataSize
