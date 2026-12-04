@@ -40,8 +40,10 @@ set(BUILD_SHARED_LIBS OFF CACHE BOOL "Build shared libraries")
 # pthreads are libxsdk's; FindThreads's probe also calls pthread_atfork and pthread_exit, which it doesn't have.
 set(CMAKE_HAVE_LIBC_PTHREAD 1)
 
-# Only the toolchain's own headers and libraries, never the host's.
-set(CMAKE_FIND_ROOT_PATH "${XSDK_TOOLCHAIN}/powerpc-xsdk-elf")
+# Only the toolchain's own headers and libraries, never the host's. Appended, not set: CMake reads a toolchain file
+# more than once, and a toolchain that chainloads this one (vcpkg's) adds its own root before the second read.
+list(APPEND CMAKE_FIND_ROOT_PATH "${XSDK_TOOLCHAIN}/powerpc-xsdk-elf")
+list(REMOVE_DUPLICATES CMAKE_FIND_ROOT_PATH)
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
 set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
