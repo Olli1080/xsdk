@@ -22,6 +22,8 @@ enum {
 	D1GRPH_Y_END = 0x184E,
 	DC_LUT_RW_MODE = 0x1921,
 	DC_LUT_RW_INDEX = 0x1922,
+	// Each write sets the entry at DC_LUT_RW_INDEX, 10 bits a channel, and moves the index on (radeon:avivo_crtc_load_lut).
+	DC_LUT_30_COLOR = 0x1925,
 	DC_LUT_WRITE_EN_MASK = 0x1927,
 	DC_LUT_AUTOFILL = 0x1928,
 	DC_LUTA_CONTROL = 0x1930,
@@ -49,6 +51,7 @@ enum {
 	AUTOFILL_TIMEOUT_MS = 100,
 	AUTOFILL_DONE = 2,
 	LUT_ALL_CHANNELS = 7,
+	LUT_ENTRIES = 256,
 	WIDTH_720P = 1280,
 	HEIGHT_720P = 720,
 	SCALE_ONE_LOG2 = 24,
@@ -107,6 +110,8 @@ static uint32_t output_width;
 static uint32_t output_height;
 // The size of the surface shown, while scaling: the front buffer's, or XAM's while the Guide shows.
 static DisplaySize shown_size;
+// Set once the LUT passes colours through, after the title's first surface has taken.
+static bool lut_filled;
 
 // libxenon's autofill of a linear ramp; the screen stays black without it (libxenon:drivers/xenos/xenos.c:419-424).
 static NTSTATUS fill_lut(void)
@@ -121,6 +126,32 @@ static NTSTATUS fill_lut(void)
 			return STATUS_IO_TIMEOUT;
 		(void)xsdk_thread_sleep(1);
 	}
+	return STATUS_SUCCESS;
+}
+
+// A LUT of zeros, the state titles start in, which holds the screen black whatever the surface holds.
+static void blank_lut(void)
+{
+	gpu_registers[DC_LUTA_CONTROL] = 0;
+	gpu_registers[DC_LUT_RW_MODE] = 0;
+	gpu_registers[DC_LUT_WRITE_EN_MASK] = LUT_ALL_CHANNELS;
+	gpu_registers[DC_LUT_RW_INDEX] = 0;
+	for (uint32_t i = 0; i < LUT_ENTRIES; i++)
+		gpu_registers[DC_LUT_30_COLOR] = 0;
+}
+
+// At title start the display scans XAM's surface at address 0, whatever memory holds there, and only the black LUT keeps
+// it off the screen; so the LUT fills once the title's own surface has taken, not when the display opens.
+static NTSTATUS fill_lut_once(NTSTATUS shown)
+{
+	if (!NT_SUCCESS(shown) || lut_filled)
+		return shown;
+	const NTSTATUS status = fill_lut();
+	if (!NT_SUCCESS(status)) {
+		xsdk_log_write("display: the LUT autofill didn't finish: 0x%08X", (unsigned)status);
+		return status;
+	}
+	lut_filled = true;
 	return STATUS_SUCCESS;
 }
 
@@ -218,11 +249,7 @@ NTSTATUS xsdk_display_open(XsdkDisplayMode mode, uint32_t *width, uint32_t *heig
 		xsdk_log_write("display: no display controller");
 		return STATUS_NOT_SUPPORTED;
 	}
-	const NTSTATUS status = fill_lut();
-	if (!NT_SUCCESS(status)) {
-		xsdk_log_write("display: the LUT autofill didn't finish: 0x%08X", (unsigned)status);
-		return status;
-	}
+	lut_filled = false;
 	old_surface = (Surface){
 		.address = gpu_registers[D1GRPH_PRIMARY_SURFACE_ADDRESS],
 		.pitch = gpu_registers[D1GRPH_PITCH],
@@ -302,7 +329,7 @@ NTSTATUS xsdk_display_show(uint32_t address, uint32_t pitch_pixels)
 	assert(is_open);
 	const Surface surface = { .address = address, .pitch = pitch_pixels, .x_end = pitch_pixels, .y_end = mode_height };
 	if (!scaling)
-		return apply(&surface);
+		return fill_lut_once(apply(&surface));
 	DisplaySize size = { .pitch = pitch_pixels, .width = WIDTH_720P, .height = mode_height };
 	memcpy(size.scaler, new_scaler, sizeof size.scaler);
 	return xsdk_display_show_sized(address, &size);
@@ -317,14 +344,14 @@ NTSTATUS xsdk_display_show_sized(uint32_t address, const DisplaySize *size)
 		write_scaler(size->scaler);
 	shown_size = *size;
 	if (scaler_applied)
-		return apply(&surface);
+		return fill_lut_once(apply(&surface));
 	// Not at open, while XAM's 640x480 surface still shows: the scaler changes with the first 1280x720 surface.
 	write_scaler(size->scaler);
 	scaler_applied = true;
 	const NTSTATUS status = apply(&surface);
 	// So a vblank callback set next doesn't read the line counter on the old scale (docs/HARDWARE.md).
 	wait_for_scaler(size->height);
-	return status;
+	return fill_lut_once(status);
 }
 
 void xsdk_display_flip_sized(uint32_t address, const DisplaySize *size)
@@ -349,6 +376,10 @@ void xsdk_display_close(void)
 {
 	if (!is_open)
 		return;
+	// Black first, as at title start, so XAM's surface at address 0 doesn't show until the next title fills the LUT.
+	if (lut_filled)
+		blank_lut();
+	lut_filled = false;
 	if (scaler_applied)
 		write_scaler(old_scaler);
 	(void)apply(&old_surface);
