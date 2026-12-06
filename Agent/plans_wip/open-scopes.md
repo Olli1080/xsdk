@@ -1,5 +1,8 @@
 # Open scopes and backlog
 
+Milestones 65 to 67, 71 to 73, 77 and 78 are **unconfirmed**: their state is derived from scope documents and `git log`, and the user
+could not confirm it (2026-12-06). Milestones 43, 59, 60, 62, 74 to 76 have no documents in the repository, and their status is unknown.
+
 Read from `SCOPE.md` §4, `docs/scope/*.md` and `TODO.md` on 2026-12-06. Statuses are as those documents record them; check the
 document and `git log --grep='milestone NN'` before acting.
 

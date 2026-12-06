@@ -43,7 +43,7 @@ Every claim about the kernel, the XEX format or Xenos needs evidence, and the co
   `Nop`), `xam_net.cc:542-546` (`XNetDnsLookup` is a stub), `xevent.cc:65-68` (pulse on the host event), `xobject.cc:290-298`
   (`WaitAll` returns success), `xthread.cc:717-736` (priority in five bands), `ppc_emit_control.cc:418` (`mcrf`) and
   `ppc_emit_alu.cc:916` (`rldicx`) both `XEINSTRNOTIMPLEMENTED`, `xboxkrnl_io_info.cc:170` (rename class handled as a size only).
-  **libxenon** was fetched the same way from `github.com/Free60Project/libxenon` (HEAD `f6e99c5`, 2026-06-17; chosen because its
+  **libxenon** was fetched the same way from `github.com/Free60Project/libxenon` (HEAD `f6e99c5`, 2026-06-17, **the state checked**; older states may differ, as the commit the project used is not recorded; chosen because its
   `libxenon/drivers/xenos/` layout matches the citations' `reference/libxenon/libxenon/` root; the commit the project used is not
   recorded, so line numbers could have drifted, but these matched): `xe.c:240-247` (microcode readback loop through register
   0x07E8, 0x900 words), `xe.c:21-23` (ring sizes), `xe.c:336` (`Xe_pSetup`), `xe.c:398` (`Xe_pGInit0`), `xe.c:750` (`Xe_pUnlock`),

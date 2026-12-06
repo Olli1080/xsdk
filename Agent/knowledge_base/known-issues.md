@@ -41,7 +41,7 @@ overflows; ending under the Guide; Xenia's differences.
   (`SCOPE.md` itself stops listing at 61).
 - `docs/PARITY.md` states it is out of date wherever `SCOPE.md` or `TODO.md` disagree with it.
 - `results/2026-10-20-milestone-55/README.md` says M55 is not console-ready; the later acceptance folder records the pass.
-- `docs/scope/` has no document for milestones 43, 59, 60, 62, 74, 75, 76 (and 1 to 35 live in `SCOPE.md`).
+- `docs/scope/` has no document for milestones 43, 59, 60, 62, 74, 75, 76: no documents in the repo, status unknown (1 to 35 live in `SCOPE.md`).
 
 ## Milestone 79's findings
 

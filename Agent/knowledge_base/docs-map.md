@@ -30,7 +30,7 @@ xsdk documents itself heavily. **Link to these; don't copy them.** Paths are rel
 ## `docs/scope/`: milestone documents
 
 Milestones **1 to 35** are only in `SCOPE.md` §4. These files exist (checked 2026-12-06); numbers **43, 59, 60, 62, 74, 75, 76 have
-no document** and no mention elsewhere in the repository. Do not invent them. Status is as each document and `SCOPE.md` record it; see
+no document in the repository, and their status is unknown** (the user does not know either; not "never created"). Do not invent them. Status is as each document and `SCOPE.md` record it; see
 [../project_state/milestones.md](../project_state/milestones.md).
 
 | Group | Files |

@@ -14,7 +14,7 @@ commits, what was left out) and link it below.
 | Milestones 36 to 39, 41, 44 to 58 | [docs/scope/](../../docs/scope/) `36-` to `58-` (not 40, 42) | "Agreed and done" lines in `SCOPE.md` §4; `results/*milestone-NN*` |
 | Standing scope: networking (sockets, TLS 1.2) | [docs/scope/networking.md](../../docs/scope/networking.md) | done 2026-10-14; HARDWARE.md "Sockets in xsdk", "TLS 1.2 through Mbed TLS" |
 | Milestones 61, 63, 64, 70 | `61-fast3d`, `63-homebrew-store`, `64-starship-rom-extraction`, `70-mono` | commits "Record milestone N on the console ..."; HARDWARE.md 2026-10-22 to 25, 2026-10-31 |
-| Milestone 77 steps 1 to 4, 78 steps 1 and 2 (exFAT) | `77-exfat`, `78-exfat-hdd` | commits of 2026-11-14 to 16; `results/2026-11-1*` (steps beyond these: read the documents) |
+| Milestone 77 steps 1 to 4, 78 steps 1 and 2 (exFAT; **unconfirmed**, derived from documents and git log) | `77-exfat`, `78-exfat-hdd` | commits of 2026-11-14 to 16; `results/2026-11-1*` (steps beyond these: read the documents) |
 | Milestone 79 step 1 (inventory) and the step 2 spike | [79-cpp-library.md](../../docs/scope/79-cpp-library.md) | `results/2026-12-06-milestone-79-step-*` |
 
 Status rules: "done" means the scope document or SCOPE.md says so, or a "recorded on the console" commit exists; the full table with

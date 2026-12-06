@@ -10,7 +10,7 @@
    `C:\Code\xbox360_games\tools\xsdk` = `/mnt/c/Code/xbox360_games/tools/xsdk`. The parent project's notes say the instance
    keeps a clone at `/root/xsdk`, the toolchain at `/root/xsdk-gcc` and the work folder at `/root/xsdk-gcc-work`; A read-only look
    on 2026-12-06 confirmed it, and found `/root/xsdk` at an older commit than this checkout
-   ([../project_state/environment.md](../project_state/environment.md)). Read-only means `ls`, `--version`, `grep`; the toolchain
+   ([../project_state/environment.md](../project_state/environment.md)); that clone stays at `28ef67f`, and does not build this tree, until it is updated after the milestone 79 rebuild. Read-only means `ls`, `--version`, `grep`; the toolchain
    rebuild running there must not be disturbed. Where CLAUDE.md
    and this differ, CLAUDE.md is the rule, and this is the translation for this machine.
 3. **Don't build while another session builds.** Two builds in one tree, or a toolchain rebuild under a running `make`,

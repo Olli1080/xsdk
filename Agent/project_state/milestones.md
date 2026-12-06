@@ -3,7 +3,10 @@
 Sources: `SCOPE.md` §4 (milestones 1 to 61 and the standing scopes), `docs/scope/` (36 to 79), `README.md` ("every milestone ... up to
 58 has passed on the console as of 2026-10-21, but for 40 ... and 42"), `git log --grep`, and the results folders. **Status below
 is what those documents say; I did not re-verify any console result.** Where a document is silent the cell says so. Numbers
-**43, 59, 60, 62, 74, 75, 76** have no document anywhere in the repository.
+**43, 59, 60, 62, 74, 75, 76** have no documents in the repository, and their status is unknown (the user does not know either).
+
+**Unconfirmed:** the state of milestones 65 to 67, 71 to 73, 77 and 78 below is derived from their scope documents and `git log` only; the
+user could not confirm it (2026-12-06). Treat each as "unconfirmed".
 
 Legend: *done* = the document or SCOPE.md says "done" or records a console run; *scoped* = agreed or proposed, no console result recorded in the
 document; evidence column gives the HARDWARE.md section or results folder to read.
@@ -55,15 +58,15 @@ Standing scopes with their own documents: `networking` (done 2026-10-14) and `sh
 |---|---|---|
 | 63 | `63-homebrew-store` | HARDWARE.md sections "Zero runs in a .xex" to "Launching, and the store updating itself" (2026-10-24) |
 | 64 | `64-starship-rom-extraction` | recorded on the console 2026-10-25 (commit "Record milestone 64 on the console") |
-| 65, 66, 67 | RetroArch/XMB; PPSSPP; Flycast with PowerPC recompilers | scoped 2026-10-25/26; each has one scoping commit here; the work is in other repositories |
+| 65, 66, 67 | RetroArch/XMB; PPSSPP; Flycast with PowerPC recompilers | **unconfirmed**; scoped 2026-10-25/26; each has one scoping commit here; the work is in other repositories |
 | 68 | `68-gamecube` | agreed 2026-10-26; GameCube machine and recompiler |
 | 69 | `69-usb-ethernet` | agreed 2026-10-28; a USB Ethernet adapter, in the end as a plugin that DashLaunch loads |
 | 70 | `70-mono` | agreed 2026-10-30; console run recorded (commit "Record milestone 70's console run") |
-| 71 | `71-gamecube-static-recompiler` | agreed 2026-11-02; **paused** (milestone 73's text) |
-| 72 | `72-thp-movies` | proposed 2026-11-03 |
-| 73 | `73-colosseum-native` | proposed and agreed as proposed 2026-11-03 |
-| 77 | `77-exfat` | agreed 2026-11-13; steps 1 to 4 committed (module from the NAND at boot, 2026-11-14); formatter step in `exfat_format` |
-| 78 | `78-exfat-hdd` | agreed 2026-11-15; step 1 and 2 committed 2026-11-16 (content partition mounted exFAT; format from a title) |
+| 71 | `71-gamecube-static-recompiler` | **unconfirmed**; agreed 2026-11-02; **paused** (milestone 73's text) |
+| 72 | `72-thp-movies` | **unconfirmed**; proposed 2026-11-03 |
+| 73 | `73-colosseum-native` | **unconfirmed**; proposed and agreed as proposed 2026-11-03 |
+| 77 | `77-exfat` | **unconfirmed**; agreed 2026-11-13; steps 1 to 4 committed (module from the NAND at boot, 2026-11-14); formatter step in `exfat_format` |
+| 78 | `78-exfat-hdd` | **unconfirmed**; agreed 2026-11-15; step 1 and 2 committed 2026-11-16 (content partition mounted exFAT; format from a title) |
 | **79** | `79-cpp-library` | **in progress**: [current-work.md](current-work.md) |
 
 For how far 65 to 73 and 77/78 actually got, read their documents and `git log --grep='milestone NN'`; the "recorded on the
