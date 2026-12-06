@@ -6,7 +6,7 @@ don't copy**: the repository's own files stay the source.
 | File | What it covers |
 |---|---|
 | [docs-map.md](docs-map.md) | The root files, `docs/`, and the `docs/scope/` milestone documents by group (and which milestone numbers have none) |
-| [hardware-md-index.md](hardware-md-index.md) | `docs/HARDWARE.md` (5,447 lines, 218 sections) by topic with line numbers |
+| [hardware-md-index.md](hardware-md-index.md) | `docs/HARDWARE.md` and `docs/hardware/` (218 sections in 19 topic files) by topic |
 | [results-folder.md](results-folder.md) | `results/`: naming, contents, how to add a run |
 | [tests-probes-and-breaks.md](tests-probes-and-breaks.md) | The test title, probes, check titles, host checks and the deliberate breaks |
 | [xenos-toolchain-and-reference.md](xenos-toolchain-and-reference.md) | `tools/toolchain/` (GCC build) vs `xenos-toolchain/` (xost); what must stay out of git |

@@ -24,7 +24,7 @@ xsdk documents itself heavily. **Link to these; don't copy them.** Paths are rel
 | [docs/GUIDE.md](../../docs/GUIDE.md) | 660 | The calls by task, with the sample for each: a title's life, GPU memory, shaders, textures and targets, recordings, text, threads, JIT pages, files, sockets, downloading, launching, input/audio, saves and XAM, settings, plugins, porting POSIX calls |
 | [docs/PITFALLS.md](../../docs/PITFALLS.md) | 143 | What breaks on the console and not on a PC or Xenia: big-endian data, plain stores to GPU memory, constants in groups of four, 64 KiB GPU allocations, mutex after free, sleeps twice as long, open files can't be removed, absolute POSIX paths, floats at unaligned addresses, LR, stack overflows, ending under the Guide |
 | [docs/PARITY.md](../../docs/PARITY.md) | 275 | What a title gets today vs the XDK, area by area, with the test that proves it. "Where it and SCOPE.md/TODO.md disagree, they win" |
-| [docs/HARDWARE.md](../../docs/HARDWARE.md) | 5447 | Console results, 218 sections: see [hardware-md-index.md](hardware-md-index.md) |
+| [docs/HARDWARE.md](../../docs/HARDWARE.md) | 322 | Index of the console results, 218 sections; the text is in `docs/hardware/` (19 files, each under 400 lines): see [hardware-md-index.md](hardware-md-index.md) |
 | `docs/scope/` | 46 files | The text of SCOPE.md sections 2 and 3 (`sdk-layer.md`, `gpu-layer.md`) and milestones 1 to 35 (`milestones-*.md`), one document per milestone from 36 on, plus standing scopes (below) |
 
 ## `docs/scope/`: milestone documents
