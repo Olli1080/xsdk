@@ -6,7 +6,7 @@ POSIX layer on the kernel's imports (`src/`), a GPU layer that drives Xenos dire
 title and probes (`tests/`), samples, plugins and Python host tools. C17 (GNU) and C++23 for console code, PowerPC assembly, Python
 3.11+ (standard library only). This is the user's fork (branch `xbstore`), the `tools/xsdk` submodule of the XbStore project.
 
-**Start here:** [Agent/summary.md](Agent/summary.md) (policies, knowledge base, project state, plans). **[CLAUDE.md](CLAUDE.md) holds
+**Start here:** [Agent/summary.md](Agent/summary.md) (policies, knowledge base, project state, plans), and [docs/HANDOFF.md](docs/HANDOFF.md) for the state of 2026-12-06 and getting running on a new machine. **[CLAUDE.md](CLAUDE.md) holds
 the working rules and is authoritative**; [CODE_GUIDELINES.md](CODE_GUIDELINES.md) the code rules; [SCOPE.md](SCOPE.md) the agreed scope.
 
 The rules that matter most (details in [Agent/agent_policies/summary.md](Agent/agent_policies/summary.md)):

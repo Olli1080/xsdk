@@ -10,6 +10,7 @@ xsdk documents itself heavily. **Link to these; don't copy them.** Paths are rel
 | [CLAUDE.md](../../CLAUDE.md) | 85 | Working rules and Xenia's known blind spots. **Authoritative for agents** |
 | [CODE_GUIDELINES.md](../../CODE_GUIDELINES.md) | 188 | Code rules: principles, build, formatting, naming, errors, hot path, comments, testing, commits, ports |
 | [SCOPE.md](../../SCOPE.md) | 285 | Goal, constraints, sources, §1 xost, then an index: §2 SDK layer and §3 Xenos layer (subsections, text in `docs/scope/sdk-layer.md`, `gpu-layer.md`), §4 milestones (1 to 35 in `docs/scope/milestones-*.md`, 36 on one file each), questions, risks, references. Section and milestone numbers are unchanged, so "SCOPE.md section 2.3" still resolves |
+| [docs/HANDOFF.md](../../docs/HANDOFF.md) | 154 | State of 2026-12-06: git state (unpushed), what exists only on the old machine, getting running on a new PC, the console runs owed, milestone 79 by step |
 | [TODO.md](../../TODO.md) | 255 | Items left over or put off; "none is scoped or started; each needs agreeing before work begins". Sections: Runtime and display, Toolchain, GPU features left out of 11 to 18, GPU gaps, Costs measured but not chased, Tried and reverted, Questions the console hasn't answered |
 | [README.md](../../README.md) | 116 | What xsdk is, status, features, build/test in short, layout, related projects (vulkan4xenon, ported libraries) |
 | [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) | 102 | BSD-3 notices for libxenon/Xenia code in every title, and the toolchain's licences |

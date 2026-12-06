@@ -22,7 +22,8 @@ heavily, so these files are a map and a set of rules that point to those documen
 
 - "May I do this?" (build, commit, scope a feature, touch a file) → [agent_policies/summary.md](agent_policies/summary.md)
 - "How do I build or run it?" → [project_state/commands.md](project_state/commands.md)
-- "Is another session working here?" → [project_state/current-work.md](project_state/current-work.md), then `git status`
+- "Where does the work stand, and how do I get running on another machine?" → [../docs/HANDOFF.md](../docs/HANDOFF.md), then
+  [project_state/current-work.md](project_state/current-work.md) and `git status`
 - "Which milestone covers this, and how far did it get?" → [project_state/milestones.md](project_state/milestones.md)
 - "Where is X in the source?" → [project_state/source-areas.md](project_state/source-areas.md)
 - "What did the console show about X?" → [knowledge_base/hardware-md-index.md](knowledge_base/hardware-md-index.md), then `results/`

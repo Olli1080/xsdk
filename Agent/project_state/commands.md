@@ -29,7 +29,8 @@ wsl.exe -d xbox360-dev --exec bash -c 'JOBS=32 /mnt/c/Code/xbox360_games/tools/x
   A rerun skips built stages and rebuilds those whose patch or options changed.
 - It ends with checks (calling convention, ABI version, float alignment, `__builtin___clear_cache`) and
   prints `done: <prefix>/bin/powerpc-xsdk-elf-gcc`.
-- **Do not run it while milestone 79's session is rebuilding the toolchain.**
+- **Do not run it while another toolchain rebuild is running** (two builds into one `$WORK` corrupt each other). The
+  milestone 79 rebuilds are done; the new machine's first run is `JOBS=<cores> bash tools/xsdk/tools/toolchain/build.sh`.
 
 ## 2. The SDK, the test title and the probes
 

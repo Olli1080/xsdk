@@ -1,5 +1,7 @@
 # Environment facts for this machine
 
+**This is the old machine** (a laptop); the work moved to a faster PC on 2026-12-06. What changes is in [../../docs/HANDOFF.md](../../docs/HANDOFF.md), sections 3 and 5.
+
 Checked 2026-12-06 by listing and reading; no build was run.
 
 | Thing | Value |

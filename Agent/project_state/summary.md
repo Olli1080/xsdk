@@ -16,7 +16,7 @@ the XbStore project.
 | [environment.md](environment.md) | This machine: WSL instances, what is and is not installed, what the console side needs |
 | [source-areas.md](source-areas.md) | One line per source area: `src/`, `include/`, `imports/`, `tests/`, `tools/`, plugins, samples, cmake, assets |
 | [milestones.md](milestones.md) | The milestone list 1 to 79, with documents, status as recorded and evidence |
-| [current-work.md](current-work.md) | **Milestone 79** (C++17 to C++23 library): committed state, and the uncommitted work another session has in the tree |
+| [current-work.md](current-work.md) | **Milestone 79** (C++17 to C++23 library): where steps 1 to 7 stand, the console runs owed; the full hand-off is [../../docs/HANDOFF.md](../../docs/HANDOFF.md) |
 
 Related: [../knowledge_base/docs-map.md](../knowledge_base/docs-map.md) (the repository's own documents),
 [../plans_wip/summary.md](../plans_wip/summary.md), [../plans_done/summary.md](../plans_done/summary.md).
