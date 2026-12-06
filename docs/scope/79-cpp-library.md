@@ -1,0 +1,143 @@
+# Milestone 79: the C++17 to C++23 library, whole
+
+Proposed on 2026-12-06, at the user's request: every library feature of C++17, C++20 and C++23 that libstdc++ (GCC
+15.3) has, working on the console or failing as the standard allows. Not agreed yet. Breaking xsdk's ABI is accepted
+(the user, 2026-12-06): a title links only against libraries built with the same toolchain, so the break reaches
+xsdk's own libraries and the ports, not the kernel or the XEX format.
+
+## Why
+
+Milestone 3 and docs/PARITY.md cover exceptions, RTTI, threads, atomics, `chrono`, `filesystem` and `format`, each
+checked by tests/test_cpp_*.cpp. `std::filesystem`'s check covers paths, `create_directory(ies)`, `directory_iterator`,
+`absolute`, `weakly_canonical`, `rename`, `exists`, `remove` and `remove_all` on a flat folder. What's known missing
+or broken:
+- **`off_t` is 32 bits** (TODO.md): `lseek`, `pread`, `pwrite`, `ftruncate`, `truncate` and `stat` stop at 2 GiB, and
+  with them `std::filesystem::file_size`, `resize_file`, `fseeko`, `ftello` and `seekg` on a `std::fstream`. xsdk
+  itself already keeps positions and sizes in 64 bits (src/file.c, `FileSlot::position`, `query_size`,
+  `xsdk_file_set_size`); only the POSIX signatures cut them. FATX holds files to just under 4 GiB, exFAT
+  (milestone 77) far larger.
+- **`remove_all` fails on a folder holding folders** (docs/GUIDE.md, "Files and paths"; TODO.md): `open` doesn't share
+  deleting, so the kernel refuses to delete a folder libstdc++ still holds open (gcc:libstdc++-v3/src/c++17/fs_dir.cc).
+- **`std::filesystem::space` has nothing behind it.** XbStore's client calls `statvfs` itself for that reason. The
+  likely cause, unverified until step 1: tools/toolchain/build.sh configures libstdc++ in its last GCC stage against
+  newlib's headers alone, before libxsdk exists, so configure's checks for `statvfs`, `getentropy`, `realpath`,
+  `lstat`, `utimensat`, `fchmodat`, `truncate` and the rest don't see what xsdk provides, and libstdc++ compiles those
+  features as unsupported.
+- **`std::mutex` leaks its critical section,** and a mutex locked after its memory is freed corrupts the heap
+  (TODO.md, "Mutexes holding their critical section").
+- **`__builtin___clear_cache` does nothing** for this target (TODO.md, "Toolchain").
+- **`std::stacktrace` gives addresses only** (SCOPE.md section 2.5; TODO.md).
+- **Never checked:** most of C++17's and C++20's platform-dependent library beyond the list above (step 1).
+
+## What it takes
+
+1. **The inventory.** The current toolchain's `bits/c++config.h` dumped and kept in results/, and a table in this file
+   of every C++17, C++20 and C++23 library feature that needs the platform, each with what it needs, libstdc++'s
+   configure macro, and its state before and after. At least:
+   - C++17: `std::filesystem`'s every operation; `<memory_resource>` (`synchronized_pool_resource` takes a
+     `shared_mutex`); `shared_mutex`, `shared_timed_mutex`, `timed_mutex`, `recursive_timed_mutex`; `std::async` with
+     `launch::async`; `<charconv>` for integers and `float`, `double` and `long double`; `std::random_device`;
+     over-aligned `new`; `hardware_destructive_interference_size`; `uncaught_exceptions`; the special maths functions;
+     the execution policies;
+   - C++20: `barrier`, `latch`, `counting_semaphore`; `osyncstream`; `chrono`'s calendar, time zones (tzdb),
+     `utc_clock`, `tai_clock`, `gps_clock` and `file_clock`; `atomic_ref`, `atomic<shared_ptr>`; `source_location`;
+   - C++23: `std::print` to a `FILE*` and to stdout; `<stacktrace>`; `<spanstream>`; `<stdfloat>`;
+     `move_only_function`, `std::generator`, `out_ptr`; formatting ranges.
+   Header-only features (`optional`, `variant`, `any`, `span`, `ranges`, `expected`, `mdspan`, `flat_map`, `bit`) get one
+   compile-and-run line each in the same check, as GCC's code for this target has been wrong before (`-fno-gcse`,
+   tools/toolchain/build.sh). What the target itself lacks, such as `std::float128_t` with libquadmath off, is listed
+   for the user to decide, not built.
+2. **The toolchain, rebuilt once with every ABI change** (tools/toolchain/build.sh, its patches):
+   - **`off_t` of 64 bits:** newlib-xsdk.patch makes `_off_t` and `_fpos_t` `long long` for this target, so
+     `struct stat`'s `st_size` and every offset are 64 bits; libxsdk's `lseek`, `pread`, `pwrite`, `ftruncate`,
+     `truncate`, `stat`, `fstat` and `statvfs` pass them whole. `size_t` and pointers stay 32 bits.
+   - **libstdc++ sees xsdk's POSIX layer:** the declarations xsdk's headers add (include/sys/statvfs.h and the rest)
+     go into the sysroot, by newlib-xsdk.patch, before the final GCC stage configures libstdc++. A cross configure
+     only compiles its checks, so the declarations are enough; libxsdk links in at each title's link as now.
+   - **`pthread_mutex_t` holds its critical section** (TODO.md): newlib-xsdk.patch makes the type that big, and
+     src/pthread.c stops `malloc`ing one on first lock.
+   - **`__clear_cache` flushes** through `dcbst`/`sync`/`icbi`/`isync`, as `xsdk_code_flush` does (gcc-xsdk.patch;
+     docs/scope/55-windows-threads-and-memory.md, decision 4).
+   - **A stale object can't link:** the ABI version goes into the ELF flags beside `EF_PPC_XSDK`, and the linker
+     refuses an object of another version, as it refuses another calling convention (binutils-xsdk.patch;
+     tools/toolchain/build.sh's check). An object built before this milestone would otherwise link and read a
+     32-bit `st_size` where the library writes 64.
+   - **Everything built anew:** libxsdk, the samples, xsdk_test and every library ported onto xsdk
+     (curl-xenon, mbedtls-xenon, imgui-xenon, SDL3 and the rest), wherever it's built.
+3. **`remove_all`:** a console probe first, as Xenia ignores share access (xenia:src/xenia/kernel/xboxkrnl/
+   xboxkrnl_io.cc:102-145): on `hdd:` (FATX), a FATX USB stick and an exFAT one (milestone 77), open a folder, delete
+   a file in it, then delete the folder while a handle is still open, with and without `FILE_SHARE_DELETE`. If the
+   kernel takes it, src/file.c opens with all three shares and src/path.c's removing, renaming and `unlinkat` too, as
+   a POSIX title expects (TODO.md, "A folder removed while it's open"). If not, `unlinkat` and `rmdir` close the
+   folder's handle in xsdk's directory streams first; which, the probe decides.
+4. **The rest of `std::filesystem`,** each behind its configure macro from step 1:
+   - `lstat` (as `stat`: there are no links) and `fstatat`, so `symlink_status` and `directory_entry` work;
+   - `utimensat` and `futimens`, so `last_write_time` sets times, in FATX's 2-second steps
+     (docs/HARDWARE.md, "FATX keeps no read-only attribute, milestone 70");
+   - `space` through `statvfs`; `resize_file`, `file_size` and `copy_file` past 4 GiB on exFAT;
+   - `permissions` as the owner's write bit, `EPERM` on FATX as `chmod` gives now;
+   - links (`create_symlink`, `create_hard_link`, `read_symlink`, `hard_link_count` 1): an `error_code` with
+     `ENOTSUP`, and the throwing forms throw `filesystem_error`, as the standard allows a file system without them;
+   - `temp_directory_path`: xsdk sets `TMPDIR` at start-up to a folder on `hdd:` named by the title ID, made on first
+     use (proposed decision 4).
+5. **Time zones:** libstdc++'s tzdb from a copy of the IANA data built into the library (`--with-libstdcxx-zoneinfo=
+   static`, if GCC 15.3 has it; step 1 says), so `locate_zone`, `zoned_time` and the leap seconds of `utc_clock` work
+   with no file on the console. `current_zone()` gives the console's zone: XAM's `GetTimeZoneInformation`
+   (milestone 54) names it in Win32's form, mapped to an IANA name by CLDR's windowsZones table, and to a fixed
+   `Etc/GMT±n` zone with the console's bias where the name isn't in it (proposed decision 5).
+6. **Names in `std::stacktrace`:** `elf2xex` writes `<title>.sym` beside the `.xex`, each function's start, size and
+   name, and the runtime reads it on the first `description()` and names frames from it, "name+offset". Source files
+   and lines are left out (proposed decision 6).
+7. **The execution policies run their algorithms serially,** as libstdc++ does without TBB, which the standard allows
+   (proposed decision 3). A oneTBB port for parallel ones on the 6 hardware threads is its own milestone, if the user
+   wants it.
+
+Left out, for the user to confirm: named locales beyond "C" and "C.UTF-8" (newlib's generic model; `std::locale
+("de_DE.UTF-8")` throws `runtime_error`); parallel execution policies (step 7); a native TLS model, which is speed, not
+a missing feature (TODO.md); source lines in stack traces; and whatever step 1 finds the target can't have.
+
+## Verification
+
+On the console, each check its own line in xsdk_test, each broken on purpose once:
+- **The inventory's table:** every feature in it has a check, or a line saying why it's left out.
+- **Large files:** a 4.5 GiB file on an exFAT stick and a 3.9 GiB one on `hdd:` written, then `file_size`, `seekg` to
+  near the end and a read there, `resize_file` down and up, the bytes added zero; `lseek` and `stat` give the same
+  sizes.
+- **`remove_all`:** a tree three folders deep with files at each level removed on `hdd:` and on a USB stick, nothing
+  left; a file another handle holds open still behaves as step 3's probe found.
+- **`space`** equals `statvfs`'s free bytes, and goes down by a written file's size.
+- **The rest of `filesystem`:** `last_write_time` set and read back to 2 s; `permissions` read-only gives `EPERM` on
+  FATX; `create_symlink` gives `ENOTSUP`; `copy_file` of a 5 GiB file on exFAT compares equal;
+  `temp_directory_path` exists and is writable.
+- **Threads:** two readers inside a `shared_mutex` at once and a writer alone; `timed_mutex::try_lock_for` times out
+  within 2 ms of its limit; `barrier`, `latch` and `counting_semaphore` across 6 threads; `osyncstream`'s lines from
+  6 threads never interleave; `synchronized_pool_resource` from 6 threads, the heap whole after.
+- **Mutexes:** 10,000 `std::mutex` created, locked and destroyed leave the heap's in-use bytes where they were.
+- **`random_device`:** 1,000 draws not all equal, from `getentropy`.
+- **`charconv`:** `to_chars` then `from_chars` round-trips 10,000 `double`s and `float`s exactly, shortest form.
+- **Time zones:** `Europe/Berlin` at a summer and a winter instant gives +2 h and +1 h; `current_zone()` gives the
+  console's bias; `utc_clock` counts the leap second at the end of 2016.
+- **`std::stacktrace`:** a trace taken in a known function names it, and the caller below it.
+- **`__builtin___clear_cache`:** code written into `.jit`, flushed with it, returns the new value.
+- **The linker refuses** an object built before step 2 (tools/toolchain/build.sh's check).
+
+vulkan4xenon_test and vkbench unchanged; each port's own check passes after its rebuild.
+
+## Done when
+
+Each item above works on the console and its check passes, its break failing; docs/GUIDE.md and docs/PARITY.md say
+what's there, and TODO.md loses the items this milestone closes.
+
+## Proposed decisions
+
+To agree before work begins:
+1. **`off_t` 64 bits everywhere,** in newlib, not `_LARGEFILE64` variants beside a 32-bit one: the toolchain is
+   rebuilt anyway, and C code would otherwise keep stopping at 2 GiB.
+2. **One toolchain rebuild** carries every ABI change (`off_t`, libstdc++ seeing xsdk, the mutex, `__clear_cache`),
+   with an ABI version the linker checks.
+3. **Execution policies serial;** oneTBB is a milestone of its own if wanted.
+4. **`TMPDIR` on `hdd:`, per title ID.** `game:` may be a disc, and `/tmp` reaches the kernel as a device path
+   (src/path.c).
+5. **`current_zone()` through CLDR's windowsZones,** a fixed-offset zone where the console's name isn't in it.
+6. **Stack traces named on the console** from a map file beside the `.xex`, function names and offsets only.
+7. **Links fail with `ENOTSUP`,** rather than xsdk emulating them on file systems that have none.
