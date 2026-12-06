@@ -74,32 +74,97 @@ fetch() {
 	unpack "$GCC" gcc-xsdk.patch
 }
 
-# Builds a stage unless its stamp exists; delete $WORK/build and $PREFIX after changing a patch or an option.
+# A stage's stamp holds a key: a hash of what the stage is made of (its patch, its configure options and the keys of the
+# stages it builds on), so a changed patch or option rebuilds that stage and what depends on it, and nothing else. A
+# stamp an older build.sh left, empty, counts as built once and gets its key.
+patch_hash() {
+	sha256sum <"$HERE/$1" | cut -d' ' -f1
+}
+
+stage_key() {
+	printf '%s\n' "$@" | sha256sum | cut -d' ' -f1
+}
+
+# built <name> <key>: whether the stage's stamp says it is built as the key says; a stamp that holds another key is
+# removed.
+built() {
+	local stamp="$WORK/build/$1.done" key=$2 have
+	[ -f "$stamp" ] || return 1
+	have=$(cat "$stamp")
+	[ -n "$have" ] || echo "$key" >"$stamp"
+	[ -z "$have" ] || [ "$have" = "$key" ] && return 0
+	rm -f "$stamp"
+	return 1
+}
+
+# Builds a stage unless its stamp says it is built; $DIR names the build directory where it isn't the stage's name.
 configure_and_make() {
-	local name=$1 source=$2 targets=$3 installs=$4
-	shift 5
-	local build="$WORK/build/$name"
-	if [ -f "$build.done" ]; then
+	local name=$1 source=$2 targets=$3 installs=$4 key=$5
+	shift 6
+	local build="$WORK/build/${DIR:-$name}"
+	if built "$name" "$key"; then
 		step "$name: already built"
 		return
 	fi
 	step "$name"
+	# A stage built before, to other settings, starts from nothing.
+	[ ! -f "$build/.xsdk-key" ] || [ "$(cat "$build/.xsdk-key")" = "$key" ] || rm -rf "$build"
 	mkdir -p "$build"
 	cd "$build"
-	"$source/configure" "$@" >"$WORK/logs/$name-configure.log" 2>&1
+	echo "$key" >.xsdk-key
+	[ -f Makefile ] || "$source/configure" "$@" >"$WORK/logs/$name-configure.log" 2>&1
 	make -j"$JOBS" $targets >"$WORK/logs/$name-make.log" 2>&1
 	make $installs >"$WORK/logs/$name-install.log" 2>&1
-	touch "$build.done"
+	echo "$key" >"$WORK/build/$name.done"
 }
 
+# Builds one more part of a configured GCC tree. The target libraries are configured against the newlib installed when
+# they are built, so a stage that builds on a changed newlib has its directories under $WORK/build/gcc removed first,
+# and make configures them again: libgcc and libstdc++ are rebuilt in minutes, the compiler isn't.
+gcc_part() {
+	local name=$1 key=$2 targets=$3 installs=$4
+	shift 4
+	if built "$name" "$key"; then
+		step "$name: already built"
+		return
+	fi
+	step "$name"
+	cd "$WORK/build/gcc"
+	for dir in "$@"; do
+		rm -rf "$dir"
+	done
+	make -j"$JOBS" $targets >"$WORK/logs/$name-make.log" 2>&1
+	make $installs >"$WORK/logs/$name-install.log" 2>&1
+	echo "$key" >"$WORK/build/$name.done"
+}
+
+BINUTILS_KEY=$(stage_key "$BINUTILS" "$(patch_hash binutils-xsdk.patch)" "${COMMON[@]}" --disable-werror)
+STAGE1_OPTIONS=("${GCC_COMMON[@]}" --enable-languages=c --without-headers --disable-threads --disable-libatomic)
+STAGE1_KEY=$(stage_key "$GCC" "$(patch_hash gcc-xsdk.patch)" "$BINUTILS_KEY" "${STAGE1_OPTIONS[@]}")
+NEWLIB_OPTIONS=("${COMMON[@]}" --enable-newlib-io-long-long --enable-newlib-io-long-double
+	--enable-newlib-io-c99-formats --enable-newlib-retargetable-locking --disable-newlib-supplied-syscalls)
+NEWLIB_KEY=$(stage_key "$NEWLIB" "$(patch_hash newlib-xsdk.patch)" "$STAGE1_KEY" "${NEWLIB_OPTIONS[@]}")
+GCC_OPTIONS=("${GCC_COMMON[@]}" --enable-languages=c,c++ --enable-threads=posix)
+# The compiler doesn't depend on newlib; libgcc and libstdc++ do.
+COMPILER_KEY=$(stage_key "$GCC" "$(patch_hash gcc-xsdk.patch)" "$BINUTILS_KEY" "${GCC_OPTIONS[@]}")
+LIBGCC_KEY=$(stage_key "$COMPILER_KEY" "$NEWLIB_KEY" libgcc)
+LIBSTDCXX_KEY=$(stage_key "$LIBGCC_KEY" libstdc++)
+ALL_KEY=$(stage_key "$LIBSTDCXX_KEY" all)
+
 fetch
-configure_and_make binutils "$WORK/src/$BINUTILS" all install -- "${COMMON[@]}" --disable-werror
-configure_and_make gcc-stage1 "$WORK/src/$GCC" "all-gcc all-target-libgcc" "install-gcc install-target-libgcc" -- \
-	"${GCC_COMMON[@]}" --enable-languages=c --without-headers --disable-threads --disable-libatomic
-configure_and_make newlib "$WORK/src/$NEWLIB" all-target-newlib install-target-newlib -- "${COMMON[@]}" \
-	--enable-newlib-io-long-long --enable-newlib-io-long-double --enable-newlib-io-c99-formats \
-	--enable-newlib-retargetable-locking --disable-newlib-supplied-syscalls
-configure_and_make gcc "$WORK/src/$GCC" all install -- "${GCC_COMMON[@]}" --enable-languages=c,c++ --enable-threads=posix
+configure_and_make binutils "$WORK/src/$BINUTILS" all install "$BINUTILS_KEY" -- "${COMMON[@]}" --disable-werror
+configure_and_make gcc-stage1 "$WORK/src/$GCC" "all-gcc all-target-libgcc" "install-gcc install-target-libgcc" \
+	"$STAGE1_KEY" -- "${STAGE1_OPTIONS[@]}"
+configure_and_make newlib "$WORK/src/$NEWLIB" all-target-newlib install-target-newlib "$NEWLIB_KEY" -- \
+	"${NEWLIB_OPTIONS[@]}"
+# The final GCC, in three parts that each have a stamp: the compiler (about 28 minutes, as one with libstdc++ it
+# was), then libgcc and libstdc++, which follow newlib.
+DIR=gcc configure_and_make gcc-compiler "$WORK/src/$GCC" all-gcc install-gcc "$COMPILER_KEY" -- "${GCC_OPTIONS[@]}"
+gcc_part gcc-libgcc "$LIBGCC_KEY" all-target-libgcc install-target-libgcc "$TARGET/libgcc"
+gcc_part gcc-libstdc++ "$LIBSTDCXX_KEY" all-target-libstdc++-v3 install-target-libstdc++-v3 "$TARGET/libstdc++-v3"
+# What `make all` builds besides: nothing more for this configuration, but a build that changes the languages or
+# libraries finds out here.
+gcc_part gcc "$ALL_KEY" all install
 
 # Objects built for the console's calling convention link together, and the linker refuses one built for another with
 # them (EF_PPC_XSDK, binutils-xsdk.patch).

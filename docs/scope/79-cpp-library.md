@@ -84,8 +84,9 @@ or broken:
    - **`<uchar.h>` and its four functions** (`mbrtoc16`, `c16rtomb`, `mbrtoc32`, `c32rtomb`, and C++20's `mbrtoc8`,
      `c8rtomb`) in libxsdk, so `<cuchar>` isn't empty (F5; decision 8).
    - **The build is split** so libstdc++'s configuration and newlib rebuild in minutes, not with the compiler: the
-     last stage of tools/toolchain/build.sh becomes `all-gcc` and `all-target-libstdc++-v3` with a stamp each (F11).
-     A spike goes first: the `off_t` hunk, newlib alone, and a title that writes and reads past 4 GiB (F10).
+     last stage of tools/toolchain/build.sh is now `gcc-compiler`, `gcc-libgcc` and `gcc-libstdc++` with a stamp each,
+     keyed by what they're made of (F11; done, about 5 minutes after a newlib change). A spike went first: the `off_t`
+     hunk, newlib alone, and a title that writes and reads past 4 GiB (F10; builds and links, the console run is left).
    - **A stale object can't link:** the ABI version goes into the ELF flags as a second bit beside `EF_PPC_XSDK`
      (0x100; the new one 0x200), and the linker
      refuses an object of another version, as it refuses another calling convention (binutils-xsdk.patch;

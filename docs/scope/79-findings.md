@@ -164,9 +164,15 @@ This session's build, from tools/toolchain/build.sh in a WSL instance: binutils 
 and was still running at 11:02. A change to libstdc++'s configuration rebuilds the compiler too, because they are one
 stage.
 
-- **Proposed:** split the last stage into `all-gcc` and `all-target-libstdc++-v3` stamps, so changes to newlib or to
-  libstdc++'s configuration redo only newlib and libstdc++ (minutes), and the compiler is rebuilt only when
-  gcc-xsdk.patch changes (`__clear_cache`). That makes the several rebuilds this milestone needs affordable.
+- **Done on 2026-12-06 (tools/toolchain/build.sh):** the last stage is now `gcc-compiler` (`all-gcc`), `gcc-libgcc`,
+  `gcc-libstdc++` and a closing `make all`, each with a stamp. A stamp holds a key, a hash of the stage's patch, its
+  configure options and the keys of what it builds on, so a changed patch rebuilds that stage and what depends on it.
+  Measured on the existing instance (8 jobs): a run with nothing changed took 2 min (compiler 18 s, libgcc 10 s,
+  libstdc++ 1 min 51 s); after a change to newlib-xsdk.patch (a comment line, then reverted) newlib 37 s, the compiler
+  skipped, libgcc 12 s, libstdc++ about 3 min and the closing `make all` 1 min, 5 minutes in all, against more than
+  half an hour with the compiler. A change to gcc-xsdk.patch still rebuilds everything from stage 1 on, as it must.
+  Stamps an older build.sh left count as built once.
+- **What's left of the cost:** the compiler's own 28 minutes, once, for `__clear_cache` (gcc-xsdk.patch).
 
 ## F12. The ABI marker
 
