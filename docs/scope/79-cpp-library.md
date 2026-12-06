@@ -1,8 +1,8 @@
 # Milestone 79: the C++17 to C++23 library, whole
 
-Proposed on 2026-12-06, at the user's request: every library feature of C++17, C++20 and C++23 that libstdc++ (GCC
-15.3) has, working on the console or failing as the standard allows. Not agreed yet. Breaking xsdk's ABI is accepted
-(the user, 2026-12-06): a title links only against libraries built with the same toolchain, so the break reaches
+Drafted on 2026-12-06, at the user's request: every library feature of C++17, C++20 and C++23 that libstdc++ (GCC
+15.3) has, working on the console or failing as the standard allows. Agreed with the user on 2026-12-06, decisions 1 to 9 as listed
+below. Breaking xsdk's ABI is accepted (the user, 2026-12-06): a title links only against libraries built with the same toolchain, so the break reaches
 xsdk's own libraries and the ports, not the kernel or the XEX format.
 
 ## Why
@@ -82,7 +82,7 @@ or broken:
      `at_quick_exit`, `timespec_get`, `uselocale` and `strerror_l` there, though newlib declares them (docs/scope/
      79-findings.md, F3); gcc-xsdk.patch adds them to that branch if step 1's `c++config.h` shows them off.
    - **`<uchar.h>` and its four functions** (`mbrtoc16`, `c16rtomb`, `mbrtoc32`, `c32rtomb`, and C++20's `mbrtoc8`,
-     `c8rtomb`) in libxsdk, so `<cuchar>` isn't empty (F5; proposed decision 8).
+     `c8rtomb`) in libxsdk, so `<cuchar>` isn't empty (F5; decision 8).
    - **The build is split** so libstdc++'s configuration and newlib rebuild in minutes, not with the compiler: the
      last stage of tools/toolchain/build.sh becomes `all-gcc` and `all-target-libstdc++-v3` with a stamp each (F11).
      A spike goes first: the `off_t` hunk, newlib alone, and a title that writes and reads past 4 GiB (F10).
@@ -108,25 +108,28 @@ or broken:
    - links (`create_symlink`, `create_hard_link`, `read_symlink`, `hard_link_count` 1): an `error_code` with
      `ENOTSUP`, and the throwing forms throw `filesystem_error`, as the standard allows a file system without them;
    - `temp_directory_path`: xsdk sets `TMPDIR` at start-up to a folder on `hdd:` named by the title ID, made on first
-     use (proposed decision 4).
+     use (decision 4).
 5. **Time zones:** libstdc++ already embeds the IANA data (tzdata 2026b, by its default configure; docs/scope/
    79-findings.md, F2), so `locate_zone`, `zoned_time` and `utc_clock`'s leap seconds work with no file on the
    console. `current_zone()` is the open part: libstdc++ reads `readlink("/etc/localtime")` and gives UTC where that
    fails, so xsdk's `readlink` answers `/usr/share/zoneinfo/<name>` for it. XAM's `GetTimeZoneInformation`
    (milestone 54) gives abbreviations ("EST", "EDT"), not Windows zone names, so the name comes from the rule: a table
-   of one IANA zone per distinct pair of bias and change rules, a fixed `Etc/GMT±n` where none matches (proposed
-   decision 5; F1).
-6. **Names in `std::stacktrace`:** first `-lstdc++exp` in the Makefile and `cmake/xsdk.cmake`, and a console run of what
-   `current()` and `description()` return as they are (F19). Then `elf2xex` writes `<title>.sym` beside the `.xex`, each function's start, size and
-   name, and the runtime reads it on the first `description()` and names frames from it, "name+offset". Source files
-   and lines are left out (proposed decision 6).
+   of one IANA zone per distinct pair of bias and change rules, a fixed `Etc/GMT±n` where none matches (decision 5; F1).
+6. **Names, files and lines in `std::stacktrace`, as a build option** (`XSDK_STACKTRACE`, decision 6): first
+   `-lstdc++exp` in the Makefile and `cmake/xsdk.cmake`, and a console run of what `current()` and `description()` return
+   as they are (F19). Then `off` (the default) leaves a title as it is today: addresses, an empty `description()`, and
+   `-lstdc++exp` not linked. `elf` links libxsdk's one small object that makes `open("/proc/self/exe")` open
+   `<title>.elf` beside the `.xex`, and the build copies the title's `.elf` there; libbacktrace then reads its DWARF,
+   which gives function, file and line, inlined frames included. A title built with `-g` is the user's to choose. A
+   third value, `sym` (a compact table written by `elf2xex`, small at run time), is left out until `elf`'s memory use
+   on the console says it's needed.
 7. **The execution policies run their algorithms serially,** as libstdc++ does without TBB, which the standard allows
-   (proposed decision 3). A oneTBB port for parallel ones on the 6 hardware threads is its own milestone, if the user
+   (decision 3). A oneTBB port for parallel ones on the 6 hardware threads is its own milestone, if the user
    wants it.
 
 Left out, for the user to confirm: named locales beyond "C" and "C.UTF-8" (newlib's generic model; `std::locale
 ("de_DE.UTF-8")` throws `runtime_error`); parallel execution policies (step 7); a native TLS model, which is speed, not
-a missing feature (TODO.md); source lines in stack traces; and whatever step 1 finds the target can't have.
+a missing feature (TODO.md); a `sym` table for stack traces; and whatever step 1 finds the target can't have.
 
 ## Verification
 
@@ -163,24 +166,25 @@ vulkan4xenon_test and vkbench unchanged; each port's own check passes after its 
 Each item above works on the console and its check passes, its break failing; docs/GUIDE.md and docs/PARITY.md say
 what's there, and TODO.md loses the items this milestone closes.
 
-## Proposed decisions
+## Decisions
 
-To agree before work begins:
+Agreed with the user on 2026-12-06:
 1. **`off_t` 64 bits everywhere,** in newlib, not `_LARGEFILE64` variants beside a 32-bit one: the toolchain is
    rebuilt anyway, and C code would otherwise keep stopping at 2 GiB.
 2. **One toolchain rebuild** carries every ABI change (`off_t`, libstdc++ seeing xsdk, the mutex, `__clear_cache`),
    with an ABI version the linker checks.
-3. **Execution policies serial;** oneTBB is a milestone of its own if wanted.
-4. **`TMPDIR` on `hdd:`, per title ID.** `game:` may be a disc, and `/tmp` reaches the kernel as a device path
+3. **Execution policies serial**; oneTBB follows as a milestone of its own, later.
+4. **`TMPDIR` on `hdd:`, per title ID**. `game:` may be a disc, and `/tmp` reaches the kernel as a device path
    (src/path.c).
 5. **`current_zone()` from the console's rule,** through a synthetic `readlink("/etc/localtime")` and a table of one
    IANA zone per bias-and-rules pair, a fixed-offset zone where none matches (CLDR's names can't be used: XAM gives
    abbreviations).
-6. **Stack traces named on the console** from a map file beside the `.xex`, function names and offsets only.
+6. **Stack traces named on the console, chosen when the title is built:** `XSDK_STACKTRACE=off` (default, no cost) or
+   `elf` (the title's `.elf` beside the `.xex`; function, file, line); a `sym` table only if `elf`'s memory use needs it.
 7. **Links fail with `ENOTSUP`,** rather than xsdk emulating them on file systems that have none.
 8. **`<cuchar>` is filled in:** libxsdk gets `uchar.h` and its functions, rather than leaving the header empty.
-9. **`<mdspan>` and the 16- and 128-bit floats are left out,** listed as not available, rather than vendoring a
-   library or moving the toolchain to another GCC for them. `mdspan` is the one to reconsider: it's C++23's, and the
-   user said C++23 is in.
+9. **`<mdspan>` and the 16- and 128-bit floats are left out for now,** listed as not available.
+   `mdspan` comes with a later move of the toolchain to a GCC that ships it (which release isn't checked); the
+   16- and 128-bit floats stay out, as the CPU has none.
 
 Findings that shaped this draft, with severity and confidence, are in docs/scope/79-findings.md.

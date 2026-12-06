@@ -191,7 +191,7 @@ makes. The plan should group them: one build per step, one run, one log.
 ## F16. `temp_directory_path`
 
 It reads `TMPDIR` and falls back to `/tmp`, which xsdk's path layer passes to the kernel as a device path, so
-`exists` is false and the call throws `filesystem_error` (draft step 4, proposed decision 4: xsdk sets `TMPDIR`).
+`exists` is false and the call throws `filesystem_error` (draft step 4, decision 4: xsdk sets `TMPDIR`).
 Confidence medium because the throw is read from libstdc++'s code, not seen.
 
 ## F17. `stat` wraps `st_size` without an error
@@ -208,9 +208,15 @@ reads as -1 GiB, and a 4.5 GiB one as 0.5 GiB. POSIX has `EOVERFLOW` for this an
   past 4 GiB reads as its size modulo 4 GiB, a resume offset that is wrong but nonzero. The final MD5 would catch a
   corrupt result; the callers weren't read for this finding. Only xex mode can reach it, as GOD parts are far below
   2 GiB.
-- **Until step 2:** `stat` should fail with `EOVERFLOW` where the size doesn't fit. A one-line change in
-  src/file.c, independent of the rest, and it turns silent damage into an error today. After the 64-bit `off_t` it
-  stays as the guard for any 32-bit `off_t` caller.
+- **Until step 2, no interim fix is safe.** I tried the obvious one on 2026-12-06 (`xsdk_file_stat` returns
+  `EOVERFLOW` where the size doesn't fit, `stat` and `fstat` fail with it) and backed it out. `stat` is also what
+  `access` (src/path.c:367), `realpath` (path.c:296), `chdir` (path.c:243) and libstdc++'s `status()` use, and none of
+  them needs the size. With the change, `fs::exists`, `is_regular_file` and so `remove_all` fail on every file over
+  2 GiB, so a download that can be deleted today (the kernel deletes it fine) would stop being deletable, and the
+  client's `remove_tree` (xex-client/src/files.cpp:84-91) would return false for it. A wrong `file_size` is bad; a file
+  that can't be removed or seen is worse. The fix that doesn't trade one for the other is the 64-bit `off_t` of step 2,
+  where `stat` succeeds and carries the whole size. If a guard for 32-bit `off_t` callers is wanted after that, it
+  belongs in `file_size`-style callers, not in `stat`.
 
 ## F18. What GCC 15.3 and this target can't give
 
@@ -236,10 +242,14 @@ compiles: 59 of 61 link. The two that don't are the `<stacktrace>` programs, wit
   `libstdc++.a`. The Makefile's `LIBS` line is `-Wl,--start-group -lstdc++ ... -Wl,--end-group` with no
   `-lstdc++exp`, and nothing under `tests/`, `src/` or `include/` uses `std::stacktrace`. With `-lstdc++exp` added, a
   test program (`std::stacktrace::current()` and `description()`) linked.
-- **What isn't known:** whether it runs. `_S_current` walks the stack with `_Unwind_Backtrace`, which xsdk has a test
-  for (tests/test_cpp_unwind.cpp), so addresses are likely; `description()` goes through libbacktrace, whose
-  configuration for this target I haven't read. The claim "gives addresses only" in docs/PARITY.md:39 and SCOPE.md
-  section 2.5 was never tested, so it names a limit nobody saw.
+- **What I read, not ran:** `__glibcxx_backtrace_simple` walks the stack with `_Unwind_Backtrace`, which xsdk has a
+  test for (tests/test_cpp_unwind.cpp), so addresses are likely. `description()` goes through
+  `backtrace_create_state(nullptr, 1, ...)` (gcc:libstdc++-v3/src/c++23/stacktrace.cc:93), and libbacktrace then
+  looks for the running executable by `/proc/self/exe` and the like (gcc:libbacktrace/fileline.c:292-297), which a
+  console title has none of, and a `.xex` in memory has no ELF symbol table to give anyway. So `description()` most
+  likely returns an empty string and `source_file()` the same. Medium confidence, unrun; Xenia isn't on this machine
+  (the path in CLAUDE.md is another user's), so the run is the user's console. The claim "gives addresses only" in
+  docs/PARITY.md:39 and SCOPE.md section 2.5 would then be right in effect, but for a reason nobody tested.
 - **Consequence for step 6:** it starts from adding `-lstdc++exp` to the Makefile and `cmake/xsdk.cmake`, then a run on
   the console of what `current()` and `description()` return unchanged, before `.sym` is built on top. `description()`
   may need replacing rather than feeding.
