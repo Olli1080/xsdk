@@ -218,8 +218,11 @@ static NTSTATUS open_resolved(
 	OBJECT_ATTRIBUTES attributes;
 	xsdk_path_attributes(resolved, &name, &attributes);
 	IO_STATUS_BLOCK io_status;
-	return NtCreateFile(handle, access | SYNCHRONIZE, &attributes, &io_status, NULL, FILE_ATTRIBUTE_NORMAL, 0,
-		disposition, options | FILE_SYNCHRONOUS_IO_NONALERT);
+	// Shares everything: the handle that deletes, renames or truncates is refused (0xC0000043) when another handle is
+	// open on the file with read or write access, as open() and opendir() leave them, unless it shares those too; and
+	// it must share deleting for a delete to go through (results/2026-12-06-milestone-79-step-3-probe/).
+	return NtCreateFile(handle, access | SYNCHRONIZE, &attributes, &io_status, NULL, FILE_ATTRIBUTE_NORMAL,
+		FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, disposition, options | FILE_SYNCHRONOUS_IO_NONALERT);
 }
 
 int stat(const char *path, struct stat *info)
@@ -490,8 +493,9 @@ int statvfs(const char *path, struct statvfs *info)
 	xsdk_path_attributes(resolved, &name, &attributes);
 	IO_STATUS_BLOCK io_status;
 	HANDLE handle;
-	NTSTATUS status = NtCreateFile(&handle, GENERIC_READ | SYNCHRONIZE, &attributes, &io_status, NULL,
-		FILE_ATTRIBUTE_NORMAL, FILE_SHARE_READ | FILE_SHARE_WRITE, FILE_OPEN, FILE_SYNCHRONOUS_IO_NONALERT);
+	NTSTATUS status =
+		NtCreateFile(&handle, GENERIC_READ | SYNCHRONIZE, &attributes, &io_status, NULL, FILE_ATTRIBUTE_NORMAL,
+			FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, FILE_OPEN, FILE_SYNCHRONOUS_IO_NONALERT);
 	if (!NT_SUCCESS(status))
 		return fail_with_status("statvfs: NtCreateFile", resolved, status);
 	status = xsdk_file_statvfs(handle, info);

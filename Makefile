@@ -48,7 +48,7 @@ PLUGIN_CFLAGS := $(CFLAGS) -msoft-float -mno-altivec -fno-tree-loop-distribute-p
 PLUGIN_OBJECTS := $(BUILD)/plugin/plugin.o $(IMPORT_NAMES:%=$(BUILD)/imports/%.o)
 
 TEST_SOURCES := tests/main.c tests/test_image.c tests/test_memory.c tests/test_threads.c tests/test_placement.c \
-	tests/test_pthread.c tests/test_clocks.c tests/test_kernel_entry.c tests/kernel_entry_check.S tests/test_files.c \
+	tests/test_pthread.c tests/test_clocks.c tests/test_kernel_entry.c tests/kernel_entry_check.S tests/test_files.c tests/test_remove_open.c \
 	tests/test_input.c tests/test_audio.c tests/audio_frame.c tests/test_cpp_objects.cpp tests/test_cpp_threads.cpp \
 	tests/test_cpp_atomics.cpp tests/test_cpp_exceptions.cpp tests/test_cpp_unwind.cpp tests/test_fp_align.cpp \
 	tests/test_cpp_chrono.cpp tests/test_cpp_filesystem.cpp tests/test_cpp_library.cpp \
@@ -108,7 +108,7 @@ EXFAT_TITLES := exfat_load exfat_check exfat_check_hdd exfat_corrupt exfat_forma
 all: $(BUILD)/m55_check.xex $(BUILD)/xsdk_test.xex $(BUILD)/host/libxsc.so $(BUILD)/libxsdk_plugin.a \
 	$(BUILD)/audio_check.xex $(BUILD)/pacing_test.xex \
 	$(BUILD)/guide_check.xex $(BUILD)/save_check.xex $(BUILD)/save_check_t2.xex $(BUILD)/terminate_check.xex \
-	$(BUILD)/launch_check.xex $(BUILD)/launch_target.xex $(PROBES:%=$(BUILD)/%.xex) \
+	$(BUILD)/launch_check.xex $(BUILD)/launch_target.xex $(BUILD)/launch_from_store.xex $(PROBES:%=$(BUILD)/%.xex) \
 	$(BUILD)/exfat.xex $(EXFAT_TITLES:%=$(BUILD)/%.xex)
 
 # Configures CMake project $(1) in $(2) with this toolchain, afresh when $(2) was configured with another, whose
@@ -179,6 +179,10 @@ $(BUILD)/launch_check.xex: $(BUILD)/launch_check.elf tools/elf2xex.py
 
 $(BUILD)/launch_target.xex: $(BUILD)/launch_target.elf tools/elf2xex.py
 	$(PYTHON) tools/elf2xex.py --title-id 0x58534453 --title-name "xsdk launch_target" $< $@
+
+# The title for the XbStore client's Start button (tests/launch_from_store.c).
+$(BUILD)/launch_from_store.xex: $(BUILD)/launch_from_store.elf tools/elf2xex.py
+	$(PYTHON) tools/elf2xex.py --title-id 0x58534454 --title-name "xsdk launch_from_store" $< $@
 
 $(BUILD)/probe_%.elf: $(BUILD)/tests/probe_%.o $(BUILD)/libxsdk.a src/xsdk.ld
 	$(CC) $(LDFLAGS) -o $@ $(BUILD)/tests/probe_$*.o $(LIBS)

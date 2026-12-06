@@ -49,6 +49,7 @@ int main(int argc, char **argv)
 	test_kernel_entry();
 	test_interrupts();
 	test_files();
+	test_remove_open();
 	test_xam();
 	test_system();
 	test_copy();

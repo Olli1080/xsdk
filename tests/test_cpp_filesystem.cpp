@@ -77,11 +77,24 @@ extern "C" void test_cpp_filesystem(void)
 	check("filesystem renames a file over another, and a directory",
 		!file_error && !directory_error && reads_hello(renames / "old.txt") && !fs::exists(renames / "new.txt") &&
 			reads_hello(renames / "after" / "inside.txt") && !fs::exists(renames / "before"));
-	// One at a time: remove_all fails on a folder within a folder here (TODO.md).
+	// One at a time, as before milestone 79 step 3, when remove_all failed on a folder within a folder.
 	for (const char *name : { "after/inside.txt", "after", "old.txt", "new.txt", "before/inside.txt", "before", "" }) {
 		if (fs::exists(renames / name))
 			fs::remove(renames / name, error);
 	}
+
+	// libstdc++'s own remove_all on folders within folders, as the store client's remove_tree and a title's clean-up call it
+	// (docs/scope/79-findings.md, step 3). The line above once had to take them one at a time: it failed here.
+	const fs::path tree = directory / "tree";
+	fs::create_directories(tree / "b" / "c", error);
+	std::ofstream(tree / "top.txt") << "hello";
+	std::ofstream(tree / "b" / "middle.txt") << "hello";
+	std::ofstream(tree / "b" / "c" / "deep.txt") << "hello";
+	const std::uintmax_t tree_removed = fs::remove_all(tree, error);
+	if (error)
+		xsdk_log_write("filesystem: remove_all of a tree: %s", error.message().c_str());
+	// the tree, top.txt, b, middle.txt, c and deep.txt
+	check("filesystem remove_all removes folders within folders", !error && tree_removed == 6 && !fs::exists(tree));
 
 	const std::uintmax_t removed = fs::remove_all(directory, error);
 	if (error)

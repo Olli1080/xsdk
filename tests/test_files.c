@@ -413,8 +413,9 @@ static int count_device_entries(const char *root, NTSTATUS *status)
 	return entries;
 }
 
-// A drive lists its root as its device does and gives statvfs where there's something in it, and fails both with
-// ENOENT where its device doesn't open.
+// A drive lists its root as its device does and gives statvfs where there's something in it, and fails both as its device
+// does where it doesn't open: ENOENT where there's no device, EIO where the device holds a file system the kernel
+// doesn't know (STATUS_UNRECOGNIZED_VOLUME, an exFAT stick with no exFAT driver loaded).
 static void check_drive(const char *drive, const char *device_root)
 {
 	char root[DRIVE_PATH_BYTES];
@@ -434,11 +435,12 @@ static void check_drive(const char *drive, const char *device_root)
 		drive, entries, open_errno, device_root, device_entries, (unsigned)device_status, sized, statvfs_errno,
 		info.f_bsize, (unsigned long long)info.f_bfree, (unsigned long long)info.f_blocks);
 	char name[DRIVE_CHECK_NAME_BYTES];
-	(void)snprintf(name, sizeof(name), "drives: %s lists its root as %s does, or fails with ENOENT where it does",
-		drive, device_root);
+	(void)snprintf(name, sizeof(name), "drives: %s lists its root as %s does, or fails as it does", drive, device_root);
 	const bool listed = device_entries >= 0 && entries == device_entries && sized == 0 && info.f_bsize > 0;
-	const bool empty = device_entries < 0 && entries < 0 && open_errno == ENOENT && statvfs_errno == ENOENT;
-	check(name, listed || empty);
+	const int refused_errno = device_status == STATUS_UNRECOGNIZED_VOLUME ? EIO : ENOENT;
+	const bool refused =
+		device_entries < 0 && entries < 0 && open_errno == refused_errno && statvfs_errno == refused_errno;
+	check(name, listed || refused);
 }
 
 static bool write_small_file(const char *path)

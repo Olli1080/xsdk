@@ -34,8 +34,6 @@ enum {
 	SETTLE_MS = 20,
 	WAIT_MS = 500,
 	THREAD_WAIT_MS = 5000,
-	// The word the console gave at milestone 58's step 2 (docs/HARDWARE.md, "Audio's feeding, milestone 58").
-	STEP_2_SPEAKER_CONFIG = 0x00010001,
 	UNWRITTEN = 0xA5A5A5A5,
 };
 
@@ -358,10 +356,12 @@ static void check_speakers(void)
 	xsdk_log_write("audio: XAudioGetSpeakerConfig returned 0x%08X, the word %08X; xsdk_audio_speakers 0x%08X, %s",
 		(unsigned)result, (unsigned)config, (unsigned)status,
 		speakers == XSDK_AUDIO_SPEAKERS_SURROUND ? "5.1" : "stereo");
-	// The dashboard set to Dolby Digital 5.1, as it was at step 2; at stereo the word is 0x00000001.
-	check("audio: XAudioGetSpeakerConfig gives 00010001 at Dolby Digital 5.1, and xsdk_audio_speakers 5.1 for it",
-		result == ERROR_SUCCESS && config == STEP_2_SPEAKER_CONFIG && status == STATUS_SUCCESS &&
-			speakers == XSDK_AUDIO_SPEAKERS_SURROUND);
+	// The word follows the dashboard's audio setting, which the test can't choose: 0x00010001 at Dolby Digital 5.1 at
+	// step 2, 0x00030001 on another console and setting, 0x00000001 at stereo. What holds for every setting is that the
+	// call succeeds, its low word is 1 (as in all three) and xsdk_audio_speakers says 5.1 exactly when a bit above 15 is set.
+	const XsdkAudioSpeakers expected = (config >> 16) ? XSDK_AUDIO_SPEAKERS_SURROUND : XSDK_AUDIO_SPEAKERS_STEREO;
+	check("audio: XAudioGetSpeakerConfig succeeds with a word whose low half is 1, and xsdk_audio_speakers agrees with it",
+		result == ERROR_SUCCESS && (config & 0xFFFF) == 1 && status == STATUS_SUCCESS && speakers == expected);
 }
 
 void test_audio(void)

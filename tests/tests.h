@@ -64,6 +64,7 @@ void test_entry_snapshot(EntryRegs *out);
 // Which of them differ from the sentinels test_entry_regs_call set.
 EntryChanged test_entry_changed(const EntryRegs *regs);
 void test_files(void);
+void test_remove_open(void);
 // Saves, the signed-in user and XAM's asynchronous calls, with nobody signed in (milestone 51).
 void test_xam(void);
 // The console's time zone, language and country (milestone 54).

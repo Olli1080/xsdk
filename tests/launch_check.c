@@ -21,7 +21,8 @@
 enum {
 	STAGE_BESIDE = 1,
 	STAGE_OUTSIDE = 2,
-	SMALL_DATA_BYTES = 64,
+	// Stage 2 sends less than the most XAM passes on: the path to launch back to, then this many bytes of its own.
+	OUTSIDE_PAYLOAD_BYTES = 32,
 	// A launch back comes within seconds; an older state is from a run that never came back.
 	RETURN_WINDOW_S = 20,
 	MAX_LINES = 16,
@@ -36,6 +37,8 @@ static const char MISSING[] = "launch_none.xex";
 // On the hard disk, outside the folder the agent runs titles from.
 static const char OUTSIDE_FOLDER[] = "hdd:/xsdk_launch_outside";
 static const char OUTSIDE_TARGET[] = "hdd:/xsdk_launch_outside/launch_target.xex";
+static const char OUTSIDE_NET_LOG[] = "hdd:/xsdk_launch_outside/net_log.txt";
+static const char NET_LOG[] = "net_log.txt";
 
 typedef struct {
 	int stage;
@@ -106,6 +109,13 @@ static bool write_state(int stage)
 	return fclose(file) == 0;
 }
 
+// What stage 2 sends: the path, then OUTSIDE_PAYLOAD_BYTES, so the path always fits (PATH_BYTES + 32 is far under the
+// 1020 XAM passes on) and the size still differs from stage 1's.
+static size_t outside_bytes(void)
+{
+	return strlen(state.path) + 1 + OUTSIDE_PAYLOAD_BYTES;
+}
+
 // The path to launch back to, then bytes of the stage's own.
 static void make_data(int stage, size_t size_bytes)
 {
@@ -155,7 +165,7 @@ static void check_start(int argc, char **argv)
 	const int too_big = errno;
 	xsdk_log_write(
 		"launch_check: 1021 bytes for %s gave errno %d; now %s, which isn't there", TARGET, too_big, MISSING);
-	(void)xsdk_launch(MISSING, sent, SMALL_DATA_BYTES);
+	(void)xsdk_launch(MISSING, sent, OUTSIDE_PAYLOAD_BYTES);
 	const int missing = errno;
 	check("launch: a .xex that isn't there fails with ENOENT and 1021 bytes of data with E2BIG, the title running on",
 		missing == ENOENT && too_big == E2BIG);
@@ -171,15 +181,11 @@ static void check_beside(size_t back_bytes)
 		back_bytes == XSDK_LAUNCH_DATA_MAX_BYTES && (reversed || as_sent));
 }
 
-// Copies launch_target.xex outside the title's folder, where a launch goes through xsdk's link.
-static bool copy_target(void)
+// Copies one file; leaves errno of the failing call.
+static bool copy_file(const char *source, const char *target)
 {
-	if (mkdir(OUTSIDE_FOLDER, 0777) != 0 && errno != EEXIST) {
-		xsdk_log_write("launch_check: mkdir(%s) failed: errno %d", OUTSIDE_FOLDER, errno);
-		return false;
-	}
-	FILE *const from = fopen(TARGET, "rb");
-	FILE *const to = from ? fopen(OUTSIDE_TARGET, "wb") : NULL;
+	FILE *const from = fopen(source, "rb");
+	FILE *const to = from ? fopen(target, "wb") : NULL;
 	bool copied = to != NULL;
 	size_t read_bytes = 0;
 	while (copied && (read_bytes = fread(copy_buffer, 1, sizeof(copy_buffer), from)) > 0)
@@ -189,9 +195,39 @@ static bool copy_target(void)
 		copied = false;
 	if (from)
 		(void)fclose(from);
-	if (!copied)
-		xsdk_log_write("launch_check: copying %s to %s failed: errno %d", TARGET, OUTSIDE_TARGET, errno);
 	return copied;
+}
+
+// Copies launch_target.xex outside the title's folder, where a launch goes through xsdk's link. net_log.txt goes along
+// when there is one, so the copy's log reaches the PC too: without it, a launch that fails leaves nothing to read.
+static bool copy_target(void)
+{
+	if (mkdir(OUTSIDE_FOLDER, 0777) != 0 && errno != EEXIST) {
+		xsdk_log_write("launch_check: mkdir(%s) failed: errno %d", OUTSIDE_FOLDER, errno);
+		return false;
+	}
+	if (!copy_file(TARGET, OUTSIDE_TARGET)) {
+		xsdk_log_write("launch_check: copying %s to %s failed: errno %d", TARGET, OUTSIDE_TARGET, errno);
+		return false;
+	}
+	if (access(NET_LOG, F_OK) == 0 && !copy_file(NET_LOG, OUTSIDE_NET_LOG))
+		xsdk_log_write("launch_check: copying %s to %s failed: errno %d", NET_LOG, OUTSIDE_NET_LOG, errno);
+	return true;
+}
+
+// Removes the folder stage 2 makes and what lands in it: the copy, its net_log.txt and the copy's own log. A run that
+// never came back leaves it, so a first start clears it too. What it can't remove it logs, and leaves.
+static void remove_outside(void)
+{
+	static const char *const names[] = { "launch_target.xex", "net_log.txt", "launch_target.log" };
+	char path[sizeof(OUTSIDE_FOLDER) + 32];
+	for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+		snprintf(path, sizeof(path), "%s/%s", OUTSIDE_FOLDER, names[i]);
+		if (unlink(path) != 0 && errno != ENOENT)
+			xsdk_log_write("launch_check: removing %s failed: errno %d", path, errno);
+	}
+	if (rmdir(OUTSIDE_FOLDER) != 0 && errno != ENOENT)
+		xsdk_log_write("launch_check: removing %s failed: errno %d", OUTSIDE_FOLDER, errno);
 }
 
 static int finish(void)
@@ -209,6 +245,7 @@ int main(int argc, char **argv)
 	const size_t back_bytes = xsdk_launch_data(back, sizeof(back));
 	if (!read_state()) {
 		xsdk_log_write("launch_check: a first start, %u bytes of launch data", (unsigned)back_bytes);
+		remove_outside();
 		snprintf(state.path, sizeof(state.path), "%s", ExLoadedImageName ? ExLoadedImageName : "launch_check.xex");
 		check_start(argc, argv);
 		launch(STAGE_BESIDE, TARGET, XSDK_LAUNCH_DATA_MAX_BYTES);
@@ -218,15 +255,16 @@ int main(int argc, char **argv)
 	if (state.stage == STAGE_BESIDE) {
 		check_beside(back_bytes);
 		if (copy_target())
-			launch(STAGE_OUTSIDE, OUTSIDE_TARGET, SMALL_DATA_BYTES);
+			launch(STAGE_OUTSIDE, OUTSIDE_TARGET, outside_bytes());
 		else
 			check("launch: launch_target.xex copied outside the title's folder", false);
 		return finish();
 	}
-	make_data(STAGE_OUTSIDE, SMALL_DATA_BYTES);
+	remove_outside();
+	make_data(STAGE_OUTSIDE, outside_bytes());
 	check(
 		"launch: launch_target outside the title's folder, launched through xsdk's link, launches back with the "
 		"data reversed",
-		state.stage == STAGE_OUTSIDE && back_bytes == SMALL_DATA_BYTES && came_back_reversed(back_bytes));
+		state.stage == STAGE_OUTSIDE && back_bytes == outside_bytes() && came_back_reversed(back_bytes));
 	return finish();
 }

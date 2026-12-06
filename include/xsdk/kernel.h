@@ -305,6 +305,10 @@ enum {
 	// console refuses a second open the first one doesn't share (docs/HARDWARE.md, "The log, read while it's open").
 	FILE_SHARE_READ = 0x00000001,
 	FILE_SHARE_WRITE = 0x00000002,
+	// With both of the others, what a POSIX title expects: another handle may delete or rename the file or folder while
+	// this one is open. The console takes it only when each side shares it and the other's access (milestone 79, step
+	// 3: results/2026-12-06-milestone-79-step-3-probe/).
+	FILE_SHARE_DELETE = 0x00000004,
 	FILE_OPEN = 1,
 	FILE_CREATE = 2,
 	FILE_OPEN_IF = 3,
