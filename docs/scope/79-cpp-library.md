@@ -58,7 +58,16 @@ or broken:
      src/pthread.c stops `malloc`ing one on first lock.
    - **`__clear_cache` flushes** through `dcbst`/`sync`/`icbi`/`isync`, as `xsdk_code_flush` does (gcc-xsdk.patch;
      docs/scope/55-windows-threads-and-memory.md, decision 4).
-   - **A stale object can't link:** the ABI version goes into the ELF flags beside `EF_PPC_XSDK`, and the linker
+   - **What libstdc++ skips for a newlib target:** its configure defines nothing for `aligned_alloc`, `quick_exit`,
+     `at_quick_exit`, `timespec_get`, `uselocale` and `strerror_l` there, though newlib declares them (docs/scope/
+     79-findings.md, F3); gcc-xsdk.patch adds them to that branch if step 1's `c++config.h` shows them off.
+   - **`<uchar.h>` and its four functions** (`mbrtoc16`, `c16rtomb`, `mbrtoc32`, `c32rtomb`, and C++20's `mbrtoc8`,
+     `c8rtomb`) in libxsdk, so `<cuchar>` isn't empty (F5; proposed decision 8).
+   - **The build is split** so libstdc++'s configuration and newlib rebuild in minutes, not with the compiler: the
+     last stage of tools/toolchain/build.sh becomes `all-gcc` and `all-target-libstdc++-v3` with a stamp each (F11).
+     A spike goes first: the `off_t` hunk, newlib alone, and a title that writes and reads past 4 GiB (F10).
+   - **A stale object can't link:** the ABI version goes into the ELF flags as a second bit beside `EF_PPC_XSDK`
+     (0x100; the new one 0x200), and the linker
      refuses an object of another version, as it refuses another calling convention (binutils-xsdk.patch;
      tools/toolchain/build.sh's check). An object built before this milestone would otherwise link and read a
      32-bit `st_size` where the library writes 64.
@@ -80,11 +89,13 @@ or broken:
      `ENOTSUP`, and the throwing forms throw `filesystem_error`, as the standard allows a file system without them;
    - `temp_directory_path`: xsdk sets `TMPDIR` at start-up to a folder on `hdd:` named by the title ID, made on first
      use (proposed decision 4).
-5. **Time zones:** libstdc++'s tzdb from a copy of the IANA data built into the library (`--with-libstdcxx-zoneinfo=
-   static`, if GCC 15.3 has it; step 1 says), so `locate_zone`, `zoned_time` and the leap seconds of `utc_clock` work
-   with no file on the console. `current_zone()` gives the console's zone: XAM's `GetTimeZoneInformation`
-   (milestone 54) names it in Win32's form, mapped to an IANA name by CLDR's windowsZones table, and to a fixed
-   `Etc/GMT±n` zone with the console's bias where the name isn't in it (proposed decision 5).
+5. **Time zones:** libstdc++ already embeds the IANA data (tzdata 2026b, by its default configure; docs/scope/
+   79-findings.md, F2), so `locate_zone`, `zoned_time` and `utc_clock`'s leap seconds work with no file on the
+   console. `current_zone()` is the open part: libstdc++ reads `readlink("/etc/localtime")` and gives UTC where that
+   fails, so xsdk's `readlink` answers `/usr/share/zoneinfo/<name>` for it. XAM's `GetTimeZoneInformation`
+   (milestone 54) gives abbreviations ("EST", "EDT"), not Windows zone names, so the name comes from the rule: a table
+   of one IANA zone per distinct pair of bias and change rules, a fixed `Etc/GMT±n` where none matches (proposed
+   decision 5; F1).
 6. **Names in `std::stacktrace`:** `elf2xex` writes `<title>.sym` beside the `.xex`, each function's start, size and
    name, and the runtime reads it on the first `description()` and names frames from it, "name+offset". Source files
    and lines are left out (proposed decision 6).
@@ -116,8 +127,11 @@ On the console, each check its own line in xsdk_test, each broken on purpose onc
 - **`random_device`:** 1,000 draws not all equal, from `getentropy`.
 - **`charconv`:** `to_chars` then `from_chars` round-trips 10,000 `double`s and `float`s exactly, shortest form.
 - **Time zones:** `Europe/Berlin` at a summer and a winter instant gives +2 h and +1 h; `current_zone()` gives the
-  console's bias; `utc_clock` counts the leap second at the end of 2016.
+  zone for the console's setting (run once with the console on US Eastern, once on Berlin) and its offset equals
+  `localtime`'s; `utc_clock` counts the leap second at the end of 2016.
 - **`std::stacktrace`:** a trace taken in a known function names it, and the caller below it.
+- **Timing limits are loose:** the console's short sleeps run about 2 ms long (docs/PARITY.md), so a timed wait
+  passes when it returns within 10 ms of its limit and never early.
 - **`__builtin___clear_cache`:** code written into `.jit`, flushed with it, returns the new value.
 - **The linker refuses** an object built before step 2 (tools/toolchain/build.sh's check).
 
@@ -138,6 +152,11 @@ To agree before work begins:
 3. **Execution policies serial;** oneTBB is a milestone of its own if wanted.
 4. **`TMPDIR` on `hdd:`, per title ID.** `game:` may be a disc, and `/tmp` reaches the kernel as a device path
    (src/path.c).
-5. **`current_zone()` through CLDR's windowsZones,** a fixed-offset zone where the console's name isn't in it.
+5. **`current_zone()` from the console's rule,** through a synthetic `readlink("/etc/localtime")` and a table of one
+   IANA zone per bias-and-rules pair, a fixed-offset zone where none matches (CLDR's names can't be used: XAM gives
+   abbreviations).
 6. **Stack traces named on the console** from a map file beside the `.xex`, function names and offsets only.
 7. **Links fail with `ENOTSUP`,** rather than xsdk emulating them on file systems that have none.
+8. **`<cuchar>` is filled in:** libxsdk gets `uchar.h` and its functions, rather than leaving the header empty.
+
+Findings that shaped this draft, with severity and confidence, are in docs/scope/79-findings.md.
