@@ -1,0 +1,37 @@
+000014e0 <lseek>:
+    14e0:	addi    r8,r3,-3
+    14e4:	stwu    r1,-160(r1)
+    14e8:	mr      r9,r3
+    14ec:	cmplwi  r8,31
+    14f0:	bgt     1638 <lseek+0x158>
+    14f4:	lis     r7,0
+    14f8:	mr      r10,r4
+    14fc:	addi    r7,r7,0
+    1500:	mulli   r4,r8,568
+    1504:	add     r11,r7,r4
+    1508:	lwzx    r6,r7,r4
+    150c:	cmpw    r6,r6
+    1510:	bne-    1514 <lseek+0x34>
+    1514:	isync
+    1518:	li      r3,-3
+    151c:	addi    r6,r6,-1
+    1520:	cmplw   r6,r3
+    1524:	bgt     1570 <lseek+0x90>
+    1528:	cmpwi   r5,1
+    152c:	beq     15a8 <lseek+0xc8>
+    1530:	cmpwi   r5,2
+    1534:	beq     15b8 <lseek+0xd8>
+    1538:	cmpwi   r5,0
+    153c:	bne     1650 <lseek+0x170>
+    1540:	cmpdi   r10,0
+    1544:	blt     1650 <lseek+0x170>
+    1548:	lis     r9,0
+    154c:	li      r7,1
+    1550:	addi    r9,r9,0
+    1554:	mr      r3,r10
+    1558:	mulli   r8,r8,568
+    155c:	add     r9,r9,r8
+    1560:	std     r10,8(r9)
+    1564:	stb     r7,18(r9)
+    1568:	addi    r1,r1,160
+    156c:	blr

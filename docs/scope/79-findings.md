@@ -21,7 +21,7 @@ unknown.
 | F7 | `lstat`, `utimensat` and `realpath` are not used by libstdc++ as built, so nothing is missing at link time | Low | High (`c++config.h`) | settled |
 | F8 | `hardware_concurrency()` goes through `sysconf(_SC_NPROCESSORS_ONLN)` | Low | High (`c++config.h`), Low (value) | console check |
 | F9 | `std::fstream` seeks through 32-bit `lseek`, not just `std::filesystem` | Medium | High | step 2 |
-| F10 | A 64-bit `off_t` on 32-bit newlib is a path newlib's own code rarely takes | Medium | Low | a spike |
+| F10 | A 64-bit `off_t` on 32-bit newlib is a path newlib's own code rarely takes; the spike builds and links, the run is left | Medium | Medium (builds), Low (behaves) | console run |
 | F11 | One toolchain rebuild takes over an hour and the last stage is all-or-nothing | Medium | High | step 2 |
 | F12 | The ABI marker has one bit, so a version needs a design | Low | High | step 2 |
 | F13 | The draft's timing checks are tighter than the console's sleeps | Low | High | edit |
@@ -149,6 +149,13 @@ newlib's own stdio, `_lseek_r` and `struct stat` have likely seldom been built t
 - **Risk:** a silent mismatch inside newlib (a `long` where an `off_t` goes), found late.
 - **Mitigation:** a spike first: the newlib hunk, a rebuild of newlib alone (a minute, per the build log), and a
   test title that writes and reads past 4 GiB through `lseek`, `fseeko` and `fstream`. Cheap and decisive.
+- **Spike, 2026-12-06 (results/2026-12-06-milestone-79-step-2-spike/):** the hunk is eight lines in
+  `sys/_types.h`. newlib alone rebuilt with no warnings, libxsdk builds against it with none of its sources
+  changed, and a title using `lseek`, `pread`, `fstat`, `ftruncate`, `fseeko`, `ftello`, `fgetpos` and `fsetpos`
+  compiles, links and packs. `struct stat` stays 88 bytes (`st_size` takes padding); `FILE` grows from 104 to 112
+  bytes. newlib's `__sseek` reaches libxsdk's `lseek` through `_lseek_r`, so stdio gets 64 bits. What's left is the run
+  (build/spike/probe_large_file.xex: 3 GiB on `hdd:`), and `fstream`, which needs libstdc++ rebuilt and so waits for
+  the full rebuild. Risk lower, confidence in "builds and links" high, in "behaves" still low until the run.
 
 ## F11. The rebuild's cost and shape
 

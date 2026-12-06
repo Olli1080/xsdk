@@ -1,0 +1,29 @@
+--- a/newlib/libc/include/sys/_types.h
++++ b/newlib/libc/include/sys/_types.h
+@@ -43,8 +43,12 @@
+ #endif
+ 
+ #ifndef __machine_off_t_defined
++#ifdef __XSDK__
++typedef long long _off_t;
++#else
+ typedef long _off_t;
+ #endif
++#endif
+ 
+ #if defined(__XMK__)
+ typedef signed char __pid_t;
+@@ -113,9 +117,13 @@
+  * so we use _fpos_t instead.
+  */
+ #ifndef __machine_fpos_t_defined
++#ifdef __XSDK__
++typedef long long _fpos_t;
++#else
+ typedef long _fpos_t;		/* XXX must match off_t in <sys/types.h> */
+ 				/* (and must be `long' for now) */
+ #endif
++#endif
+ 
+ #ifdef __LARGE64_FILES
+ #ifndef __machine_fpos64_t_defined
