@@ -148,7 +148,13 @@ GCC_OPTIONS=("${GCC_COMMON[@]}" --enable-languages=c,c++ --enable-threads=posix)
 # The compiler doesn't depend on newlib; libgcc and libstdc++ do.
 COMPILER_KEY=$(stage_key "$GCC" "$(patch_hash gcc-xsdk.patch)" "$BINUTILS_KEY" "${GCC_OPTIONS[@]}")
 LIBGCC_KEY=$(stage_key "$COMPILER_KEY" "$NEWLIB_KEY" libgcc)
-LIBSTDCXX_KEY=$(stage_key "$LIBGCC_KEY" libstdc++)
+# The SDK's own headers that libstdc++'s configure has to see to switch features on: newlib has no <sys/statvfs.h> and no
+# <uchar.h>, and its <utime.h> declares no utime. They go into the sysroot over newlib's, after each newlib install; the
+# SDK's include/ is their one copy, so a title sees the same files.
+SDK_INCLUDE="$HERE/../../include"
+SYSROOT_HEADERS=(sys/statvfs.h utime.h uchar.h)
+HEADERS_KEY=$(stage_key "$NEWLIB_KEY" headers "$(cd "$SDK_INCLUDE" && cat "${SYSROOT_HEADERS[@]}" | sha256sum)")
+LIBSTDCXX_KEY=$(stage_key "$LIBGCC_KEY" "$HEADERS_KEY" libstdc++)
 ALL_KEY=$(stage_key "$LIBSTDCXX_KEY" all)
 
 fetch
@@ -157,6 +163,18 @@ configure_and_make gcc-stage1 "$WORK/src/$GCC" "all-gcc all-target-libgcc" "inst
 	"$STAGE1_KEY" -- "${STAGE1_OPTIONS[@]}"
 configure_and_make newlib "$WORK/src/$NEWLIB" all-target-newlib install-target-newlib "$NEWLIB_KEY" -- \
 	"${NEWLIB_OPTIONS[@]}"
+install_sysroot_headers() {
+	if built xsdk-headers "$HEADERS_KEY"; then
+		step "xsdk-headers: already installed"
+		return
+	fi
+	step "xsdk-headers"
+	for header in "${SYSROOT_HEADERS[@]}"; do
+		install -D -m 644 "$SDK_INCLUDE/$header" "$PREFIX/$TARGET/include/$header"
+	done
+	echo "$HEADERS_KEY" >"$WORK/build/xsdk-headers.done"
+}
+install_sysroot_headers
 # The final GCC, in three parts that each have a stamp: the compiler (about 28 minutes, as one with libstdc++ it
 # was), then libgcc and libstdc++, which follow newlib.
 DIR=gcc configure_and_make gcc-compiler "$WORK/src/$GCC" all-gcc install-gcc "$COMPILER_KEY" -- "${GCC_OPTIONS[@]}"
@@ -185,9 +203,29 @@ if "$TARGET-gcc" -nostdlib -Wl,-e,main -o mixed.elf main.o other_sysv.o 2>mixed.
 fi
 grep -q "calling convention" mixed.log
 
+# An object built before the second ABI (its ELF flags have EF_PPC_XSDK and not EF_PPC_XSDK_ABI2: 0x100, not 0x300) and
+# one built now don't link either way round, as they disagree on off_t, FILE and the mutex (binutils-xsdk.patch).
+step "check: the linker refuses objects of another version of the SDK's ABI"
+cp other.o other_v1.o
+# e_flags is the 4 bytes at offset 36 of an ELF32 header, big-endian here.
+printf '\000\000\001\000' | dd of=other_v1.o bs=1 seek=36 conv=notrunc status=none
+"$TARGET-readelf" -h other.o | grep -q "xsdk abi 2"
+"$TARGET-readelf" -h other_v1.o | grep -q "xsdk call"
+if "$TARGET-gcc" -nostdlib -Wl,-e,main -o old_abi.elf main.o other_v1.o 2>abi.log; then
+	echo "linked an object of the SDK's first ABI with second-ABI ones" >&2
+	exit 1
+fi
+grep -q "first ABI" abi.log
+
 # A float read from any byte goes through the integer registers: the console faults on a float register load at an
 # address not aligned to its size, and -mcheck-fpr-alignment makes any such load an error (SCOPE.md, milestone 23).
 step "check: no float register load at memory not known to be aligned"
 printf '#include <string.h>\nfloat read_float(const unsigned char *p) { float f; memcpy(&f, p, 4); return f; }\n' >float.c
 "$TARGET-gcc" -O2 -mcheck-fpr-alignment -c float.c -o float.o
+# __builtin___clear_cache flushes: the call is there, and libgcc's __clear_cache holds the cache instructions (it was
+# `blr` alone before gcc-xsdk.patch's CLEAR_INSN_CACHE).
+step "check: __builtin___clear_cache flushes the instruction cache"
+printf 'void flush(char *a, char *b) { __builtin___clear_cache(a, b); }\n' >flush.c
+"$TARGET-gcc" -O2 -S -o - flush.c | grep -q "__clear_cache"
+"$TARGET-objdump" -d "$PREFIX/lib/gcc/$TARGET/"*/libgcc.a 2>/dev/null | awk '/<__clear_cache>:/,/blr/' | grep -q icbi
 step "done: $PREFIX/bin/$TARGET-gcc"

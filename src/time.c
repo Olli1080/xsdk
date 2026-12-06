@@ -89,6 +89,13 @@ int clock_gettime(clockid_t clock, struct timespec *time)
 	return -1;
 }
 
+// C11: newlib declares timespec_get (time.h) and its library doesn't have it. Only TIME_UTC exists, and it is
+// CLOCK_REALTIME's second and nanosecond; 0 where the base isn't supported.
+int timespec_get(struct timespec *time, int base)
+{
+	return base == TIME_UTC && clock_gettime(CLOCK_REALTIME, time) == 0 ? base : 0;
+}
+
 int clock_getres(clockid_t clock, struct timespec *resolution)
 {
 	long step_ns;

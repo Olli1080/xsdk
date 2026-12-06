@@ -69,7 +69,10 @@ layer that drives Xenos directly. Scope, sources and milestones are in SCOPE.md.
   function may keep its translated old code and the JIT rewrite checks may fail there; this is not console evidence.
   The probe's no-flush observation had intervening logging that may have evicted code. Use host cache-operation
   traces to reject missing flushes and wrong-code variants for deterministic console return checks.
-  GCC's builtin/libgcc cache-flush work is in TODO.md, retained by the user; do not patch or rebuild GCC here.
+  GCC's builtin/libgcc cache-flush work was reserved for the user in milestone 55 (2026-10-20). Milestone 79 (agreed
+  2026-12-06, docs/scope/79-cpp-library.md) lifts that: `__clear_cache` flushes through `CLEAR_INSN_CACHE` in
+  gcc-xsdk.patch, and one toolchain rebuild (`tools/toolchain/build.sh`) carries it with the other ABI changes. Outside
+  milestone 79, patch or rebuild the toolchain only when asked.
 
 ## Build
 

@@ -270,3 +270,64 @@
  
    /* munmap returns non-zero on failure */
    assert(ret == 0);
+--- a/newlib/libc/include/sys/_types.h
++++ b/newlib/libc/include/sys/_types.h
+@@ -43,7 +43,12 @@
+ #endif
+ 
+ #ifndef __machine_off_t_defined
++#ifdef __XSDK__
++/* The Xbox 360 SDK's off_t is 64 bits, as its file systems' sizes are.  */
++typedef long long _off_t;
++#else
+ typedef long _off_t;
++#endif
+ #endif
+ 
+ #if defined(__XMK__)
+@@ -113,8 +118,12 @@
+  * so we use _fpos_t instead.
+  */
+ #ifndef __machine_fpos_t_defined
++#ifdef __XSDK__
++typedef long long _fpos_t;
++#else
+ typedef long _fpos_t;		/* XXX must match off_t in <sys/types.h> */
+ 				/* (and must be `long' for now) */
++#endif
+ #endif
+ 
+ #ifdef __LARGE64_FILES
+--- a/newlib/libc/include/sys/_pthreadtypes.h
++++ b/newlib/libc/include/sys/_pthreadtypes.h
+@@ -151,7 +151,18 @@
+ } pthread_mutexattr_t;
+ 
+ #else /* !defined(__XMK__) */
++#ifdef __XSDK__
++/* The Xbox 360 SDK's mutex holds its critical section: a state word and the
++   kernel's 28 bytes (src/pthread.c in the SDK).  All zeros is an unlocked
++   mutex, so PTHREAD_MUTEX_INITIALIZER needs no code, and a mutex that goes
++   away leaves nothing behind.  */
++typedef struct {
++  __uint32_t state;
++  __uint32_t section[7];
++} pthread_mutex_t;
++#else
+ typedef __uint32_t pthread_mutex_t;      /* identify a mutex */
++#endif
+ 
+ typedef struct {
+   int   is_initialized;
+@@ -169,7 +180,11 @@
+ } pthread_mutexattr_t;
+ #endif /* !defined(__XMK__) */
+ 
++#ifdef __XSDK__
++#define _PTHREAD_MUTEX_INITIALIZER { 0, { 0 } }
++#else
+ #define _PTHREAD_MUTEX_INITIALIZER ((pthread_mutex_t) 0xFFFFFFFF)
++#endif
+ 
+ /* Condition Variables */
+ 

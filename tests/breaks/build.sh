@@ -46,6 +46,17 @@
 # - depth_clamp_off: XsdkRaster's depth_clamp kept but clip_disable never set; fails "depth clamp: on, a rectangle
 #   across the near plane draws beyond it too", "depth clamp: on, a rectangle across the far plane draws past it too"
 #   and "depth clamp: kept on by a clip plane set after it" alone.
+# Milestone 79 step 2's, each failing the check named for it in tests/test_cpp_library.cpp:
+# - library_mutex_leak: a mutex's first use leaks a block, as it did before; fails "library: 10,000 std::mutex locked and
+#   let go leave the heap whole" alone.
+# - library_mutex_race: no thread claims a mutex's set-up; fails "library: six threads racing a mutex's first use count
+#   whole" (by chance, over 100 rounds, so it can pass once by luck).
+# - library_timespec_get_zero: timespec_get reports TIME_UTC and writes the epoch; fails "library: std::timespec_get
+#   gives TIME_UTC and a time after 2020" alone.
+# - library_uchar_nolow: mbrtoc16 never keeps a low surrogate; fails "library: mbrtoc16 gives U+1F600 as D83D, then DE00
+#   with (size_t)-3" alone.
+# - library_noflush: __builtin___clear_cache does nothing in the test; on the console the rewritten code may still run
+#   (milestone 55), so this one is no sure failure there; the toolchain's build.sh checks the compiled sequence.
 set -eu
 cd "$(dirname "$0")/../.."
 build_break()
@@ -61,7 +72,7 @@ build_break()
 }
 for name in noflush nowait msaa_sample0 msaa_onesample msaa_tiles64 msaa_bands2 atoc_noenable atoc_offsets0 \
 	pwrite_position tz_sign hdd_device letterbox_row0 ftruncate_nozeros fsync_socket statvfs_sector language_zero \
-	letterbox_720 letterbox_kept usb_mass1 write_gap depth_clamp_off; do
+	letterbox_720 letterbox_kept usb_mass1 write_gap depth_clamp_off library_mutex_leak library_mutex_race 	library_timespec_get_zero library_uchar_nolow library_noflush; do
 	build_break "$name" xsdk_test
 done
 build_break terminate_noregister terminate_check

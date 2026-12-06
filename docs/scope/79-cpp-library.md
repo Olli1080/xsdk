@@ -71,18 +71,21 @@ or broken:
    - **`off_t` of 64 bits:** newlib-xsdk.patch makes `_off_t` and `_fpos_t` `long long` for this target, so
      `struct stat`'s `st_size` and every offset are 64 bits; libxsdk's `lseek`, `pread`, `pwrite`, `ftruncate`,
      `truncate`, `stat`, `fstat` and `statvfs` pass them whole. `size_t` and pointers stay 32 bits.
-   - **libstdc++ sees xsdk's POSIX layer:** the declarations xsdk's headers add (include/sys/statvfs.h and the rest)
-     go into the sysroot, by newlib-xsdk.patch, before the final GCC stage configures libstdc++. A cross configure
-     only compiles its checks, so the declarations are enough; libxsdk links in at each title's link as now.
-   - **`pthread_mutex_t` holds its critical section** (TODO.md): newlib-xsdk.patch makes the type that big, and
-     src/pthread.c stops `malloc`ing one on first lock.
-   - **`__clear_cache` flushes** through `dcbst`/`sync`/`icbi`/`isync`, as `xsdk_code_flush` does (gcc-xsdk.patch;
-     docs/scope/55-windows-threads-and-memory.md, decision 4).
-   - **What libstdc++ skips for a newlib target:** its configure defines nothing for `aligned_alloc`, `quick_exit`,
-     `at_quick_exit`, `timespec_get`, `uselocale` and `strerror_l` there, though newlib declares them (docs/scope/
-     79-findings.md, F3); gcc-xsdk.patch adds them to that branch if step 1's `c++config.h` shows them off.
-   - **`<uchar.h>` and its four functions** (`mbrtoc16`, `c16rtomb`, `mbrtoc32`, `c32rtomb`, and C++20's `mbrtoc8`,
-     `c8rtomb`) in libxsdk, so `<cuchar>` isn't empty (F5; decision 8).
+   - **libstdc++ sees xsdk's POSIX layer:** build.sh copies the SDK's `include/sys/statvfs.h`, `utime.h` and `uchar.h`
+     into the sysroot over newlib's, after each newlib install and before libstdc++ configures (F4, F5, F20). A cross
+     configure only compiles its checks, so the declarations are enough; libxsdk links in at each title's link as now.
+   - **`pthread_mutex_t` holds its critical section** (TODO.md): newlib-xsdk.patch makes the type a state word and the
+     kernel's 28 bytes, `PTHREAD_MUTEX_INITIALIZER` all zeros, and src/pthread.c starts the critical section on first
+     use and `malloc`s nothing, so a mutex that goes away leaves nothing behind.
+   - **`__clear_cache` flushes** through `dcbst`/`sync`/`icbi`/`sync`/`isync`, as `xsdk_code_flush` does: gcc-xsdk.patch
+     defines `CLEAR_INSN_CACHE` in `rs6000/xsdk.h`, which makes `__builtin___clear_cache` call libgcc's `__clear_cache`
+     and gives that function its body (docs/scope/55-windows-threads-and-memory.md, decision 4).
+   - **What libstdc++ skips for a newlib target:** its configure defines nothing for `aligned_alloc`, `quick_exit` and
+     `at_quick_exit` there, though newlib has them, and `timespec_get`, which newlib's header declares and its library
+     lacks (docs/scope/79-findings.md, F3); gcc-xsdk.patch defines the first three for this target and libxsdk
+     provides `timespec_get` (src/time.c). `uselocale` and `strerror_l` stay off on purpose (F3).
+   - **`<uchar.h>` and its six functions** (`mbrtoc16`, `c16rtomb`, `mbrtoc32`, `c32rtomb`, and `mbrtoc8`, `c8rtomb`
+     for C++20) in libxsdk (src/uchar.c), so `<cuchar>` isn't empty (F5; decision 8).
    - **The build is split** so libstdc++'s configuration and newlib rebuild in minutes, not with the compiler: the
      last stage of tools/toolchain/build.sh is now `gcc-compiler`, `gcc-libgcc` and `gcc-libstdc++` with a stamp each,
      keyed by what they're made of (F11; done, about 5 minutes after a newlib change). A spike went first: the `off_t`
@@ -101,8 +104,8 @@ or broken:
    a POSIX title expects (TODO.md, "A folder removed while it's open"). If not, `unlinkat` and `rmdir` close the
    folder's handle in xsdk's directory streams first; which, the probe decides.
 4. **The rest of `std::filesystem`,** each behind its configure macro from step 1:
-   - `last_write_time` setting times, which libstdc++ does through `utime` as built (`lstat`, `utimensat` and
-     `futimens` aren't used; docs/scope/79-findings.md, F7), in FATX's 2-second steps (docs/HARDWARE.md, "FATX keeps
+   - `last_write_time` setting times, which libstdc++ does through `utime` once the sysroot has xsdk's `<utime.h>`
+     (F20; `lstat`, `utimensat` and `futimens` aren't used, F7), in FATX's 2-second steps (docs/HARDWARE.md, "FATX keeps
      no read-only attribute, milestone 70");
    - `space` through `statvfs`; `resize_file`, `file_size` and `copy_file` past 4 GiB on exFAT;
    - `permissions` as the owner's write bit, `EPERM` on FATX as `chmod` gives now;

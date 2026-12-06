@@ -62,6 +62,7 @@ int main(int argc, char **argv)
 	test_fp_align();
 	test_cpp_chrono();
 	test_cpp_filesystem();
+	test_cpp_library();
 	test_cpp_format();
 	test_input();
 	test_audio();

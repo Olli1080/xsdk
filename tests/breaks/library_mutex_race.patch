@@ -1,0 +1,15 @@
+--- a/src/pthread.c
++++ b/src/pthread.c
+@@ -443,9 +443,9 @@
+ 		uint32_t state = __atomic_load_n(&mutex->state, __ATOMIC_ACQUIRE);
+ 		if (state == MUTEX_READY)
+ 			return &mutex->section;
+-		if (state == MUTEX_FREE &&
+-			__atomic_compare_exchange_n(
+-				&mutex->state, &state, MUTEX_INITIALIZING, false, __ATOMIC_ACQUIRE, __ATOMIC_RELAXED)) {
++		// Broken on purpose: no thread claims the set-up, so every thread that finds the mutex free sets it up,
++		// including over a critical section another already holds.
++		if (state == MUTEX_FREE) {
+ 			RtlInitializeCriticalSection(&mutex->section);
+ 			__atomic_store_n(&mutex->state, MUTEX_READY, __ATOMIC_RELEASE);
+ 			return &mutex->section;

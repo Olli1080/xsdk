@@ -1174,7 +1174,7 @@
        rs6000_current_abi = ABI_V4;					\
 --- /dev/null
 +++ b/gcc/config/rs6000/xsdk.h
-@@ -0,0 +1,59 @@
+@@ -0,0 +1,84 @@
 +/* Definitions for the Xbox 360 SDK's target, powerpc-xsdk-elf: titles for
 +   the Xbox 360's retail kernel.
 +
@@ -1228,6 +1228,31 @@
 +#undef RS6000_ALIGNED_FPR_MEMORY
 +#define RS6000_ALIGNED_FPR_MEMORY 1
 +
++/* libgcc's __clear_cache, which __builtin___clear_cache calls once this is
++   defined, makes stores to code visible to instruction fetch: write the data
++   cache lines back, wait, drop the instruction cache lines, wait, and
++   resynchronize the pipeline.  PowerPC Book II v2.01 section 1.8; the
++   console's cache lines are 128 bytes, and tests/probe_exec.c in the SDK
++   ran this sequence on the console.  Without it the builtin does
++   nothing.  */
++#define CLEAR_INSN_CACHE(BEG, END) \
++  do \
++    { \
++      unsigned long __xsdk_first = (unsigned long) (BEG) & ~127UL; \
++      unsigned long __xsdk_end = (unsigned long) (END); \
++      unsigned long __xsdk_line; \
++      for (__xsdk_line = __xsdk_first; __xsdk_line < __xsdk_end; \
++	   __xsdk_line += 128) \
++	__asm__ volatile ("dcbst 0,%0" : : "r" (__xsdk_line) : "memory"); \
++      __asm__ volatile ("sync" : : : "memory"); \
++      for (__xsdk_line = __xsdk_first; __xsdk_line < __xsdk_end; \
++	   __xsdk_line += 128) \
++	__asm__ volatile ("icbi 0,%0" : : "r" (__xsdk_line) : "memory"); \
++      __asm__ volatile ("sync" : : : "memory"); \
++      __asm__ volatile ("isync" : : : "memory"); \
++    } \
++  while (0)
++
 +#undef ASM_SPEC
 +#define ASM_SPEC "%(asm_cpu) \
 +%{,assembler|,assembler-with-cpp: %{mregnames} %{mno-regnames}} \
@@ -1270,3 +1295,48 @@
        freebsd*|netbsd*|dragonfly*|rtems*)
          ac_has_clock_monotonic=yes
          ac_has_clock_realtime=yes
+@@ -28666,6 +28675,23 @@
+         glibcxx_cv_chdir=yes
+         glibcxx_cv_chmod=yes
+         glibcxx_cv_mkdir=yes
++        ;;
++      *-xsdk*)
++        # newlib's library has these and its headers declare them (the SDK's libc adds
++        # timespec_get, src/time.c), but this branch doesn't look for them.  uselocale and
++        # strerror_l stay off: the SDK has the "C" and "C.UTF-8" locales, and the C
++        # locale's decimal point is the one from_chars wants anyway.
++        $as_echo "#define HAVE_ALIGNED_ALLOC 1" >>confdefs.h
++
++        $as_echo "#define HAVE_AT_QUICK_EXIT 1" >>confdefs.h
++
++        $as_echo "#define HAVE_QUICK_EXIT 1" >>confdefs.h
++
++        $as_echo "#define HAVE_TIMESPEC_GET 1" >>confdefs.h
++
++        # F20: set a file's time through utime, which the sysroot's <utime.h> declares.
++        $as_echo "#define _GLIBCXX_USE_UTIME 1" >>confdefs.h
++
+         ;;
+     esac
+   elif test "x$with_headers" != "xno"; then
+--- a/libstdc++-v3/configure.ac
++++ b/libstdc++-v3/configure.ac
+@@ -426,6 +426,18 @@
+         glibcxx_cv_chdir=yes
+         glibcxx_cv_chmod=yes
+         glibcxx_cv_mkdir=yes
++        ;;
++      *-xsdk*)
++        # newlib's library has these and its headers declare them (the SDK's libc adds
++        # timespec_get, src/time.c), but this branch doesn't look for them.  uselocale and
++        # strerror_l stay off: the SDK has the "C" and "C.UTF-8" locales, and the C
++        # locale's decimal point is the one from_chars wants anyway.
++        AC_DEFINE(HAVE_ALIGNED_ALLOC)
++        AC_DEFINE(HAVE_AT_QUICK_EXIT)
++        AC_DEFINE(HAVE_QUICK_EXIT)
++        AC_DEFINE(HAVE_TIMESPEC_GET)
++        # F20: set a file's time through utime, which the sysroot's <utime.h> declares.
++        AC_DEFINE(_GLIBCXX_USE_UTIME)
+         ;;
+     esac
+   elif test "x$with_headers" != "xno"; then

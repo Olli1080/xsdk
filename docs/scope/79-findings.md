@@ -14,15 +14,15 @@ unknown.
 |---|---|---|---|---|
 | F1 | The time zone decision (CLDR by Windows name) doesn't hold: XAM gives abbreviations | High | High | design |
 | F2 | `current_zone()` gives UTC without saying so unless `readlink("/etc/localtime")` answers | Medium | High | design |
-| F3 | libstdc++'s newlib branch skips detecting `aligned_alloc`, `quick_exit`, `timespec_get` and more | Medium | High (compiled, step 1) | step 2 |
+| F3 | libstdc++'s newlib branch skips detecting `aligned_alloc`, `quick_exit`, `timespec_get` and more | Medium | High (compiled, step 1) | step 2: done on the PC (results/2026-12-06-milestone-79-step-2/); console check left |
 | F4 | newlib has no `<sys/statvfs.h>`, so `fs::space` is unsupported | Medium | High (configure's log) | step 2 |
-| F5 | newlib has no `<uchar.h>`, so `<cuchar>` is empty | Low | High (compiled) | decision 8 |
+| F5 | newlib has no `<uchar.h>`, so `<cuchar>` is empty | Low | High (compiled) | step 2: done on the PC, six functions in src/uchar.c; console check left |
 | F6 | `std::random_device`: configure found `getentropy` and `arc4random`; it links (step 1), a run is left | Low | Medium | console run |
 | F7 | `lstat`, `utimensat` and `realpath` are not used by libstdc++ as built, so nothing is missing at link time | Low | High (`c++config.h`) | settled |
 | F8 | `hardware_concurrency()` goes through `sysconf(_SC_NPROCESSORS_ONLN)` | Low | High (`c++config.h`), Low (value) | console check |
 | F9 | `std::fstream` seeks through 32-bit `lseek`, not just `std::filesystem` | Medium | High | step 2 |
 | F10 | A 64-bit `off_t` on 32-bit newlib is a path newlib's own code rarely takes; the spike builds and links, the run is left | Medium | Medium (builds), Low (behaves) | console run |
-| F11 | One toolchain rebuild takes over an hour and the last stage is all-or-nothing | Medium | High | step 2 |
+| F11 | One toolchain rebuild takes over an hour and the last stage is all-or-nothing | Medium | High | step 2: build split done; a full rebuild took 29 min, and libgcc, libstdc++ and the checks after the compiler 4 |
 | F12 | The ABI marker has one bit, so a version needs a design | Low | High | step 2 |
 | F13 | The draft's timing checks are tighter than the console's sleeps | Low | High | edit |
 | F14 | Waits that timed out early on the console are unexplained | Medium | Low | step 1 probe |
@@ -31,12 +31,13 @@ unknown.
 | F17 | `stat` wraps `st_size` silently past 2 GiB instead of failing, and `file_size` follows | High | High (code), Medium (client) | step 2 |
 | F18 | `<mdspan>` isn't in GCC 15.3's libstdc++, and the target has no `float16_t`, `bfloat16_t`, `float128_t` | Medium | High (header absent, status page, macros) | decision 9 |
 | F19 | `std::stacktrace` compiles but doesn't link: it needs `-lstdc++exp`, which no xsdk build line passes; "addresses only" was never run | Medium | High (link), Low (what it does on the console) | step 6 |
+| F20 | `fs::last_write_time(path, time)` fails with `function_not_supported`: newlib's `<utime.h>` declares no `utime`, so configure leaves `_GLIBCXX_USE_UTIME` off | Medium | High (configure's test, `c++config.h`, fs_ops.cc:1102-1113) | step 2: done on the PC (`_GLIBCXX_USE_UTIME` set); console check left |
 
 ## F1. The time zone decision doesn't hold
 
 Draft decision 5 maps XAM's zone to an IANA name through CLDR's windowsZones, which is keyed by Windows names such as
 "Eastern Standard Time". XAM's `GetTimeZoneInformation` gave "EST" and "EDT" with US Eastern set, bias 300, and the
-rule dates (docs/HARDWARE.md:4645-4654), so there is no Windows name to look up. xsdk already turns that into the
+rule dates (docs/hardware/xam-the-guide-and-drives.md:220-229), so there is no Windows name to look up. xsdk already turns that into the
 POSIX `TZ` `<EST>5:00<EDT>4:00,M3.2.0/2:00:00,M11.1.0/2:00:00` for newlib, so `TZ` can't carry an IANA name as well.
 
 - **Consequence:** the mapping has to go by the rule (bias, standard and daylight abbreviations, the two change
@@ -80,6 +81,11 @@ and libstdc++ doesn't use them.
   So four C++17 library functions are missing today, and `from_chars` for `long double` has no locale guard.
 - **Fix:** a hunk in gcc-xsdk.patch adding the defines to that branch for this target (or the cache variables
   passed to libstdc++'s configure), then libstdc++ rebuilt (F11).
+- **Found while writing it (2026-12-06):** newlib's *header* declares `timespec_get`, but its *library* hasn't the
+  function (`nm libc.a`: `aligned_alloc`, `quick_exit`, `at_quick_exit`, `uselocale`, `strerror_l` are there,
+  `timespec_get` isn't). Defining `HAVE_TIMESPEC_GET` alone would have broken the link, so libxsdk gets it
+  (src/time.c, `TIME_UTC` only). `uselocale` and `strerror_l` are left off on purpose: the SDK has the "C" and
+  "C.UTF-8" locales, whose decimal point is the one `from_chars` wants, so the guard would change nothing.
 
 ## F4. No `<sys/statvfs.h>` in newlib
 
@@ -266,6 +272,19 @@ compiles: 59 of 61 link. The two that don't are the `<stacktrace>` programs, wit
 - **Consequence for step 6:** it starts from adding `-lstdc++exp` to the Makefile and `cmake/xsdk.cmake`, then a run on
   the console of what `current()` and `description()` return unchanged, before `.sym` is built on top. `description()`
   may need replacing rather than feeding.
+
+## F20. `fs::last_write_time(path, time)` isn't supported
+
+libstdc++ sets a file's time with `utimensat` (off here, F7) or else `utime` (fs_ops.cc:1102-1113), and its configure
+decides on `utime` by compiling `struct utimbuf t = { 1, 1 }; int i = utime("path", &t);` against `<utime.h>`
+(acinclude.m4:5114-5126). newlib's `<utime.h>` only includes a dummy `<sys/utime.h>` with the struct: the comment in it
+says the function is "defined in libc/sys/<arch>/sys if it exists". So the check fails, `_GLIBCXX_USE_UTIME` stays off
+(`c++config.h`: `/* #undef _GLIBCXX_USE_UTIME */`) and setting a time returns `function_not_supported`. Reading works.
+- **Not seen before:** step 1's inventory only compiled the call, and `last_write_time` set is in step 4's list as
+  "libstdc++ does through `utime` as built", which it doesn't.
+- **Fix:** xsdk's own `include/utime.h` (it declares `utime`; src/path.c has it) goes into the sysroot over newlib's,
+  before libstdc++ configures (tools/toolchain/build.sh, `SYSROOT_HEADERS`). The same holds for `<sys/statvfs.h>` (F4)
+  and `<uchar.h>` (F5).
 
 ## Checked and fine
 

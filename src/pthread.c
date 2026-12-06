@@ -6,6 +6,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 #include "xsdk/kernel.h"
@@ -422,61 +423,66 @@ static int64_t remaining_until(clockid_t clock, const struct timespec *deadline)
 	return ((int64_t)deadline->tv_sec - now.tv_sec) * 10000000 + (deadline->tv_nsec - now.tv_nsec) / 100;
 }
 
-// Mutexes start as PTHREAD_MUTEX_INITIALIZER and get a critical section on first use.
-static RTL_CRITICAL_SECTION *mutex_section(pthread_mutex_t *mutex)
+// A mutex holds its critical section: newlib's pthread_mutex_t is a state word and the 28 bytes of a critical section
+// (newlib-xsdk.patch), so PTHREAD_MUTEX_INITIALIZER is all zeros, as zeroed memory is a mutex on other systems, and a
+// mutex that goes away leaves nothing behind: nothing is allocated, and a critical section needs no deleting.
+// The critical section is initialized on first use, by whichever thread moves the state from FREE to INITIALIZING.
+typedef struct {
+	uint32_t state;
+	RTL_CRITICAL_SECTION section;
+} Mutex;
+
+_Static_assert(sizeof(Mutex) == sizeof(pthread_mutex_t), "newlib's pthread_mutex_t holds a state word and a section");
+
+enum { MUTEX_FREE, MUTEX_INITIALIZING, MUTEX_READY };
+
+static RTL_CRITICAL_SECTION *mutex_section(pthread_mutex_t *handle)
 {
-	uint32_t value = __atomic_load_n(mutex, __ATOMIC_ACQUIRE);
-	if (value != (uint32_t)PTHREAD_MUTEX_INITIALIZER)
-		return (RTL_CRITICAL_SECTION *)(uintptr_t)value;
-	RTL_CRITICAL_SECTION *created = malloc(sizeof(*created));
-	if (!created)
-		return NULL;
-	RtlInitializeCriticalSection(created);
-	if (__atomic_compare_exchange_n(
-			mutex, &value, (uint32_t)(uintptr_t)created, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE))
-		return created;
-	free(created);
-	return (RTL_CRITICAL_SECTION *)(uintptr_t)value;
+	Mutex *mutex = (Mutex *)handle;
+	for (;;) {
+		uint32_t state = __atomic_load_n(&mutex->state, __ATOMIC_ACQUIRE);
+		if (state == MUTEX_READY)
+			return &mutex->section;
+		if (state == MUTEX_FREE &&
+			__atomic_compare_exchange_n(
+				&mutex->state, &state, MUTEX_INITIALIZING, false, __ATOMIC_ACQUIRE, __ATOMIC_RELAXED)) {
+			RtlInitializeCriticalSection(&mutex->section);
+			__atomic_store_n(&mutex->state, MUTEX_READY, __ATOMIC_RELEASE);
+			return &mutex->section;
+		}
+		// Another thread is setting it up.
+		(void)NtYieldExecution();
+	}
 }
 
 // Every type is recursive, as critical sections are; relocking a normal mutex is undefined anyway.
 int pthread_mutex_init(pthread_mutex_t *mutex, const pthread_mutexattr_t *attr)
 {
 	(void)attr;
-	*mutex = PTHREAD_MUTEX_INITIALIZER;
+	memset(mutex, 0, sizeof(*mutex));
 	return 0;
 }
 
 int pthread_mutex_destroy(pthread_mutex_t *mutex)
 {
-	if (*mutex != (uint32_t)PTHREAD_MUTEX_INITIALIZER)
-		free((void *)(uintptr_t)*mutex);
-	*mutex = PTHREAD_MUTEX_INITIALIZER;
+	memset(mutex, 0, sizeof(*mutex));
 	return 0;
 }
 
 int pthread_mutex_lock(pthread_mutex_t *mutex)
 {
-	RTL_CRITICAL_SECTION *section = mutex_section(mutex);
-	if (!section)
-		return ENOMEM;
-	RtlEnterCriticalSection(section);
+	RtlEnterCriticalSection(mutex_section(mutex));
 	return 0;
 }
 
 int pthread_mutex_trylock(pthread_mutex_t *mutex)
 {
-	RTL_CRITICAL_SECTION *section = mutex_section(mutex);
-	if (!section)
-		return ENOMEM;
-	return RtlTryEnterCriticalSection(section) ? 0 : EBUSY;
+	return RtlTryEnterCriticalSection(mutex_section(mutex)) ? 0 : EBUSY;
 }
 
 int pthread_mutex_clocklock(pthread_mutex_t *mutex, clockid_t clock, const struct timespec *deadline)
 {
-	RTL_CRITICAL_SECTION *section = mutex_section(mutex);
-	if (!section)
-		return ENOMEM;
+	RTL_CRITICAL_SECTION *const section = mutex_section(mutex);
 	// Critical sections have no timed wait, so poll.
 	while (!RtlTryEnterCriticalSection(section)) {
 		if (remaining_until(clock, deadline) <= 0)
@@ -493,10 +499,10 @@ int pthread_mutex_timedlock(pthread_mutex_t *mutex, const struct timespec *deadl
 
 int pthread_mutex_unlock(pthread_mutex_t *mutex)
 {
-	const uint32_t value = __atomic_load_n(mutex, __ATOMIC_ACQUIRE);
-	if (value == (uint32_t)PTHREAD_MUTEX_INITIALIZER)
+	Mutex *const locked = (Mutex *)mutex;
+	if (__atomic_load_n(&locked->state, __ATOMIC_ACQUIRE) != MUTEX_READY)
 		return EPERM;
-	RtlLeaveCriticalSection((RTL_CRITICAL_SECTION *)(uintptr_t)value);
+	RtlLeaveCriticalSection(&locked->section);
 	return 0;
 }
 
@@ -715,7 +721,6 @@ static ReadWriteLock *rwlock_object(pthread_rwlock_t *rwlock)
 	ReadWriteLock *created = calloc(1, sizeof(*created));
 	if (!created)
 		return NULL;
-	created->mutex = PTHREAD_MUTEX_INITIALIZER;
 	created->readers_go = PTHREAD_COND_INITIALIZER;
 	created->writers_go = PTHREAD_COND_INITIALIZER;
 	if (__atomic_compare_exchange_n(

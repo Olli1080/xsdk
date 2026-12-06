@@ -1,0 +1,13 @@
+--- a/src/pthread.c
++++ b/src/pthread.c
+@@ -447,6 +447,10 @@
+ 			__atomic_compare_exchange_n(
+ 				&mutex->state, &state, MUTEX_INITIALIZING, false, __ATOMIC_ACQUIRE, __ATOMIC_RELAXED)) {
+ 			RtlInitializeCriticalSection(&mutex->section);
++			// Broken on purpose: a block per mutex, never freed, as the mutex was before milestone 79.
++			static void *volatile leaked;
++			leaked = malloc(sizeof(RTL_CRITICAL_SECTION));
++			(void)leaked;
+ 			__atomic_store_n(&mutex->state, MUTEX_READY, __ATOMIC_RELEASE);
+ 			return &mutex->section;
+ 		}

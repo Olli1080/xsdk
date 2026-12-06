@@ -24,7 +24,7 @@ LDFLAGS := -static -nostdlib -T src/xsdk.ld
 LIBS := -Wl,--start-group -lstdc++ $(BUILD)/libxsdk.a -lc -lm -lgcc -Wl,--end-group
 
 SDK_SOURCES := src/start.c src/log.c src/sbrk.c src/memalign.c src/thread.c src/file.c src/path.c src/dir.c \
-	src/pthread.c src/lock.c src/reent.c src/time.c src/sysconf.c src/entropy.c src/exit.c src/gpu.c \
+	src/pthread.c src/lock.c src/uchar.c src/reent.c src/time.c src/sysconf.c src/entropy.c src/exit.c src/gpu.c \
 	src/gpu_setup.c src/gpu_resolve.c src/gpu_draw.c src/gpu_constants.c src/gpu_tiles.c src/display.c src/shader.c \
 	src/microcode.c src/texture.c src/texture_layout.c src/tiled.c src/present.c src/splash.c src/copy.c src/socket.c \
 	src/netdb.c src/net.c src/launch.c src/libgen.c src/xam.c src/save.c src/system_ui.c src/semaphore.c src/mman.c \
@@ -51,7 +51,7 @@ TEST_SOURCES := tests/main.c tests/test_image.c tests/test_memory.c tests/test_t
 	tests/test_pthread.c tests/test_clocks.c tests/test_kernel_entry.c tests/kernel_entry_check.S tests/test_files.c \
 	tests/test_input.c tests/test_audio.c tests/audio_frame.c tests/test_cpp_objects.cpp tests/test_cpp_threads.cpp \
 	tests/test_cpp_atomics.cpp tests/test_cpp_exceptions.cpp tests/test_cpp_unwind.cpp tests/test_fp_align.cpp \
-	tests/test_cpp_chrono.cpp tests/test_cpp_filesystem.cpp \
+	tests/test_cpp_chrono.cpp tests/test_cpp_filesystem.cpp tests/test_cpp_library.cpp \
 	tests/test_cpp_format.cpp tests/test_gpu.c tests/test_present.c tests/test_triangle.c tests/test_texture.c \
 	tests/test_render.c tests/test_pacing.c tests/bar_scene.c tests/test_scale.c tests/test_constants.c \
 	tests/test_indexed.c tests/test_depth.c tests/test_depth_clamp.c tests/test_raster.c tests/test_sampling.c \

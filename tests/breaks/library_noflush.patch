@@ -1,0 +1,13 @@
+--- a/tests/test_cpp_library.cpp
++++ b/tests/test_cpp_library.cpp
+@@ -24,6 +24,10 @@
+ #include "xsdk/log.h"
+ 
+ namespace fs = std::filesystem;
++
++// Broken on purpose: the flushes do nothing. Rewritten code may still run the new instructions on the console, as
++// the milestone 55 probe saw (results/2026-10-20-milestone-55/); toolchain's build.sh checks the compiled sequence.
++#define __builtin___clear_cache(first, last) ((void)(first), (void)(last))
+ 
+ // Milestone 79 step 2 (docs/scope/79-cpp-library.md): what the toolchain rebuild with the second ABI changed, seen from
+ // C++: a mutex that holds its critical section, a 64-bit off_t, the names libstdc++ now has, a __clear_cache that
