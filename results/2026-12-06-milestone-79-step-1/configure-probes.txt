@@ -1,0 +1,23 @@
+libstdc++ GCC 15.3.0 configure results, extracted from the build log
+
+1350:configure:19873: checking for uchar.h
+1351:configure:19873: result: no
+--
+6588:configure:51647: checking for getentropy
+6591:configure:51698: result: yes
+6592:configure:51722: checking for arc4random
+6595:configure:51771: result: yes
+--
+8837:configure:52346: checking for sys/statvfs.h
+8838:configure:52346: result: no
+--
+8847:configure:52346: checking for utime.h
+8848:configure:52346: result: yes
+--
+8871:configure:52724: checking for realpath
+9086:configure:52796: result: no
+9087:configure:52803: checking for utimensat
+9297:configure:52863: result: no
+--
+9523:configure:52935: checking for lstat
+9731:configure:52989: result: no

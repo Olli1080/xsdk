@@ -1,0 +1,76 @@
+﻿## C++17
+links c++17 filesystem: space
+links c++17 filesystem: canonical
+links c++17 filesystem: copy_file
+links c++17 filesystem: resize_file
+links c++17 filesystem: last_write_time set
+links c++17 filesystem: create_symlink
+links c++17 filesystem: hard_link_count
+links c++17 filesystem: temp_directory_path
+links c++17 filesystem: permissions
+links c++17 filesystem: recursive_directory_iterator
+links c++17 memory_resource: synchronized_pool
+links c++17 memory_resource: monotonic_buffer
+links c++17 shared_mutex
+links c++17 shared_timed_mutex
+links c++17 timed_mutex
+links c++17 recursive_timed_mutex
+links c++17 scoped_lock
+links c++17 std::async
+links c++17 charconv: to_chars(double)
+links c++17 charconv: from_chars(double)
+links c++17 charconv: from_chars(long double)
+links c++17 random_device
+links c++17 hardware_destructive_interference_size
+links c++17 uncaught_exceptions
+links c++17 special maths: riemann_zeta
+links c++17 special maths: beta
+links c++17 execution policies
+links c++17 std::any, optional, variant
+skip  c++17 std::aligned_alloc   (does not compile)
+skip  c++17 std::quick_exit   (does not compile)
+skip  c++17 std::at_quick_exit   (does not compile)
+skip  c++17 std::timespec_get   (does not compile)
+skip  c++17 <cuchar>: mbrtoc16   (does not compile)
+links c++17 std::byte, string_view, clamp, gcd, sample
+## C++20
+links c++20 barrier
+links c++20 latch
+links c++20 counting_semaphore
+links c++20 osyncstream
+links c++20 atomic wait/notify
+links c++20 atomic_ref
+links c++20 atomic<shared_ptr>
+links c++20 jthread + stop_token
+links c++20 chrono: current_zone
+links c++20 chrono: locate_zone, zoned_time
+links c++20 chrono: utc_clock
+links c++20 chrono: tai_clock, gps_clock
+links c++20 chrono: file_clock
+links c++20 chrono: year_month_day
+links c++20 chrono: get_tzdb().leap_seconds
+links c++20 format
+links c++20 source_location
+links c++20 span, bit, numbers, ranges, concepts
+links c++20 coroutine
+## C++23
+links c++23 print to stdout and FILE*
+UNDEF c++23 stacktrace: current   -- undefined reference to `_ZNSt17__stacktrace_impl10_S_currentEPFiPvjES0_i';
+UNDEF c++23 stacktrace: description   -- undefined reference to `_ZNSt16stacktrace_entry5_Info11_M_populateEj';undefined reference to `_ZNSt17__stacktrace_impl10_S_currentEPFiPvjES0_i';
+links c++23 expected
+skip  c++23 mdspan   (does not compile)
+links c++23 flat_map, flat_set
+links c++23 generator
+skip  c++23 spanstream   (does not compile)
+skip  c++23 stdfloat: float16_t   (does not compile)
+skip  c++23 stdfloat: bfloat16_t   (does not compile)
+links c++23 stdfloat: float32_t, float64_t
+skip  c++23 stdfloat: float128_t   (does not compile)
+links c++23 move_only_function
+links c++23 out_ptr, inout_ptr
+links c++23 byteswap, to_underlying, unreachable
+links c++23 ranges::to
+links c++23 formatting ranges
+links c++23 print of std::chrono
+
+total 71  ok 59  FAIL 2

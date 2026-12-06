@@ -14,12 +14,12 @@ unknown.
 |---|---|---|---|---|
 | F1 | The time zone decision (CLDR by Windows name) doesn't hold: XAM gives abbreviations | High | High | design |
 | F2 | `current_zone()` gives UTC without saying so unless `readlink("/etc/localtime")` answers | Medium | High | design |
-| F3 | libstdc++'s newlib branch skips detecting `aligned_alloc`, `quick_exit`, `timespec_get` and more | Medium | Medium | `c++config.h` |
-| F4 | newlib has no `<sys/statvfs.h>`, so `fs::space` is unsupported | Medium | High | step 2 |
-| F5 | newlib has no `<uchar.h>`, so `<cuchar>` is empty | Low | High | decision |
-| F6 | `std::random_device` works only if configure found `getentropy` | Medium | Medium | `c++config.h` |
-| F7 | `lstat` and `utimensat` may be referenced by libstdc++ and missing from libxsdk | Medium | Low | `nm` |
-| F8 | `hardware_concurrency()` may return 0 | Low | Low | `c++config.h` |
+| F3 | libstdc++'s newlib branch skips detecting `aligned_alloc`, `quick_exit`, `timespec_get` and more | Medium | High (compiled, step 1) | step 2 |
+| F4 | newlib has no `<sys/statvfs.h>`, so `fs::space` is unsupported | Medium | High (configure's log) | step 2 |
+| F5 | newlib has no `<uchar.h>`, so `<cuchar>` is empty | Low | High (compiled) | decision 8 |
+| F6 | `std::random_device`: configure found `getentropy` and `arc4random`; it links (step 1), a run is left | Low | Medium | console run |
+| F7 | `lstat`, `utimensat` and `realpath` are not used by libstdc++ as built, so nothing is missing at link time | Low | High (`c++config.h`) | settled |
+| F8 | `hardware_concurrency()` goes through `sysconf(_SC_NPROCESSORS_ONLN)` | Low | High (`c++config.h`), Low (value) | console check |
 | F9 | `std::fstream` seeks through 32-bit `lseek`, not just `std::filesystem` | Medium | High | step 2 |
 | F10 | A 64-bit `off_t` on 32-bit newlib is a path newlib's own code rarely takes | Medium | Low | a spike |
 | F11 | One toolchain rebuild takes over an hour and the last stage is all-or-nothing | Medium | High | step 2 |
@@ -28,6 +28,9 @@ unknown.
 | F14 | Waits that timed out early on the console are unexplained | Medium | Low | step 1 probe |
 | F15 | Xenia can check none of this, so every step costs console runs | Medium | High | planning |
 | F16 | `temp_directory_path` is `/tmp`, a device path to the kernel | Low | Medium | decision 4 |
+| F17 | `stat` wraps `st_size` silently past 2 GiB instead of failing, and `file_size` follows | High | High (code), Medium (client) | step 2 |
+| F18 | `<mdspan>` isn't in GCC 15.3's libstdc++, and the target has no `float16_t`, `bfloat16_t`, `float128_t` | Medium | High (header absent, status page, macros) | decision 9 |
+| F19 | `std::stacktrace` compiles but doesn't link: it needs `-lstdc++exp`, which no xsdk build line passes; "addresses only" was never run | Medium | High (link), Low (what it does on the console) | step 6 |
 
 ## F1. The time zone decision doesn't hold
 
@@ -70,13 +73,18 @@ and libstdc++ doesn't use them.
 - **Likely effect:** `std::aligned_alloc`, `std::quick_exit`, `std::at_quick_exit` and `std::timespec_get` (all
   C++17) are missing from namespace `std` in `<cstdlib>` and `<ctime>`, and `from_chars` for `long double` runs
   without `uselocale` (floating_from_chars.cc:599-617: the "C" locale guard drops out).
-- **Not yet seen:** this is from the source; `c++config.h` of the finished build says which macros are really set.
-- **Fix, if confirmed:** a hunk in gcc-xsdk.patch adding the defines to that branch for this target, or the cache
-  variables passed to libstdc++'s configure.
+- **Seen (step 1, results/2026-12-06-milestone-79-step-1/):** `c++config.h` of the built toolchain defines none of
+  `_GLIBCXX_HAVE_ALIGNED_ALLOC`, `_QUICK_EXIT`, `_AT_QUICK_EXIT`, `_TIMESPEC_GET`, `_USELOCALE` and `_STRERROR_L`.
+  Compiled with `-std=c++23`, `::aligned_alloc`, `::quick_exit`, `::timespec_get` and `::uselocale` are fine in the
+  global namespace, and `std::aligned_alloc`, `std::quick_exit`, `std::at_quick_exit` and `std::timespec_get` fail.
+  So four C++17 library functions are missing today, and `from_chars` for `long double` has no locale guard.
+- **Fix:** a hunk in gcc-xsdk.patch adding the defines to that branch for this target (or the cache variables
+  passed to libstdc++'s configure), then libstdc++ rebuilt (F11).
 
 ## F4. No `<sys/statvfs.h>` in newlib
 
-newlib 4.6's include directory has no `sys/statvfs.h`, so configure's header check fails and `fs::space` returns
+newlib 4.6's include directory has no `sys/statvfs.h` (configure's log: "checking for sys/statvfs.h ... no"; the
+macro `_GLIBCXX_HAVE_SYS_STATVFS_H` is absent from the built `c++config.h`), so `fs::space` returns
 `ENOTSUP` (gcc:libstdc++-v3/src/c++17/fs_ops.cc:50-52). XbStore's client works around it
 (xex-client/src/files.cpp:65-76). xsdk has the header (include/sys/statvfs.h) and the function (src/path.c:483).
 Step 2's "libstdc++ sees xsdk's POSIX layer" covers it: the header goes into the sysroot before libstdc++ configures.
@@ -98,22 +106,32 @@ newlib has no `uchar.h` (TODO.md says as much for C code), so `_GLIBCXX_USE_C11_
 (gcc:libstdc++-v3/src/c++11/random.cc:66-75, 348-372). newlib declares `getentropy` under `__BSD_VISIBLE`
 (sys/unistd.h:111-112), which g++'s `_GNU_SOURCE` turns on, and xsdk's `getentropy` calls `XeCryptRandom`
 (src/entropy.c), which Xenia stubs with 0xFD bytes (so Xenia can't judge the quality). If configure finds it, it works;
-the draft's check ("1,000 draws not all equal") is the test.
+the draft's check ("1,000 draws not all equal") is the test. **Step 1:** `_GLIBCXX_HAVE_GETENTROPY` and
+`_GLIBCXX_HAVE_ARC4RANDOM` are both set in the built `c++config.h`; newlib's `arc4random` is built on `getentropy`.
+What's left is a link of a `random_device` program against libxsdk and a run, which waits for libxsdk (the
+provisioning builds it after glslang).
 
-## F7. Possible link errors in the filesystem code
+## F7. No link risk from `lstat` and `utimensat`; the draft's step 4 changes
 
-docs/GUIDE.md says `lstat` and `utimensat` don't link, newlib declares both (sys/stat.h), and libstdc++'s configure
-only compiles its checks when it can't link, so `_GLIBCXX_USE_LSTAT` and `_GLIBCXX_USE_UTIMENSAT` are probably
-defined, and `fs_ops.o` then references both. Yet xsdk_test's `std::filesystem` check links today.
-Something in this doesn't fit; `nm` on the built `libstdc++.a` and `libxsdk.a` settles it. If `fs_ops.o` does
-reference them, the milestone's `lstat`, `utimensat` and `futimens` step has to land before the first build of the
-new libstdc++, not after.
+The worry was that libstdc++ references `lstat` and `utimensat`, which docs/GUIDE.md says don't link. The built
+`c++config.h` settles it: `_GLIBCXX_USE_LSTAT`, `_GLIBCXX_USE_UTIMENSAT` and `_GLIBCXX_USE_REALPATH` are not
+defined. configure's own probes failed because newlib declares `lstat` only for SPU, RTEMS and Cygwin
+(sys/stat.h:160-161), `UTIME_OMIT` isn't visible to a plain compile, and `_XOPEN_VERSION` and `PATH_MAX` are not
+defined for the `realpath` check. So libstdc++ takes its fallbacks: `symlink_status` through `stat`,
+`last_write_time(p, t)` through `utime` (`_GLIBCXX_HAVE_UTIME_H` is set and xsdk has `utime`), `canonical` through its
+own path walk. That is why xsdk_test's `std::filesystem` check links.
+
+- **Consequence for the draft:** step 4's bullets on `lstat`, `utimensat` and `futimens` aren't needed for the
+  library to work (there are no links, so `lstat` equals `stat` anyway) and are removed. `realpath` stays as it is.
+- **What does reference xsdk:** `symlink`, `readlink`, `link` (set by configure, answered `ENOSYS` by xsdk),
+  `truncate`, `fchmod`, `fchmodat`, `fdopendir`, `dirfd`, `openat`, `unlinkat`, which libxsdk has (the check links).
 
 ## F8. `hardware_concurrency()`
 
 It reads `_GLIBCXX_NPROCS`, defined from `get_nprocs`, `pthread_num_processors_np`, `sysctl` or `sysconf`,
-whichever configure found (gcc:libstdc++-v3/src/c++11/thread.cc:19-46); with none it returns 0. xsdk's `sysconf`
-exists (src/sysconf.c). Probably fine; one line in the check says.
+whichever configure found (gcc:libstdc++-v3/src/c++11/thread.cc:19-46); with none it returns 0. The build set
+`_GLIBCXX_USE_SC_NPROCESSORS_ONLN`, so it calls `sysconf(_SC_NPROCESSORS_ONLN)`, which xsdk has (src/sysconf.c).
+What it answers on the console (6 expected) is one line in the milestone's check.
 
 ## F9. `std::fstream` too
 
@@ -175,6 +193,56 @@ makes. The plan should group them: one build per step, one run, one log.
 It reads `TMPDIR` and falls back to `/tmp`, which xsdk's path layer passes to the kernel as a device path, so
 `exists` is false and the call throws `filesystem_error` (draft step 4, proposed decision 4: xsdk sets `TMPDIR`).
 Confidence medium because the throw is read from libstdc++'s code, not seen.
+
+## F17. `stat` wraps `st_size` without an error
+
+TODO.md says `stat` "stops at 2 GiB". In the code it doesn't stop: `info->st_size = (off_t)information->end_of_file;`
+(src/file.c:277) cuts the kernel's 64-bit size to newlib's 32-bit signed `off_t` and reports success. A 3 GiB file
+reads as -1 GiB, and a 4.5 GiB one as 0.5 GiB. POSIX has `EOVERFLOW` for this and xsdk doesn't use it.
+
+- **Reaches C++:** libstdc++'s `file_size` returns `static_cast<uintmax_t>(st.st_size)`, so a 3 GiB file gives about
+  1.8e19, not an error, and `directory_entry::file_size`, `last_write_time` ordering of big files and `copy_file`'s
+  size check read the same field.
+- **Reaches XbStore's client (medium confidence):** `files::size_of` (xex-client/src/files.cpp:24-31) casts that to
+  `int64_t`. A part file between 2 and 4 GiB then reads negative, which the callers may take for "missing", and one
+  past 4 GiB reads as its size modulo 4 GiB, a resume offset that is wrong but nonzero. The final MD5 would catch a
+  corrupt result; the callers weren't read for this finding. Only xex mode can reach it, as GOD parts are far below
+  2 GiB.
+- **Until step 2:** `stat` should fail with `EOVERFLOW` where the size doesn't fit. A one-line change in
+  src/file.c, independent of the rest, and it turns silent damage into an error today. After the 64-bit `off_t` it
+  stays as the guard for any 32-bit `off_t` caller.
+
+## F18. What GCC 15.3 and this target can't give
+
+Step 1's inventory (results/2026-12-06-milestone-79-step-1/inventory.txt) compiled each feature alone. Of 71, 61 pass
+at the syntax level; of the 10 that fail, F3 and F5 account for 5, a test of mine (`spanstream`, a vexing parse)
+passes once written right, and four are neither xsdk's nor newlib's:
+- **`<mdspan>` doesn't exist.** The header is not in the installed library or the source tree, and libstdc++'s own
+  status page for C++23 lists `mdspan` (P0009R18) with no GCC version
+  (gcc:libstdc++-v3/doc/xml/manual/status_cxx2023.xml:662-670). SCOPE.md section 2.5 and the draft counted it among
+  the header-only features, which was wrong for this GCC.
+- **`std::float16_t`, `bfloat16_t` and `float128_t` aren't defined:** the compiler defines `__STDCPP_FLOAT32_T__` and
+  `__STDCPP_FLOAT64_T__` only. The standard makes the others optional, and this CPU has none of them.
+- **Options for `mdspan`:** leave it out, listed (proposed); vendor a reference implementation, a header-only
+  library with its own licence to check; or move the toolchain to a GCC that ships it, a larger step (the
+  patches must apply, everything is rebuilt, and I haven't checked which release has it).
+
+## F19. `std::stacktrace` doesn't link as xsdk builds titles
+
+The link-level run of step 1 (results/2026-12-06-milestone-79-step-1/link-inventory.txt) linked each feature that
+compiles: 59 of 61 link. The two that don't are the `<stacktrace>` programs, with undefined references to
+`std::__stacktrace_impl::_S_current` and `std::stacktrace_entry::_Info::_M_populate`.
+- **Cause:** GCC 15 keeps those in `libstdc++exp.a` (1.4 MB in the toolchain's `lib/`, which defines both), not in
+  `libstdc++.a`. The Makefile's `LIBS` line is `-Wl,--start-group -lstdc++ ... -Wl,--end-group` with no
+  `-lstdc++exp`, and nothing under `tests/`, `src/` or `include/` uses `std::stacktrace`. With `-lstdc++exp` added, a
+  test program (`std::stacktrace::current()` and `description()`) linked.
+- **What isn't known:** whether it runs. `_S_current` walks the stack with `_Unwind_Backtrace`, which xsdk has a test
+  for (tests/test_cpp_unwind.cpp), so addresses are likely; `description()` goes through libbacktrace, whose
+  configuration for this target I haven't read. The claim "gives addresses only" in docs/PARITY.md:39 and SCOPE.md
+  section 2.5 was never tested, so it names a limit nobody saw.
+- **Consequence for step 6:** it starts from adding `-lstdc++exp` to the Makefile and `cmake/xsdk.cmake`, then a run on
+  the console of what `current()` and `description()` return unchanged, before `.sym` is built on top. `description()`
+  may need replacing rather than feeding.
 
 ## Checked and fine
 

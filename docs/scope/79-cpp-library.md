@@ -26,7 +26,8 @@ or broken:
 - **`std::mutex` leaks its critical section,** and a mutex locked after its memory is freed corrupts the heap
   (TODO.md, "Mutexes holding their critical section").
 - **`__builtin___clear_cache` does nothing** for this target (TODO.md, "Toolchain").
-- **`std::stacktrace` gives addresses only** (SCOPE.md section 2.5; TODO.md).
+- **`std::stacktrace` gives addresses only** (SCOPE.md section 2.5; TODO.md): never run. It doesn't even link as titles
+  are built today, as `-lstdc++exp` isn't passed (docs/scope/79-findings.md, F19).
 - **Never checked:** most of C++17's and C++20's platform-dependent library beyond the list above (step 1).
 
 ## What it takes
@@ -43,10 +44,29 @@ or broken:
      `utc_clock`, `tai_clock`, `gps_clock` and `file_clock`; `atomic_ref`, `atomic<shared_ptr>`; `source_location`;
    - C++23: `std::print` to a `FILE*` and to stdout; `<stacktrace>`; `<spanstream>`; `<stdfloat>`;
      `move_only_function`, `std::generator`, `out_ptr`; formatting ranges.
-   Header-only features (`optional`, `variant`, `any`, `span`, `ranges`, `expected`, `mdspan`, `flat_map`, `bit`) get one
+   Header-only features (`optional`, `variant`, `any`, `span`, `ranges`, `expected`, `flat_map`, `bit`) get one
    compile-and-run line each in the same check, as GCC's code for this target has been wrong before (`-fno-gcse`,
-   tools/toolchain/build.sh). What the target itself lacks, such as `std::float128_t` with libquadmath off, is listed
-   for the user to decide, not built.
+   tools/toolchain/build.sh). What GCC 15.3 or the target lacks (`mdspan`, `float16_t`, `bfloat16_t`, `float128_t`;
+   docs/scope/79-findings.md, F18) is listed for the user to decide, not built.
+
+   **Done on 2026-12-06 at the syntax level** (results/2026-12-06-milestone-79-step-1/): 71 features compiled
+   alone with the built toolchain, 61 pass. Then each of the 61 linked against the built libxsdk
+   (link-inventory.txt): 59 link; the two `<stacktrace>` programs need `-lstdc++exp` (F19). Nothing was run.
+
+   | Fails at the syntax level | Cause | Where it's handled |
+   |---|---|---|
+   | `std::aligned_alloc`, `std::quick_exit`, `std::at_quick_exit`, `std::timespec_get` (C++17) | libstdc++ skips detecting them for a newlib target (F3) | step 2 |
+   | `<cuchar>`: `mbrtoc16`, `c16rtomb`, `mbrtoc32`, `c32rtomb`, `mbrtoc8`, `c8rtomb` | newlib has no `<uchar.h>` (F5) | step 2, decision 8 |
+   | `<mdspan>` (C++23) | not in GCC 15.3 (F18) | decision 9 |
+   | `float16_t`, `bfloat16_t`, `float128_t` (C++23) | the target has none (F18) | left out, to confirm |
+
+   Everything else compiled, including all of `<filesystem>` (`space`, `canonical`, `copy_file`, `resize_file`,
+   `last_write_time`, links, `temp_directory_path`, `permissions`), `<memory_resource>`, `shared_mutex`, the timed
+   mutexes, `std::async`, `<charconv>` with `long double`, `random_device`, the execution policies, the whole of
+   C++20's `<chrono>` (calendar, `zoned_time`, `utc_clock`, `tai_clock`, `gps_clock`, `file_clock`, `get_tzdb`),
+   `barrier`, `latch`, `counting_semaphore`, `osyncstream`, `atomic_ref`, `atomic<shared_ptr>`, `<print>`,
+   `<stacktrace>`, `<expected>`, `<flat_map>`, `<generator>`, `<spanstream>`, `move_only_function` and `ranges::to`.
+   That a name compiles says nothing of what it does: `fs::space` compiles and returns `ENOTSUP` (F4).
 2. **The toolchain, rebuilt once with every ABI change** (tools/toolchain/build.sh, its patches):
    - **`off_t` of 64 bits:** newlib-xsdk.patch makes `_off_t` and `_fpos_t` `long long` for this target, so
      `struct stat`'s `st_size` and every offset are 64 bits; libxsdk's `lseek`, `pread`, `pwrite`, `ftruncate`,
@@ -80,9 +100,9 @@ or broken:
    a POSIX title expects (TODO.md, "A folder removed while it's open"). If not, `unlinkat` and `rmdir` close the
    folder's handle in xsdk's directory streams first; which, the probe decides.
 4. **The rest of `std::filesystem`,** each behind its configure macro from step 1:
-   - `lstat` (as `stat`: there are no links) and `fstatat`, so `symlink_status` and `directory_entry` work;
-   - `utimensat` and `futimens`, so `last_write_time` sets times, in FATX's 2-second steps
-     (docs/HARDWARE.md, "FATX keeps no read-only attribute, milestone 70");
+   - `last_write_time` setting times, which libstdc++ does through `utime` as built (`lstat`, `utimensat` and
+     `futimens` aren't used; docs/scope/79-findings.md, F7), in FATX's 2-second steps (docs/HARDWARE.md, "FATX keeps
+     no read-only attribute, milestone 70");
    - `space` through `statvfs`; `resize_file`, `file_size` and `copy_file` past 4 GiB on exFAT;
    - `permissions` as the owner's write bit, `EPERM` on FATX as `chmod` gives now;
    - links (`create_symlink`, `create_hard_link`, `read_symlink`, `hard_link_count` 1): an `error_code` with
@@ -96,7 +116,8 @@ or broken:
    (milestone 54) gives abbreviations ("EST", "EDT"), not Windows zone names, so the name comes from the rule: a table
    of one IANA zone per distinct pair of bias and change rules, a fixed `Etc/GMT±n` where none matches (proposed
    decision 5; F1).
-6. **Names in `std::stacktrace`:** `elf2xex` writes `<title>.sym` beside the `.xex`, each function's start, size and
+6. **Names in `std::stacktrace`:** first `-lstdc++exp` in the Makefile and `cmake/xsdk.cmake`, and a console run of what
+   `current()` and `description()` return as they are (F19). Then `elf2xex` writes `<title>.sym` beside the `.xex`, each function's start, size and
    name, and the runtime reads it on the first `description()` and names frames from it, "name+offset". Source files
    and lines are left out (proposed decision 6).
 7. **The execution policies run their algorithms serially,** as libstdc++ does without TBB, which the standard allows
@@ -158,5 +179,8 @@ To agree before work begins:
 6. **Stack traces named on the console** from a map file beside the `.xex`, function names and offsets only.
 7. **Links fail with `ENOTSUP`,** rather than xsdk emulating them on file systems that have none.
 8. **`<cuchar>` is filled in:** libxsdk gets `uchar.h` and its functions, rather than leaving the header empty.
+9. **`<mdspan>` and the 16- and 128-bit floats are left out,** listed as not available, rather than vendoring a
+   library or moving the toolchain to another GCC for them. `mdspan` is the one to reconsider: it's C++23's, and the
+   user said C++23 is in.
 
 Findings that shaped this draft, with severity and confidence, are in docs/scope/79-findings.md.

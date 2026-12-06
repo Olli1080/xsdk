@@ -1,0 +1,114 @@
+# Each C++17 to C++23 library feature compiled alone with the built toolchain (g++ -std=<c++17|20|23> -fsyntax-only).
+# Syntax level only: the name and its header exist. Nothing was linked or run; libxsdk is not built yet.
+## C++17
+ok    c++17 filesystem: space
+ok    c++17 filesystem: canonical
+ok    c++17 filesystem: copy_file
+ok    c++17 filesystem: resize_file
+ok    c++17 filesystem: last_write_time set
+ok    c++17 filesystem: create_symlink
+ok    c++17 filesystem: hard_link_count
+ok    c++17 filesystem: temp_directory_path
+ok    c++17 filesystem: permissions
+ok    c++17 filesystem: recursive_directory_iterator
+ok    c++17 memory_resource: synchronized_pool
+ok    c++17 memory_resource: monotonic_buffer
+ok    c++17 shared_mutex
+ok    c++17 shared_timed_mutex
+ok    c++17 timed_mutex
+ok    c++17 recursive_timed_mutex
+ok    c++17 scoped_lock
+ok    c++17 std::async
+ok    c++17 charconv: to_chars(double)
+ok    c++17 charconv: from_chars(double)
+ok    c++17 charconv: from_chars(long double)
+ok    c++17 random_device
+ok    c++17 hardware_destructive_interference_size
+ok    c++17 uncaught_exceptions
+ok    c++17 special maths: riemann_zeta
+ok    c++17 special maths: beta
+ok    c++17 execution policies
+ok    c++17 std::any, optional, variant
+FAIL  c++17 std::aligned_alloc   -- error: 'aligned_alloc' is not a member of 'std'; did you mean 'aligned_alloc'?
+FAIL  c++17 std::quick_exit   -- error: 'quick_exit' is not a member of 'std'; did you mean 'quick_exit'?
+FAIL  c++17 std::at_quick_exit   -- error: 'at_quick_exit' is not a member of 'std'; did you mean 'at_quick_exit'?
+FAIL  c++17 std::timespec_get   -- error: 'timespec' is not a member of 'std'; did you mean 'timespec'?
+FAIL  c++17 <cuchar>: mbrtoc16   -- error: 'mbrtoc16' is not a member of 'std'
+ok    c++17 std::byte, string_view, clamp, gcd, sample
+## C++20
+ok    c++20 barrier
+ok    c++20 latch
+ok    c++20 counting_semaphore
+ok    c++20 osyncstream
+ok    c++20 atomic wait/notify
+ok    c++20 atomic_ref
+ok    c++20 atomic<shared_ptr>
+ok    c++20 jthread + stop_token
+ok    c++20 chrono: current_zone
+ok    c++20 chrono: locate_zone, zoned_time
+ok    c++20 chrono: utc_clock
+ok    c++20 chrono: tai_clock, gps_clock
+ok    c++20 chrono: file_clock
+ok    c++20 chrono: year_month_day
+ok    c++20 chrono: get_tzdb().leap_seconds
+ok    c++20 format
+ok    c++20 source_location
+ok    c++20 span, bit, numbers, ranges, concepts
+ok    c++20 coroutine
+## C++23
+ok    c++23 print to stdout and FILE*
+ok    c++23 stacktrace: current
+ok    c++23 stacktrace: description
+ok    c++23 expected
+FAIL  c++23 mdspan   -- fatal error: mdspan: No such file or directory
+ok    c++23 flat_map, flat_set
+ok    c++23 generator
+FAIL  c++23 spanstream   -- error: invalid operands of types 'std::ospanstream(std::span<char, 4294967295>)' {aka 'std::basic_os
+FAIL  c++23 stdfloat: float16_t   -- error: unsupported non-standard suffix on floating constant
+FAIL  c++23 stdfloat: bfloat16_t   -- error: unsupported non-standard suffix on floating constant
+ok    c++23 stdfloat: float32_t, float64_t
+FAIL  c++23 stdfloat: float128_t   -- error: unsupported non-standard suffix on floating constant
+ok    c++23 move_only_function
+ok    c++23 out_ptr, inout_ptr
+ok    c++23 byteswap, to_underlying, unreachable
+ok    c++23 ranges::to
+ok    c++23 formatting ranges
+ok    c++23 print of std::chrono
+
+total 71  ok 61  FAIL 10
+
+## the four that the first run got wrong or couldn't judge
+## mdspan header: installed? in the source?
+ls: cannot access '/root/xsdk-gcc/powerpc-xsdk-elf/include/c++/15.3.0/mdspan': No such file or directory
+ls: cannot access '/root/xsdk-gcc-work/src/gcc-15.3.0/libstdc++-v3/include/std/mdspan': No such file or directory
+## stdfloat macros the target gives
+#define __STDCPP_FLOAT32_T__ 1
+#define __STDCPP_FLOAT64_T__ 1
+## spanstream, with the vexing parse removed
+ok   spanstream
+## mdspan with the right include (GCC 15 ships it?)
+/root/m79/t7.cc:1:10: fatal error: mdspan: No such file or directory
+    1 | #include <mdspan>
+gcc version: 15.3.0
+## C++23 feature-test macros the library defines (selected)
+#define __cpp_lib_atomic_wait 201907L
+#define __cpp_lib_barrier 201907L
+#define __cpp_lib_chrono 201907L
+#define __cpp_lib_constexpr_charconv 202207L
+#define __cpp_lib_execution 201902L
+#define __cpp_lib_expected 202211L
+#define __cpp_lib_filesystem 201703L
+#define __cpp_lib_flat_map 202207L
+#define __cpp_lib_generator 202207L
+#define __cpp_lib_jthread 201911L
+#define __cpp_lib_latch 201907L
+#define __cpp_lib_parallel_algorithm 201603L
+#define __cpp_lib_print 202211L
+#define __cpp_lib_ranges_to_container 202202L
+#define __cpp_lib_semaphore 201907L
+#define __cpp_lib_source_location 201907L
+#define __cpp_lib_spanstream 202106L
+#define __cpp_lib_stacktrace 202011L
+#define __cpp_lib_stdatomic_h 202011L
+#define __cpp_lib_syncbuf 201803L
+#define __cpp_lib_to_chars 201611L

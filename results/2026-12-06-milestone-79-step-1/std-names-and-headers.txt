@@ -1,0 +1,54 @@
+## global-namespace names (newlib) vs std::
+ok   ::aligned_alloc
+ok   ::quick_exit
+ok   ::timespec_get
+FAIL ::mbrtoc16   /root/m79/t4.cc:1:10: fatal error: uchar.h: No such file or directory
+ok   std::strerror_l n/a
+ok   ::uselocale
+
+## lstat, utimensat, UTIME_OMIT, realpath, PATH_MAX, _XOPEN_VERSION in newlib's headers
+157-int	stat (const char *__restrict __path, struct stat *__restrict __sbuf );
+158-mode_t	umask (mode_t __mask );
+159-
+160-#if defined (__SPU__) || defined(__rtems__) || defined(__CYGWIN__)
+161:int	lstat (const char *__restrict __path, struct stat *__restrict __buf );
+143:/* Special tv_nsec values for futimens(2) and utimensat(2). */
+144:#define UTIME_NOW	-2L
+145:#define UTIME_OMIT	-1L
+171:int	utimensat (int, const char *, const struct timespec [2], int);
+174:int	futimens (int, const struct timespec [2]);
+#define _SC_XOPEN_VERSION 106
+#define _PC_PATH_MAX 4
+## libstdc++ canonical without realpath
+171-    return result;
+172-
+173:#ifdef _GLIBCXX_USE_REALPATH
+174-  char_ptr buf{ nullptr };
+175-# if _XOPEN_VERSION < 700
+176-  // Not safe to call realpath(path, NULL)
+177-  using char_type = fs::path::value_type;
+178-  buf.reset( (char_type*)::malloc(PATH_MAX * sizeof(char_type)) );
+179-# endif
+## provision progress
+== done: /root/xsdk-gcc/bin/powerpc-xsdk-elf-gcc (11:17:44)
+== glslang-xenon (11:17:44)
+ls: cannot access '/root/xsdk/build/libxsdk.a': No such file or directory
+
+## std:: names and gthr timed locks
+=== gthr timed locks, with the installed compiler
+#define __GTHREAD_MUTEX_INIT_FUNCTION __gthread_mutex_init_function
+#define __GTHREAD_MUTEX_INIT PTHREAD_MUTEX_INITIALIZER
+#define _POSIX_TIMEOUTS 1
+#define _GTHREAD_USE_MUTEX_TIMEDLOCK 1
+	.globl timed_lock
+	.type	timed_lock, @object
+	.size	timed_lock, 4
+timed_lock:
+
+=== which of these std names exist, compiled with -std=c++23
+FAIL std::aligned_alloc(16,16)
+FAIL std::quick_exit(0)
+FAIL std::at_quick_exit(nullptr)
+FAIL std::timespec_get(nullptr,1)
+FAIL std::mbrtoc16(nullptr,nullptr,0,nullptr)
+FAIL std::mbrtoc8(nullptr,nullptr,0,nullptr)
