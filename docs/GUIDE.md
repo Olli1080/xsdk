@@ -364,8 +364,10 @@ handoff (or a lock). Each consumer must execute `__asm__ volatile("isync" : : : 
 and before calling that block, including after a rewrite. The producer's `isync` only synchronizes its own thread;
 a C/C++ acquire operation alone is not a portable substitute. See [PowerPC Book II, section 1.8](https://www.ece.lsu.edu/ee4720/doc/ppc_isa_book2.pdf#page=19).
 
-GCC's `__builtin___clear_cache` and libgcc's `__clear_cache` remain ineffective in the installed toolchain until the
-cache-flush patch and rebuild tracked in [TODO.md](../TODO.md). Use `xsdk_code_flush` explicitly in the meantime.
+GCC's `__builtin___clear_cache` and libgcc's `__clear_cache` flush too, since milestone 79's toolchain (gcc-xsdk.patch
+makes them flush through the same instructions as `xsdk_code_flush`): on the console, xsdk_test's `library:` checks
+return 42 from code flushed with the builtin, 99 after a rewrite, and 42 from a range across two cache lines. An object
+built with an older toolchain is refused by the linker. `xsdk_code_flush` stays for calling directly.
 
 ## Files and paths
 
@@ -382,11 +384,14 @@ drive with nothing in it fails with `ENOENT` (docs/HARDWARE.md, "Drives, time zo
 
 `open`, `read`, `write`, `pread`, `pwrite`, `lseek`, `fsync`, `stat`, `statvfs`, `opendir`, `mkdir`, `rename`,
 `unlink`, `truncate`, `ftruncate`, stdio and `std::filesystem` all work there (tests/test_files.c,
-tests/test_cpp_filesystem.cpp). `statvfs`'s block is the drive's allocation unit: 16 KB on the hard disk, 32 KB on the
-USB stick tried. `truncate` and `ftruncate`, and a write starting past the end, write the zeros a file grows by
+tests/test_cpp_filesystem.cpp). `statvfs`'s block is the drive's allocation unit: 16 KB on the hard disk and on a
+FAT32 stick the console formatted, 32 KB on the stick tried before. `truncate` and `ftruncate`, and a write starting past the end, write the zeros a file grows by
 themselves, as the hard disk brings back what was there before. A file opens more than once, to read and to write,
-but one that's open can't be removed or renamed, so `std::filesystem::remove_all` fails on a folder holding folders
-(docs/PITFALLS.md, TODO.md). Permissions can't change, and there are no links. The log, `xsdk_log_write` from any
+and one that's open can be removed or renamed as on a POSIX system, since xsdk opens everything with
+`FILE_SHARE_DELETE`, so `std::filesystem::remove_all` works on a folder holding folders (on `hdd:` and a FAT32 stick,
+2026-12-06; results/2026-12-06-milestone-79-step-3-probe/). A handle another title or the dashboard holds without delete
+sharing still stops a removal with 0xC0000043. Files past 2 GiB work (64-bit `off_t`; `ftell`, which returns a `long`,
+refuses them with `EOVERFLOW`; `ftello` doesn't). Permissions can't change, and there are no links. The log, `xsdk_log_write` from any
 thread, is `<title>.log` in `game:\`; `stdout` and `stderr` go there too. With a `net_log.txt` beside the `.xex` each
 line also goes to a PC running `tools/net_log.py`, and with a `dbgprint.txt`, or after `xsdk_log_set_dbgprint(true)`,
 to `DbgPrint` (docs/GETTING_STARTED.md, "Reading the log").

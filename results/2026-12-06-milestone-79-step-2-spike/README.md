@@ -17,7 +17,7 @@ What was checked, all by the compiler and linker:
 | `sizeof(off_t)`, `sizeof(fpos_t)`, `sizeof(st_size)` | 8, 8, 8 (`_Static_assert`s compiled); `size_t`, pointers and `long` stay 4 |
 | `struct stat` | 88 bytes before and after; `st_size` at offset 16 in both, 4 bytes wide before, 8 after: the new field takes what was padding |
 | `FILE` | 104 bytes before, 112 after: `_offset` widens, so every object that touches a `FILE`'s fields must be rebuilt |
-| newlib's seek chain | `__sseek` calls `_lseek_r`, which calls libxsdk's `lseek` (`U lseek` in libc.a), so `fseeko`, `ftello`, `fgetpos`, `fsetpos` reach it with 64 bits |
+| newlib's seek chain | `__sseek` calls `_lseek_r`, which calls libxsdk's `lseek` (`U lseek` in libc.a), so `fseeko` and `ftello` reach it with 64 bits (`fgetpos` and `fsetpos` do not: F22 in docs/scope/79-findings.md) |
 | libxsdk | builds with no change to its sources, no warnings (`-Wall -Wextra -Werror`) |
 | newlib's own build | no warnings at all |
 | a title using `lseek`, `pread`, `fstat`, `ftruncate`, `fseeko`, `ftello`, `fgetpos`, `fsetpos` | compiles, links, packs to a `.xex` |

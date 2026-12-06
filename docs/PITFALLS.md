@@ -55,11 +55,14 @@ where the evidence is; docs/HARDWARE.md is cited by section.
 
 ## A mutex locked after it's freed
 
-- **Looks like:** a crash some time later in `free` or `malloc` (`_free_r`), far from the bug.
+- **Looks like:** with a title built before milestone 79's toolchain, a crash some time later in `free` or `malloc`
+  (`_free_r`), far from the bug. Since milestone 79 the critical section lives in the mutex itself, so locking a mutex
+  whose memory was freed touches dead memory only, as on a PC; it is still a bug.
 - **Do:** destroy a mutex, and free the memory holding it, only once no thread can lock it again: join or wake and
-  stop the threads first. A `pthread_mutex_t` points to a critical section made at its first lock, and once its memory
-  is freed the lock takes newlib's free-list link for that pointer. A PC only touches dead memory there.
-- **Evidence:** "Dusklight runs the title scene"; TODO.md, "Mutexes holding their critical section".
+  stop the threads first. The linker refuses an object built before the milestone (`EF_PPC_XSDK_ABI2`), so a rebuilt
+  title has the new mutex.
+- **Evidence:** "Dusklight runs the title scene" (the old behaviour); docs/scope/79-cpp-library.md; xsdk_test's
+  `library:` mutex checks (10,000 `std::mutex` leave the heap whole, zeroed memory is a mutex).
 
 ## Sleeps that take twice as long
 
@@ -70,15 +73,19 @@ where the evidence is; docs/HARDWARE.md is cited by section.
 - **Evidence:** "Sleeps, write speeds, and a set-up that wouldn't run from a cached stream"; "SDL's drivers and the
   fixed clocks on the console"; "Fence waits, and drawing after a resolve, milestone 34".
 
-## Open files can't be removed or renamed
+## Open files and removing or renaming them
 
-- **Looks like:** removing or renaming a file or folder that's open fails, `EBUSY` from the kernel's 0xC0000043, a
-  sharing violation; `std::filesystem::remove_all` fails on a folder holding folders. Opening a file again while it's
-  open, to read or to write, works. Xenia allows all of it.
-- **Do:** close a file or folder before removing or renaming it; remove nested folders from the inside out, closing
-  each first.
-- **Evidence:** "The log, read while it's open, milestone 27"; tests/test_files.c, "open: a file opens twice, to
-  write and to read"; TODO.md, "A folder removed while it's open".
+- **Looks like:** removing or renaming a file or folder another handle holds open fails, `EBUSY` from the kernel's
+  0xC0000043, a sharing violation, when that handle was opened without delete sharing (another title's, the
+  dashboard's, or a raw `NtCreateFile` with `FILE_SHARE_READ | FILE_SHARE_WRITE`). A file xsdk opens is shared for
+  read, write and delete, so an xsdk title can remove or rename what it has open, and `std::filesystem::remove_all`
+  works on nested folders (milestone 79 step 3). Xenia allows all of it whatever the share flags are.
+- **Do:** open with `FILE_SHARE_DELETE` on every handle that may meet a removal, and let both sides share it: the
+  delete needs it on the existing handle and on the one that deletes. Otherwise close a file or folder before removing or
+  renaming it.
+- **Evidence:** results/2026-12-06-milestone-79-step-3-probe/ (the `remove_open` rows on `hdd:` and `usb0:`: a second
+  open without delete sharing 0xC0000043; with it, delete and rename go through while both handles are open);
+  "The log, read while it's open, milestone 27"; tests/test_remove_open.c.
 
 ## Absolute POSIX paths
 

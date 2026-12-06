@@ -1,0 +1,12 @@
+log: game:\launch_check.log
+log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\launch\launch_check.xex
+log: also over UDP to 192.168.1.196:7371
+launch_check: launches launch_target.xex beside it, then outside its folder, each launching back
+launch_check: launch_check_state.txt is from a run 163 s ago that never came back; starting afresh
+launch_check: a first start, 0 bytes of launch data
+launch_check: argc 1, argv[0] "launch_check.xex"
+PASS: launch: argv holds the .xex's name alone, as the loader's command line does
+launch_check: 1021 bytes for launch_target.xex gave errno 7; now launch_none.xex, which isn't there
+PASS: launch: a .xex that isn't there fails with ENOENT and 1021 bytes of data with E2BIG, the title running on
+launch_check: launching launch_target.xex with 1020 bytes; it launches launch_check back
+exit: status 0, launching game:\launch_target.xex

@@ -5,11 +5,6 @@ work begins.
 
 ## Runtime and display
 
-- **`off_t` is 32 bits.** newlib's `_off_t` is `long`, so lseek, pread, pwrite, ftruncate and stat stop at 2 GiB,
-  while `write` and `read` track a 64-bit position and the Nt calls take 64-bit offsets (milestone 77's exfat_check
-  uses them for its 4 GB file). A `_LARGEFILE64`/`off64_t` build of newlib, or xsdk's own 64-bit variants, would
-  lift it.
-
 - **A stack overflow hangs the console,** with a fault handler or without, until it's restarted (docs/HARDWARE.md, "How
   the kernel hands a title its faults, milestone 40's probe"). The kernel puts the exception record and context on the
   faulting thread's own stack, so an overflowed one leaves it nowhere to. What could stop it, such as room kept at
@@ -26,20 +21,6 @@ work begins.
   interlaced output isn't tried. Likely pieces: libxenon writes `AVIVO_D1MODE_DATA_FORMAT` 1 for interlaced modes
   (libxenon:drivers/xenos/xenos.c:391), and xenon-emu names a second vertical start phase, 0x65DC,
   `D1SCL_VERT_FILTER_INIT_BOT` (XenosRegisters.h:935).
-- **Mutexes holding their critical section.** A `pthread_mutex_t` is newlib's 32-bit word, which xsdk makes a pointer
-  to a critical section `malloc`ed on first lock (src/pthread.c, `mutex_section`). Keeping the critical section in the
-  mutex, with a newlib patch making `pthread_mutex_t` that big and every C++ library rebuilt again, would end two costs:
-  - a mutex locked after its memory is freed takes newlib's free-list link there for its critical section and corrupts
-    the heap, where a desktop's mutex would only touch dead memory (Dusklight's, in docs/HARDWARE.md, "Dusklight runs
-    the title scene");
-  - `std::mutex` has no destructor when its type has a static initializer (libstdc++ bits/std_mutex.h), so each one
-    ever locked leaks its 28-byte critical section when it goes.
-- **A folder removed while it's open.** `open` shares reading and writing but not deleting (src/file.c), and removing
-  or renaming opens sharing nothing (src/path.c), so the kernel refuses to delete a file or folder another handle holds
-  open, 0xC0000043. libstdc++'s `remove_all` deletes an emptied folder within another while its own handle on it is
-  still open (gcc:libstdc++-v3/src/c++17/fs_dir.cc:492-506), so it fails on any folder within a folder; a flat one
-  goes. POSIX allows both. The likely fix is opening with `FILE_SHARE_DELETE` and the other shares, as a POSIX title
-  expects, with `unlinkat` sharing all three.
 - **Small GPU allocations other than shaders.** `xsdk_gpu_alloc` rounds each one up to a 64 KiB large page (src/gpu.c,
   `allocate`). Shaders' microcode shares pages since milestone 25; the rest, three small ones in Dusklight's title
   scene (results/2026-10-12-gpu-allocations/), still take a page each.
@@ -66,9 +47,6 @@ work begins.
 
 ## Toolchain
 
-- **`__builtin___clear_cache` and libgcc's `__clear_cache` do nothing for this target,** so code a title writes into
-  `.jit` must call `xsdk_code_flush` (docs/scope/55-windows-threads-and-memory.md, decision 4). The fix is a
-  gcc-xsdk.patch change and a rebuild of the toolchain and everything on it.
 - **A bare scalar uniform on xost's OpenGL path is read as its whole register,** as scalar inputs were until milestone
   46 step 6 (docs/HARDWARE.md, "Samples in a loop's pass, milestone 46 step 6"). It's right where the runtime fills
   the register's four components alike; whether every runtime does, and so whether any program reads one wrongly,
@@ -80,8 +58,6 @@ work begins.
   14% faster and xsdk's own recording 2-3% faster. The recording functions are the same instructions under both
   compilers; every non-leaf frame now reserves the 64-byte parameter area (vkCmdDraw's grew from 32 to 96 bytes), a
   candidate cause not yet checked. The user put it off until the Dusklight session has it rendering.
-- **C code can't name `char16_t`.** newlib has no `<uchar.h>`, so C code sharing UTF-16 text with MSVC code spells it
-  `__CHAR16_TYPE__` (local/abi's probe does); C++ has the keyword.
 - **xost's assembler and disassembler off Python.** Its compiler is C, xsdk's `src/xsc_*.c`, which titles call on the
   console (`include/xsdk/xsc.h`) and the PC's tools through `build/host/libxsc.so`; its assembler (`xasm`), and its
   disassembler and simulator (`xdis`), which the tests and the shader generators use, are still Python

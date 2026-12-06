@@ -1,4 +1,4 @@
-# Handoff: xsdk and milestone 79 (state of 2026-12-06)
+# Handoff: xsdk and milestone 79 (state of 2026-12-07)
 
 Written for the move to a new, much faster PC, and for whoever (a person or an agent) picks the work up there. Read
 [CLAUDE.md](../CLAUDE.md) and [AGENTS.md](../AGENTS.md) first; this file adds what they don't say: where the work
@@ -10,8 +10,9 @@ xsdk is the user's Xbox 360 SDK (fork `Olli1080/xsdk`, branch `xbstore`, a submo
 `tools/xsdk`). The current work is **milestone 79: the whole C++17 to C++23 library on the console**
 ([docs/scope/79-cpp-library.md](scope/79-cpp-library.md)). Step 1 (inventory) and step 2 (one toolchain rebuild with the
 second ABI: 64-bit `off_t`, a mutex that holds its critical section, a flushing `__clear_cache`, libstdc++ told what
-newlib has, `<uchar.h>`) are **done and built on the PC, and nothing of step 2 has run on the console**. Steps 3 to 7
-are not started. The next thing that moves the work is the user running two titles on the console (section 4).
+newlib has, `<uchar.h>`) are done, **and step 2 has run on the console** (2026-12-06: `xsdk_test` 718 passed, 0 failed;
+`probe_large_file` 32 of 32). Step 3 (`remove_all` and sharing) is done on `hdd:` and on a console-formatted FAT32 stick;
+a FATX stick and exFAT are left. Steps 4 to 7 are not started. Section 4 says what has run and what is left.
 
 ## 2. What is where
 
@@ -70,31 +71,32 @@ without being asked. The xsdk commits of this work, oldest first: `28ef67f` prop
 6. **A laptop that sleeps stops WSL**, and a build in it stops with it; the keyed stamps make a restart cheap. A
    desktop does not have this problem.
 
-## 4. What the user has to do on the console
+## 4. What has run on the console, and what is left
 
-Copy to the console (from `build/m79/`, or rebuilt: `make build/xsdk_test.xex build/probe_large_file.xex`):
+**Run on the owner's RGH console (2026-12-06), results in
+[results/2026-12-06-milestone-79-step-3-probe/](../results/2026-12-06-milestone-79-step-3-probe/):**
 
-- **`xsdk_test.xex`**, with `net_host.txt` beside it (the PC's address and the port, "192.168.0.125 7370", and
-  `tools/net_echo.py` running on the PC, or the network checks fail as always). Its new checks, all in
-  [tests/test_cpp_library.cpp](../tests/test_cpp_library.cpp), have the prefix `library:`: 10,000 `std::mutex` leave
-  the heap whole; zeroed memory is a mutex; six threads racing first use; `aligned_alloc`, `timespec_get`,
-  `quick_exit`; `__builtin___clear_cache` returns 42, 99 and across two cache lines; `<cuchar>`'s six functions;
-  `last_write_time` set and read back; `fs::space` against `statvfs`. The log is `cache\xsdk_test.log` beside the
-  title. **Send back the log**; any `library:` line that says FAIL is the finding.
-- **`probe_large_file.xex`**: writes and reads 3 GiB on `hdd:` (FATX files top out near 4 GiB) and logs `file_size`,
-  `lseek`, `stat`. This is F10's console run: it shows whether newlib's 64-bit path really works. A `.log` named after
-  the `.xex` comes back.
-- **Optionally the five `breaks/xsdk_test_library_*.xex`**: each should fail the check
-  [tests/breaks/build.sh](../tests/breaks/build.sh) names for it and no other. `library_mutex_race` can pass once by
-  chance; `library_noflush` is **no sure failure** on the console (milestone 55's probe saw rewritten code run
-  without a flush), the deterministic check of `__clear_cache` is build.sh's compiled-sequence test.
+- **`xsdk_test`:** 714 passed on `hdd:`, then 718 passed, 0 failed with a FAT32 stick in `usb0:` (`xsdk_test-usb0-fat32.log`).
+  Its `library:` checks: 10,000 `std::mutex` leave the heap whole, zeroed memory is a mutex, `aligned_alloc`,
+  `timespec_get`, `quick_exit`, `__builtin___clear_cache`, `<cuchar>`'s six functions under `C.UTF-8`, `last_write_time`
+  set and read back, `fs::space` against `statvfs`, and a real `fs::remove_all` on a tree three folders deep.
+- **`probe_large_file`:** 32 of 32 with the `fgetpos` and `fsetpos` patch (F22); 3 of 32 failed without it.
+- **`remove_open`** (the step 3 probe, `tests/test_remove_open.c`): on `hdd:` and on `usb0:` (FAT32) a delete or rename
+  needs `FILE_SHARE_DELETE` on both opens; with it both go through while handles are open. Same answers on both drives.
+- **The launch round trip** (`launch_check`, `launch_target`, from beside and from outside the folder through `launch:`):
+  5 of 5; `launch_from_store` started from the XbStore client's Start button returns to the client.
+- **exFAT stick, no driver loaded:** `\Device\Mass0\` opens with 0xC000014F (`STATUS_UNRECOGNIZED_VOLUME`), mapped to `EIO`.
 
-Results go into `results/<date>-milestone-79-step-2-console/` with a README, and F3, F5, F10, F17, F20 in
-[79-findings.md](scope/79-findings.md) get their console state. Only then are `TODO.md` ("Mutexes holding their critical
-section", "`__builtin___clear_cache`...do nothing"), `docs/GUIDE.md` and `docs/PARITY.md` changed, as 79's "Done when"
-says. **Everything that links libxsdk must be rebuilt** (ABI break accepted): samples, `xsdk_test`, and the ports
-(curl-xenon, mbedtls-xenon, imgui-xenon, SDL3 and the rest, in their own repositories); the linker refuses an old object
-(`EF_PPC_XSDK_ABI2`).
+**Left for the console:** a FATX stick (the console now formats USB as FAT32, so it needs an older stick or a formatter
+that the owner runs; none exists in the tools), exFAT with milestone 77's driver loaded, a file another title or the
+dashboard holds open, `remove_all` with a file still open in the tree, `std::fstream` and `fs::file_size` past 2 GiB, the
+five optional `breaks/xsdk_test_library_*.xex` (each should fail only its own check; `library_noflush` is no sure failure).
+
+**Before `TODO.md`, `docs/GUIDE.md` and `docs/PARITY.md` change** ("Mutexes holding their critical section",
+"`__builtin___clear_cache`...do nothing"): 79's "Done when" asks for every item to work on the console. Step 2's items now
+do; those documents still say what they said before, and change with the step that closes each item. Everything that links
+libxsdk must be rebuilt (ABI break accepted): samples, `xsdk_test`, and the ports (curl-xenon, mbedtls-xenon, imgui-xenon,
+SDL3 and the rest, in their own repositories); the linker refuses an old object (`EF_PPC_XSDK_ABI2`).
 
 ## 5. The new PC changes these
 
@@ -111,8 +113,8 @@ says. **Everything that links libxsdk must be rebuilt** (ABI break accepted): sa
 | Step | State |
 |---|---|
 | 1. The inventory | **Done on the PC**: 71 cases, 61 compile, 59 link (`results/2026-12-06-milestone-79-step-1/`) |
-| 2. The rebuild | **Done on the PC**: [results/2026-12-06-milestone-79-step-2/](../results/2026-12-06-milestone-79-step-2/); inventory now 66 compile, 64 link; 59 titles build; five break patches build. **Console run left** |
-| 3. `remove_all` and `FILE_SHARE_DELETE` | Not started: a console probe first (FATX, FATX USB, exFAT; Xenia ignores share access) |
+| 2. The rebuild | **Done, and run on the console** (2026-12-06): [results/2026-12-06-milestone-79-step-2/](../results/2026-12-06-milestone-79-step-2/); inventory now 66 compile, 64 link; 59 titles build; five break patches build. Console: F3, F4, F5, F10, F17, F20 have their console state in [79-findings.md](scope/79-findings.md); F21 (multibyte) and F22 (`fgetpos`) were found there and fixed |
+| 3. `remove_all` and `FILE_SHARE_DELETE` | **Done on `hdd:` and a FAT32 stick**: [results/2026-12-06-milestone-79-step-3-probe/](../results/2026-12-06-milestone-79-step-3-probe/); a FATX stick and exFAT left (section 4) |
 | 4. The rest of `std::filesystem` | Not started (`space`, `resize_file` past 4 GiB, permissions, links as `ENOTSUP`, `TMPDIR` on `hdd:` per title ID) |
 | 5. Time zones | Not started (`current_zone()` through a synthetic `readlink("/etc/localtime")` and a rule table) |
 | 6. `XSDK_STACKTRACE=off\|elf` | Not started; first `-lstdc++exp` and a console run of `current()` and `description()` (F19) |
@@ -133,8 +135,14 @@ beyond "C" and "C.UTF-8", parallel execution policies, `uselocale` and `strerror
 - **ABI marks:** `EF_PPC_XSDK` 0x100 is the calling convention, `EF_PPC_XSDK_ABI2` 0x200 this milestone's. A big-endian
   object that reads `st_size` at offset 16 reads the *high* word under a 64-bit `off_t`, hence the linker's refusal.
 - **`stat` past 2 GiB (F17):** the SDK's `stat` wrapped `st_size` silently under a 32-bit `off_t`, and an interim
-  fix was found unsafe (it breaks `exists`, `access` and `remove_all` on big files). The 64-bit `off_t` is expected to
-  remove the wrap; **`probe_large_file.xex` is what shows it**, nothing on the console has yet.
+  fix was found unsafe (it breaks `exists`, `access` and `remove_all` on big files). The 64-bit `off_t` removes the wrap:
+  on the console `probe_large_file` has `stat` and `fstat` give 3 GiB. `fs::file_size` and the XbStore client's
+  `files::size_of` past 2 GiB have not run.
+- **Multibyte and `fgetpos`:** `tools/toolchain/build.sh` has `--enable-newlib-mb` and `newlib-xsdk.patch` has the
+  `fgetpos.c` and `fsetpos.c` hunks (F21, F22). **`tools/wsl-provision.sh` builds the toolchain from the *committed*
+  xsdk**, so while those edits are uncommitted a reprovision puts newlib back; commit in `tools/xsdk` first.
+- **The console's own USB format:** the console formats USB as FAT32 with a hidden `Content` folder and a
+  `name.txt` (UTF-16 big-endian, the device name); `usb0:` lists it as `\Device\Mass0\`.
 - **Clock:** the old laptop's WSL showed 43 minutes while the wall clock showed several hours after sleep: log times in
   `build-abi3.log`-style output are wall time, `ps` ages are not.
 - **`std::mutex`** has no destructor with a static initializer; before this milestone each locked mutex leaked 28
@@ -153,7 +161,7 @@ file. CLAUDE.md no longer reserves GCC's patch and rebuild for the user: milesto
 
 ## 8. If the user says "go on" before the console result
 
-The work that does not need it: step 3's probe (`tests/probe_*.c` as the pattern; build it, hand it over), step 6's
+The work that does not need a console result: step 6's
 Makefile and `cmake/xsdk.cmake` change (`-lstdc++exp`), the `readlink` rule table of step 5, and reading F-numbers
 that are still open. Each of them needs the user's go first: AGENTS.md says to agree scope before building. Do not touch
 `tools/xsdk` in the parent as a submodule pointer, and do not run `build.sh` while another toolchain rebuild is running.

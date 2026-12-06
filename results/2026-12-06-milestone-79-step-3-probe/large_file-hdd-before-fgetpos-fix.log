@@ -1,0 +1,33 @@
+log: game:\probe_large_file.log
+log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\large_file\probe_large_file.xex
+log: also over UDP to 192.168.1.196:7371
+probe_large_file: ok  : off_t is 64 bits
+probe_large_file: ok  : fpos_t is 64 bits
+probe_large_file: sizeof(off_t) 8, sizeof(fpos_t) 8, sizeof(struct stat) 88
+unlink: NtCreateFile(\Device\Harddisk0\Partition1\probe_large_file.bin) failed: 0xC0000034
+probe_large_file: ok  : the file opens
+probe_large_file: ok  : ftruncate to 3 GiB
+probe_large_file: ok  : fstat sees 3 GiB
+probe_large_file: ok  : stat sees 3 GiB
+probe_large_file: ok  : lseek to 2 GiB
+probe_large_file: ok  : lseek to 3 GiB
+probe_large_file: ok  : write a page at 3 GiB
+probe_large_file: ok  : lseek to the end is 3 GiB and a page
+probe_large_file: ok  : stat sees 3 GiB and a page
+probe_large_file: ok  : lseek back from the end
+probe_large_file: ok  : pread the page at 3 GiB
+probe_large_file: ok  : the page reads back
+probe_large_file: ok  : pread at 2 GiB reads zeros
+probe_large_file: ok  : those are zeros
+probe_large_file: ok  : fdopen
+probe_large_file: ok  : fseeko to 3 GiB
+probe_large_file: ok  : ftello is 3 GiB
+probe_large_file: ok  : fread the page
+probe_large_file: ok  : ftello is 3 GiB and a page
+probe_large_file: FAIL: fgetpos
+probe_large_file: FAIL: fsetpos back
+probe_large_file: FAIL: ftell refuses 3 GiB with EOVERFLOW, as long is 32 bits
+probe_large_file: ok  : ftruncate to a page
+probe_large_file: ok  : stat sees a page
+probe_large_file: FAILED, 3 failed
+exit: status 1

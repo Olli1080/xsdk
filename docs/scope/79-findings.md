@@ -14,24 +14,26 @@ unknown.
 |---|---|---|---|---|
 | F1 | The time zone decision (CLDR by Windows name) doesn't hold: XAM gives abbreviations | High | High | design |
 | F2 | `current_zone()` gives UTC without saying so unless `readlink("/etc/localtime")` answers | Medium | High | design |
-| F3 | libstdc++'s newlib branch skips detecting `aligned_alloc`, `quick_exit`, `timespec_get` and more | Medium | High (compiled, step 1) | step 2: done on the PC (results/2026-12-06-milestone-79-step-2/); console check left |
-| F4 | newlib has no `<sys/statvfs.h>`, so `fs::space` is unsupported | Medium | High (configure's log) | step 2 |
-| F5 | newlib has no `<uchar.h>`, so `<cuchar>` is empty | Low | High (compiled) | step 2: done on the PC, six functions in src/uchar.c; console check left |
+| F3 | libstdc++'s newlib branch skips detecting `aligned_alloc`, `quick_exit`, `timespec_get` and more | Medium | High (compiled, step 1) | step 2: done on the PC (results/2026-12-06-milestone-79-step-2/); console 2026-12-06: `aligned_alloc`, `timespec_get` and `quick_exit` pass |
+| F4 | newlib has no `<sys/statvfs.h>`, so `fs::space` is unsupported | Medium | High (configure's log) | step 2; console 2026-12-06: `fs::space` equals `statvfs` |
+| F5 | newlib has no `<uchar.h>`, so `<cuchar>` is empty | Low | High (compiled) | step 2: done on the PC, six functions in src/uchar.c; console 2026-12-06: the six `<cuchar>` checks pass (F21) |
 | F6 | `std::random_device`: configure found `getentropy` and `arc4random`; it links (step 1), a run is left | Low | Medium | console run |
 | F7 | `lstat`, `utimensat` and `realpath` are not used by libstdc++ as built, so nothing is missing at link time | Low | High (`c++config.h`) | settled |
 | F8 | `hardware_concurrency()` goes through `sysconf(_SC_NPROCESSORS_ONLN)` | Low | High (`c++config.h`), Low (value) | console check |
 | F9 | `std::fstream` seeks through 32-bit `lseek`, not just `std::filesystem` | Medium | High | step 2 |
-| F10 | A 64-bit `off_t` on 32-bit newlib is a path newlib's own code rarely takes; the spike builds and links, the run is left | Medium | Medium (builds), Low (behaves) | console run |
+| F10 | A 64-bit `off_t` on 32-bit newlib is a path newlib's own code rarely takes; the spike builds and links, the run is left | Medium | Medium (builds), High (POSIX and stdio calls past 2 GiB) | console 2026-12-06: `probe_large_file` passes all 32 checks; `std::fstream` past 2 GiB not run |
 | F11 | One toolchain rebuild takes over an hour and the last stage is all-or-nothing | Medium | High | step 2: build split done; a full rebuild took 29 min, and libgcc, libstdc++ and the checks after the compiler 4 |
 | F12 | The ABI marker has one bit, so a version needs a design | Low | High | step 2 |
 | F13 | The draft's timing checks are tighter than the console's sleeps | Low | High | edit |
 | F14 | Waits that timed out early on the console are unexplained | Medium | Low | step 1 probe |
 | F15 | Xenia can check none of this, so every step costs console runs | Medium | High | planning |
 | F16 | `temp_directory_path` is `/tmp`, a device path to the kernel | Low | Medium | decision 4 |
-| F17 | `stat` wraps `st_size` silently past 2 GiB instead of failing, and `file_size` follows | High | High (code), Medium (client) | step 2 |
+| F17 | `stat` wraps `st_size` silently past 2 GiB instead of failing, and `file_size` follows | High | High (code), Medium (client) | step 2; console 2026-12-06: `stat` and `fstat` give 3 GiB; `fs::file_size` and the client's `size_of` not run past 2 GiB |
 | F18 | `<mdspan>` isn't in GCC 15.3's libstdc++, and the target has no `float16_t`, `bfloat16_t`, `float128_t` | Medium | High (header absent, status page, macros) | decision 9 |
 | F19 | `std::stacktrace` compiles but doesn't link: it needs `-lstdc++exp`, which no xsdk build line passes; "addresses only" was never run | Medium | High (link), Low (what it does on the console) | step 6 |
-| F20 | `fs::last_write_time(path, time)` fails with `function_not_supported`: newlib's `<utime.h>` declares no `utime`, so configure leaves `_GLIBCXX_USE_UTIME` off | Medium | High (configure's test, `c++config.h`, fs_ops.cc:1102-1113) | step 2: done on the PC (`_GLIBCXX_USE_UTIME` set); console check left |
+| F20 | `fs::last_write_time(path, time)` fails with `function_not_supported`: newlib's `<utime.h>` declares no `utime`, so configure leaves `_GLIBCXX_USE_UTIME` off | Medium | High (configure's test, `c++config.h`, fs_ops.cc:1102-1113) | step 2: done on the PC (`_GLIBCXX_USE_UTIME` set); console 2026-12-06: `last_write_time` sets a time and reads it back within 2 s |
+| F21 | newlib is built without multibyte support (`_MB_CAPABLE` off, `_MB_LEN_MAX` 1), so `setlocale(LC_CTYPE, "C.UTF-8")` returns NULL on the console and `<cuchar>`'s six functions, which the milestone wrote for a UTF-8 locale, went unchecked | Medium | High (console log, `newlib.h`) | fixed (`--enable-newlib-mb`); console 2026-12-06: `C.UTF-8` and the six `<cuchar>` checks pass |
+| F22 | newlib's `fgetpos` and `fsetpos` go through `ftell` and `fseek`, which take a `long`, so they fail past 2 GiB with a 64-bit `fpos_t`; the spike said they reached `lseek` with 64 bits | Medium | High (newlib stdio/fgetpos.c, fsetpos.c; console `large_file` 2026-12-06: 3 of 32 checks) | fixed in newlib-xsdk.patch (`_ftello_r`, `_fseeko_r`); console 2026-12-06: `large_file` all 32 checks pass |
 
 ## F1. The time zone decision doesn't hold
 
@@ -85,7 +87,11 @@ and libstdc++ doesn't use them.
   function (`nm libc.a`: `aligned_alloc`, `quick_exit`, `at_quick_exit`, `uselocale`, `strerror_l` are there,
   `timespec_get` isn't). Defining `HAVE_TIMESPEC_GET` alone would have broken the link, so libxsdk gets it
   (src/time.c, `TIME_UTC` only). `uselocale` and `strerror_l` are left off on purpose: the SDK has the "C" and
-  "C.UTF-8" locales, whose decimal point is the one `from_chars` wants, so the guard would change nothing.
+  "C.UTF-8" locales, whose decimal point is the one `from_chars` wants, so the guard would change nothing (the console
+  has only "C": F21; the decimal point is the same).
+- **Console (2026-12-06, results/2026-12-06-milestone-79-step-3-probe/xsdk_test-usb0-fat32.log):** `std::aligned_alloc`
+  gives a 256-byte aligned block, `std::timespec_get` gives `TIME_UTC` and refuses another base, and `std::quick_exit`
+  and `std::at_quick_exit` link.
 
 ## F4. No `<sys/statvfs.h>` in newlib
 
@@ -162,6 +168,9 @@ newlib's own stdio, `_lseek_r` and `struct stat` have likely seldom been built t
   bytes. newlib's `__sseek` reaches libxsdk's `lseek` through `_lseek_r`, so stdio gets 64 bits. What's left is the run
   (build/spike/probe_large_file.xex: 3 GiB on `hdd:`), and `fstream`, which needs libstdc++ rebuilt and so waits for
   the full rebuild. Risk lower, confidence in "builds and links" high, in "behaves" still low until the run.
+- **Console (2026-12-06, large_file-hdd-after-fgetpos-fix.log):** `sizeof(off_t)` 8, `sizeof(struct stat)` 88; 32 of 32
+  checks pass: `ftruncate`, `fstat`, `stat`, `lseek`, `pread`, `fseeko`, `ftello`, `fgetpos` and `fsetpos` at 3 GiB
+  (`fgetpos` and `fsetpos` after F22's fix). Not run: `std::fstream` and `fs::file_size` past 2 GiB.
 
 ## F11. The rebuild's cost and shape
 
@@ -236,6 +245,9 @@ reads as -1 GiB, and a 4.5 GiB one as 0.5 GiB. POSIX has `EOVERFLOW` for this an
   that can't be removed or seen is worse. The fix that doesn't trade one for the other is the 64-bit `off_t` of step 2,
   where `stat` succeeds and carries the whole size. If a guard for 32-bit `off_t` callers is wanted after that, it
   belongs in `file_size`-style callers, not in `stat`.
+- **Console (2026-12-06, large_file-hdd-after-fgetpos-fix.log):** with the 64-bit `off_t`, `stat` and `fstat` give 3 GiB
+  and 3 GiB and a page on a file that size, and `ftell` refuses 3 GiB with `EOVERFLOW` as POSIX says for a `long`. Left:
+  `fs::file_size` and `directory_entry::file_size` past 2 GiB, and the client's `files::size_of` on a part file that big.
 
 ## F18. What GCC 15.3 and this target can't give
 
@@ -285,6 +297,45 @@ says the function is "defined in libc/sys/<arch>/sys if it exists". So the check
 - **Fix:** xsdk's own `include/utime.h` (it declares `utime`; src/path.c has it) goes into the sysroot over newlib's,
   before libstdc++ configures (tools/toolchain/build.sh, `SYSROOT_HEADERS`). The same holds for `<sys/statvfs.h>` (F4)
   and `<uchar.h>` (F5).
+- **Console (2026-12-06, xsdk_test-usb0-fat32.log):** `last_write_time` sets a time and reads it back within 2 s; `utime`
+  and `utimes` set a file's times as `stat` reads them.
+
+## F21. No multibyte locale
+
+xsdk_test's `library: the C.UTF-8 locale is there` failed on the console (2026-12-06,
+results/2026-12-06-milestone-79-step-3-probe/xsdk_test-hdd-before-step-3.log): `std::setlocale(LC_CTYPE, "C.UTF-8")`
+returned NULL, so the six `<cuchar>` checks after it never ran. The installed `newlib.h` has `/* #undef _MB_CAPABLE */`
+and `_MB_LEN_MAX 1`: tools/toolchain/build.sh configures newlib without `--enable-newlib-mb`, and then newlib knows only
+the "C" locale. F3's line that the SDK "has the C and C.UTF-8 locales" and decision 8 assumed otherwise.
+- **Options:** configure newlib with `--enable-newlib-mb`; or write `src/uchar.c` for UTF-8 alone, no locale, and have
+  the check call the functions without `setlocale`; or list `<cuchar>` as C locale only.
+- **What multibyte changes** (newlib 4.6.0.20260123 source): `_MB_CAPABLE` on and `_MB_LEN_MAX` 8 (newlib's
+  configure.ac:481-486); the locale code in libc/locale/locale.c that knows UTF-8 and the other charsets, and the wide
+  `isw*`/`tow*` and printf/scanf paths; a 224-byte `_getlocalename_l_buf` in the per-thread misc block
+  (libc/include/sys/reent.h). It does not change `mbstate_t` (libc/include/sys/_types.h:169-179 has no condition);
+  an earlier version of this note said it did, and that was wrong.
+- **Decided 2026-12-06 (user): `--enable-newlib-mb`.** tools/toolchain/build.sh passes it; newlib, libgcc and
+  libstdc++ rebuilt (the keyed stamps), `newlib.h` now has `_MB_CAPABLE 1` and `_MB_LEN_MAX 8`. Console (2026-12-06,
+  results/2026-12-06-milestone-79-step-3-probe/xsdk_test-hdd-with-remove_all.log): `C.UTF-8` is there and the `<cuchar>` checks pass.
+  A first rebuild did not hold: `tools/wsl-provision.sh` builds the toolchain from the committed xsdk, which had no
+  `--enable-newlib-mb` yet, and put newlib back; `libc.a` has `__utf8_mbtowc` only with the option.
+
+## F22. `fgetpos` and `fsetpos` past 2 GiB
+
+probe_large_file on the console (2026-12-06, results/2026-12-06-milestone-79-step-3-probe/large_file-hdd-before-fgetpos-fix.log): 29 of 32
+checks passed, `lseek`, `pread`, `fstat`, `stat`, `ftruncate`, `fseeko` and `ftello` among them past 2 GiB, and three
+failed: `fgetpos`, `fsetpos back` and `ftell refuses 3 GiB with EOVERFLOW`.
+- **Cause** (newlib 4.6.0.20260123, libc/stdio): `_fgetpos_r` is `*pos = _ftell_r (ptr, fp)` and `_ftell_r` returns a `long`,
+  so it fails with `EOVERFLOW` past 2 GiB; `_fsetpos_r` is `_fseek_r (ptr, iop, *pos, SEEK_SET)`, whose offset is a
+  `long`. `fpos_t` is 64 bits since the `_types.h` hunk, which doesn't help them. The third failure follows: the failed
+  `fgetpos` leaves -1 in the position, `fsetpos` can't restore it, and `ftell` then finds the file at 0, not at 3 GiB.
+- **The spike was wrong:** it said `fgetpos` and `fsetpos` reach `lseek` with 64 bits (F10; results/2026-12-06-milestone-79-step-2-spike/README.md),
+  from `__sseek` calling `_lseek_r`. That holds for `fseeko` and `ftello`; the two position functions don't use it. It
+  was read off a build that compiled and linked, not off the source.
+- **Fix:** newlib-xsdk.patch makes `_fgetpos_r` call `_ftello_r` and `_fsetpos_r` call `_fseeko_r`. `ftell` itself keeps
+  newlib's behaviour, `EOVERFLOW` past `LONG_MAX`, which is POSIX's for a `long` that can't hold the offset.
+- **Console after the fix** (2026-12-06, large_file-hdd-after-fgetpos-fix.log): `probe_large_file: all passed, 0 failed`:
+  `fgetpos`, `fsetpos back` and `ftell refuses 3 GiB with EOVERFLOW` pass with the other 29.
 
 ## Checked and fine
 
