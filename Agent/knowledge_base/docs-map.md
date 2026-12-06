@@ -9,7 +9,7 @@ xsdk documents itself heavily. **Link to these; don't copy them.** Paths are rel
 |---|---|---|
 | [CLAUDE.md](../../CLAUDE.md) | 85 | Working rules and Xenia's known blind spots. **Authoritative for agents** |
 | [CODE_GUIDELINES.md](../../CODE_GUIDELINES.md) | 188 | Code rules: principles, build, formatting, naming, errors, hot path, comments, testing, commits, ports |
-| [SCOPE.md](../../SCOPE.md) | 1113 | Goal, constraints, sources, design with evidence (§1 xost, §2 SDK layer, §3 Xenos layer), **milestones 1 to 61** and standing scopes (§4), questions, risks, references. Sections 2 and 3 are the design; §4 the agreed list |
+| [SCOPE.md](../../SCOPE.md) | 285 | Goal, constraints, sources, §1 xost, then an index: §2 SDK layer and §3 Xenos layer (subsections, text in `docs/scope/sdk-layer.md`, `gpu-layer.md`), §4 milestones (1 to 35 in `docs/scope/milestones-*.md`, 36 on one file each), questions, risks, references. Section and milestone numbers are unchanged, so "SCOPE.md section 2.3" still resolves |
 | [TODO.md](../../TODO.md) | 255 | Items left over or put off; "none is scoped or started; each needs agreeing before work begins". Sections: Runtime and display, Toolchain, GPU features left out of 11 to 18, GPU gaps, Costs measured but not chased, Tried and reverted, Questions the console hasn't answered |
 | [README.md](../../README.md) | 116 | What xsdk is, status, features, build/test in short, layout, related projects (vulkan4xenon, ported libraries) |
 | [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md) | 102 | BSD-3 notices for libxenon/Xenia code in every title, and the toolchain's licences |
@@ -25,7 +25,7 @@ xsdk documents itself heavily. **Link to these; don't copy them.** Paths are rel
 | [docs/PITFALLS.md](../../docs/PITFALLS.md) | 143 | What breaks on the console and not on a PC or Xenia: big-endian data, plain stores to GPU memory, constants in groups of four, 64 KiB GPU allocations, mutex after free, sleeps twice as long, open files can't be removed, absolute POSIX paths, floats at unaligned addresses, LR, stack overflows, ending under the Guide |
 | [docs/PARITY.md](../../docs/PARITY.md) | 275 | What a title gets today vs the XDK, area by area, with the test that proves it. "Where it and SCOPE.md/TODO.md disagree, they win" |
 | [docs/HARDWARE.md](../../docs/HARDWARE.md) | 5447 | Console results, 218 sections: see [hardware-md-index.md](hardware-md-index.md) |
-| `docs/scope/` | 41 files | One document per milestone from 36 on, plus standing scopes (below) |
+| `docs/scope/` | 46 files | The text of SCOPE.md sections 2 and 3 (`sdk-layer.md`, `gpu-layer.md`) and milestones 1 to 35 (`milestones-*.md`), one document per milestone from 36 on, plus standing scopes (below) |
 
 ## `docs/scope/`: milestone documents
 
