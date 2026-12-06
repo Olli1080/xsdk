@@ -19,13 +19,18 @@ are not started. The next thing that moves the work is the user running two titl
 
 | Repository | Branch | State |
 |---|---|---|
-| `Olli1080/xsdk` (`tools/xsdk`) | `xbstore` | HEAD `d60cfa7`, clean, **11 commits ahead of `origin/xbstore`, never pushed** |
-| `Olli1080/xbox360_games` (parent) | `main` | **2 commits ahead of `origin/main`** (`c64e1d2` agent docs, `df8a565` wsl-provision), never pushed. ` M tools/xsdk`: the submodule pointer still names the old commit; per AGENTS.md the user decides when it moves |
+| `Olli1080/xsdk` (`tools/xsdk`) | `xbstore` | Everything is committed. **Pushed by the user through `683053d`** (the pointer's commit); only this page's own last correction is local: `git log --oneline origin/xbstore..HEAD` |
+| `Olli1080/xbox360_games` (parent) | `main` | **Not pushed**: `git log --oneline origin/main..HEAD` (`df8a565` wsl-provision, `c64e1d2` agent docs, `265a46d` hand-off note, `b4f648f` the submodule pointer, and the note's correction) |
 
-**The new PC gets nothing from git until the user pushes** (or moves the commits another way, such as `git bundle`).
-Nobody pushes without being asked. The 11 xsdk commits, oldest first: `28ef67f` propose 79; `a416214` findings;
+The submodule pointer was moved in `b4f648f` (the user's decision) to the fork's `683053d`, one documentation commit behind
+the fork's tip; the code is the same. Because the fork is on GitHub up to that commit, `git submodule update --init` works
+once the parent is pushed too. **Push the parent after the fork**, never before.
+
+**The new PC gets from git only what is pushed** (or what is moved another way, such as `git bundle`). Nobody pushes
+without being asked. The xsdk commits of this work, oldest first: `28ef67f` propose 79; `a416214` findings;
 `73536b4` step 1; `0acc062` scope agreed (decisions 1 to 9); `86c930c` step 2 spike; `170972a` build.sh split;
-`e577c92` and `8910a77` agent documentation; `574ae61` SCOPE.md split; `b83e5e8` HARDWARE.md split; `d60cfa7` **step 2**.
+`e577c92` and `8910a77` agent documentation; `574ae61` SCOPE.md split; `b83e5e8` HARDWARE.md split; `d60cfa7` **step 2**;
+`683053d` this hand-off; then the correction of the state above.
 
 ### Only on the old machine (not in git)
 
@@ -41,10 +46,10 @@ Nobody pushes without being asked. The 11 xsdk commits, oldest first: `28ef67f` 
 
 ## 3. Getting running on the new PC
 
-1. **Get the code.** After the user pushes: clone `Olli1080/xbox360_games`, `git submodule update --init tools/xsdk`, then
-   `git -C tools/xsdk checkout xbstore && git -C tools/xsdk pull`. The submodule would otherwise sit at the older
-   recorded commit, and **`tools/wsl-provision.sh` builds the commit the submodule has checked out**, so check the
-   fork out at `d60cfa7` (or later) *before* provisioning.
+1. **Get the code.** After the user pushes (the fork first): clone `Olli1080/xbox360_games` and
+   `git submodule update --init tools/xsdk`. The submodule pointer names `683053d`, so this checks out the milestone 79
+   state; `git -C tools/xsdk checkout xbstore && git -C tools/xsdk pull` moves to the branch's tip. **`tools/wsl-provision.sh`
+   builds the commit the submodule has checked out**: an older commit gives the older toolchain.
 2. **The WSL instance:** `powershell -ExecutionPolicy Bypass -File tools\wsl-setup.ps1` creates `xbox360-dev` (Debian 13)
    and provisions it: packages, xsdk, its toolchain, glslang-xenon, imgui-xenon, libxsdk, vcpkg. It resumes with
    `-Provision` and skips what is built. Builds go in the instance's own file system; under `/mnt/c` they are several

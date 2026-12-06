@@ -1,6 +1,6 @@
 # Current work: milestone 79 (the C++17 to C++23 library, whole)
 
-Snapshot from **2026-12-06, evening** (HEAD `d60cfa7`, branch `xbstore`, working tree clean, 11 commits not pushed). The
+Snapshot from **2026-12-06, evening** (branch `xbstore`, step 2 at `d60cfa7`, working tree clean, the fork pushed through `683053d`, the parent not: see [../../docs/HANDOFF.md](../../docs/HANDOFF.md), section 2). The
 full hand-off, including how to get running on a new PC, is [../../docs/HANDOFF.md](../../docs/HANDOFF.md); this page is
 the short form.
 
