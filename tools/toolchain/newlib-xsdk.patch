@@ -331,3 +331,25 @@
  
  /* Condition Variables */
  
+--- a/newlib/libc/stdio/fgetpos.c
++++ b/newlib/libc/stdio/fgetpos.c
+@@ -69,7 +69,7 @@
+        FILE *__restrict fp,
+        _fpos_t *__restrict pos)
+ {
+-  *pos = _ftell_r (ptr, fp);
++  *pos = _ftello_r (ptr, fp);  /* xsdk: _ftell_r returns a long, and fpos_t is 64 bits */
+ 
+   if (*pos != -1)
+     {
+--- a/newlib/libc/stdio/fsetpos.c
++++ b/newlib/libc/stdio/fsetpos.c
+@@ -63,7 +63,7 @@
+        FILE * iop,
+        const _fpos_t * pos)
+ {
+-  int x = _fseek_r (ptr, iop, *pos, SEEK_SET);
++  int x = _fseeko_r (ptr, iop, *pos, SEEK_SET);  /* xsdk: _fseek_r takes a long */
+ 
+   if (x != 0)
+     return 1;

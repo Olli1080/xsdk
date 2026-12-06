@@ -142,7 +142,8 @@ BINUTILS_KEY=$(stage_key "$BINUTILS" "$(patch_hash binutils-xsdk.patch)" "${COMM
 STAGE1_OPTIONS=("${GCC_COMMON[@]}" --enable-languages=c --without-headers --disable-threads --disable-libatomic)
 STAGE1_KEY=$(stage_key "$GCC" "$(patch_hash gcc-xsdk.patch)" "$BINUTILS_KEY" "${STAGE1_OPTIONS[@]}")
 NEWLIB_OPTIONS=("${COMMON[@]}" --enable-newlib-io-long-long --enable-newlib-io-long-double
-	--enable-newlib-io-c99-formats --enable-newlib-retargetable-locking --disable-newlib-supplied-syscalls)
+	--enable-newlib-io-c99-formats --enable-newlib-retargetable-locking --disable-newlib-supplied-syscalls
+	--enable-newlib-mb)
 NEWLIB_KEY=$(stage_key "$NEWLIB" "$(patch_hash newlib-xsdk.patch)" "$STAGE1_KEY" "${NEWLIB_OPTIONS[@]}")
 GCC_OPTIONS=("${GCC_COMMON[@]}" --enable-languages=c,c++ --enable-threads=posix)
 # The compiler doesn't depend on newlib; libgcc and libstdc++ do.
