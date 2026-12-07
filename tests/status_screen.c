@@ -11,6 +11,7 @@
 #include "xsdk/log.h"
 #include "xsdk/present.h"
 #include "xsdk/text.h"
+#include "xsdk/thread.h"
 
 // See status_screen.h. The colours are the XbStore client's (xex-client/src/theme.h), as 0xAARRGGBB.
 
@@ -35,7 +36,7 @@ enum {
 	FULL_BLOCK_UTF8_BYTES = 3,
 };
 
-static struct {
+typedef struct {
 	bool open;
 	pthread_t owner;
 	uint32_t width;
@@ -53,9 +54,18 @@ static struct {
 	double note_fraction;
 	uint64_t started_ms;
 	uint64_t drawn_ms;
-} screen;
+} Screen;
+
+static Screen screen;
 
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
+// What status_run's checks run on, and its result.
+static struct {
+	int (*body)(void *);
+	void *context;
+	int result;
+	bool done;
+} run;
 
 static uint64_t now_ms(void)
 {
@@ -87,58 +97,70 @@ static void draw_bar(int32_t y, double fraction)
 	}
 }
 
-static void draw_frame(uint32_t address)
+static void draw_frame(const Screen *s, uint32_t address)
 {
 	char line[NAME_MAX + 32];
-	xsdk_gpu_set_target(screen.width, screen.height);
-	xsdk_text_draw(MARGIN, MARGIN, 3, COLOUR_WHITE, screen.title);
+	xsdk_gpu_set_target(s->width, s->height);
+	xsdk_text_draw(MARGIN, MARGIN, 3, COLOUR_WHITE, s->title);
 
-	snprintf(line, sizeof line, "Running: %s", screen.group[0] ? screen.group : "starting");
+	snprintf(line, sizeof line, "Running: %s", s->group[0] ? s->group : "starting");
 	xsdk_text_draw(MARGIN, MARGIN + 80, 2, COLOUR_ACCENT, line);
-	if (screen.group_count) {
-		snprintf(line, sizeof line, "%u / %u", screen.group_index + 1, screen.group_count);
+	if (s->group_count) {
+		snprintf(line, sizeof line, "%u / %u", s->group_index + 1, s->group_count);
 		uint32_t width = 0;
 		uint32_t height = 0;
 		xsdk_text_measure(line, 2, &width, &height);
-		xsdk_text_draw((int32_t)screen.width - MARGIN - (int32_t)width, MARGIN + 80, 2, COLOUR_DIM, line);
-		draw_bar(MARGIN + 130, (double)screen.group_index / screen.group_count);
+		xsdk_text_draw((int32_t)s->width - MARGIN - (int32_t)width, MARGIN + 80, 2, COLOUR_DIM, line);
+		draw_bar(MARGIN + 130, (double)s->group_index / s->group_count);
 	}
 
-	snprintf(line, sizeof line, "%u passed", screen.passed);
+	snprintf(line, sizeof line, "%u passed", s->passed);
 	xsdk_text_draw(MARGIN, MARGIN + 190, 2, COLOUR_SUCCESS, line);
 	uint32_t passed_width = 0;
 	uint32_t height = 0;
 	xsdk_text_measure(line, 2, &passed_width, &height);
-	snprintf(line, sizeof line, "%u failed", screen.failed);
-	xsdk_text_draw(MARGIN + (int32_t)passed_width + 40, MARGIN + 190, 2, screen.failed ? COLOUR_ERROR : COLOUR_DIM, line);
-	const uint64_t seconds = (now_ms() - screen.started_ms) / 1000;
+	snprintf(line, sizeof line, "%u failed", s->failed);
+	xsdk_text_draw(MARGIN + (int32_t)passed_width + 40, MARGIN + 190, 2, s->failed ? COLOUR_ERROR : COLOUR_DIM, line);
+	const uint64_t seconds = (now_ms() - s->started_ms) / 1000;
 	snprintf(line, sizeof line, "%u:%02u", (unsigned)(seconds / 60), (unsigned)(seconds % 60));
 	uint32_t elapsed_width = 0;
 	xsdk_text_measure(line, 2, &elapsed_width, &height);
-	xsdk_text_draw((int32_t)screen.width - MARGIN - (int32_t)elapsed_width, MARGIN + 190, 2, COLOUR_DIM, line);
+	xsdk_text_draw((int32_t)s->width - MARGIN - (int32_t)elapsed_width, MARGIN + 190, 2, COLOUR_DIM, line);
 
 	int32_t y = MARGIN + 240;
-	if (screen.note[0]) {
-		xsdk_text_draw(MARGIN, y, 2, COLOUR_WHITE, screen.note);
+	if (s->note[0]) {
+		xsdk_text_draw(MARGIN, y, 2, COLOUR_WHITE, s->note);
 		y += 40;
-		if (screen.note_fraction >= 0) {
-			draw_bar(y, screen.note_fraction);
+		if (s->note_fraction >= 0) {
+			draw_bar(y, s->note_fraction);
 			y += 50;
 		}
 	}
-	snprintf(line, sizeof line, "%.*s", LINE_CHARS, screen.last);
+	snprintf(line, sizeof line, "%.*s", LINE_CHARS, s->last);
 	xsdk_text_draw(MARGIN, y, 1, COLOUR_DIM, line);
 	y += 36;
 	for (unsigned i = 0; i < FAILED_SHOWN; i++) {
 		// The newest last: the ring starts after the one written last.
-		const char *failure = screen.failures[(screen.failure_next + i) % FAILED_SHOWN];
+		const char *failure = s->failures[(s->failure_next + i) % FAILED_SHOWN];
 		if (!failure[0])
 			continue;
 		snprintf(line, sizeof line, "FAIL %.*s", LINE_CHARS - 5, failure);
 		xsdk_text_draw(MARGIN, y, 1, COLOUR_ERROR, line);
 		y += 24;
 	}
-	xsdk_gpu_resolve(address, screen.width, screen.height, COLOUR_BACKGROUND);
+	xsdk_gpu_resolve(address, s->width, s->height, COLOUR_BACKGROUND);
+}
+
+// One frame of `s` now.
+static NTSTATUS redraw(const Screen *s)
+{
+	uint32_t address = 0;
+	const NTSTATUS status = xsdk_present_begin(&address, BEGIN_TIMEOUT_MS);
+	if (!NT_SUCCESS(status))
+		return status;
+	draw_frame(s, address);
+	xsdk_present_end();
+	return STATUS_SUCCESS;
 }
 
 // Draws one frame if the caller is the opening thread and the last frame is old enough, or `force`. Holds the lock.
@@ -149,12 +171,8 @@ static void draw(bool force)
 	const uint64_t now = now_ms();
 	if (!force && now - screen.drawn_ms < REDRAW_MS)
 		return;
-	uint32_t address = 0;
-	if (!NT_SUCCESS(xsdk_present_begin(&address, BEGIN_TIMEOUT_MS)))
-		return;
-	draw_frame(address);
-	xsdk_present_end();
-	screen.drawn_ms = now;
+	if (NT_SUCCESS(redraw(&screen)))
+		screen.drawn_ms = now;
 }
 
 bool status_open(const char *title)
@@ -236,4 +254,45 @@ void status_close(void)
 	xsdk_present_close();
 	xsdk_text_close();
 	(void)xsdk_gpu_close();
+}
+
+static void *run_body(void *unused)
+{
+	(void)unused;
+	run.result = run.body(run.context);
+	__atomic_store_n(&run.done, true, __ATOMIC_RELEASE);
+	return NULL;
+}
+
+int status_run(const char *title, int (*body)(void *), void *context)
+{
+	if (!status_open(title))
+		return body(context);
+	run.body = body;
+	run.context = context;
+	run.result = 0;
+	run.done = false;
+	pthread_t worker;
+	if (pthread_create(&worker, NULL, run_body, NULL) != 0) {
+		xsdk_log_write("status: the checks' thread wasn't made, they run on this one");
+		const int result = body(context);
+		status_close();
+		return result;
+	}
+	// A frame every REDRAW_MS from a copy of the state, so a check that takes seconds, or a call that waits for the
+	// lock, never holds the clock back and the checks never wait for a frame.
+	while (!__atomic_load_n(&run.done, __ATOMIC_ACQUIRE)) {
+		(void)xsdk_thread_sleep(REDRAW_MS);
+		pthread_mutex_lock(&lock);
+		const Screen copy = screen;
+		pthread_mutex_unlock(&lock);
+		if (NT_SUCCESS(redraw(&copy))) {
+			pthread_mutex_lock(&lock);
+			screen.drawn_ms = now_ms();
+			pthread_mutex_unlock(&lock);
+		}
+	}
+	(void)pthread_join(worker, NULL);
+	status_close();
+	return run.result;
 }

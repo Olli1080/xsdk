@@ -106,7 +106,10 @@ this checkout to the console is the `console-test-cycle` skill and `tools/publis
   before any commit that calls milestone 79's library work done.
 - **The on-screen status** (`tests/status_screen.c`): `xsdk_test`, `library_check` and `probe_cpp_files` draw their
   group, a bar, the counts and the failures at 720p, so a title that waits doesn't look hung. The owner saw it; size,
-  placement and colours are theirs to say.
+  placement and colours are theirs to say. `status_run` runs the checks on a thread of its own and the title's main
+  thread draws a frame every 100 ms from a copy of the state, so the elapsed time runs through a long check. (A
+  lowest-priority clock thread drawing next to checks on the main thread did not make the clock move on the console.)
+  `xsdk_test` runs `clocks` to `audio` that way; the checks before and the GPU checks after run on the main thread.
 
 **Left for the console:** a FATX stick (the console now formats USB as FAT32, so it needs an older stick or a formatter
 that the owner runs; none exists in the tools), exFAT with milestone 77's driver loaded, a file another title or the

@@ -44,16 +44,21 @@ extern "C" void check(const char *name, bool passed)
 		failed_count++;
 }
 
-int main()
+// The checks, on the thread status_run makes; this one draws.
+static int run_checks(void *)
 {
-	xsdk_log_write("library_check: the C++ library checks of milestone 79");
-	(void)status_open("C++ library checks");
 	status_group("milestone 79", 0, 0);
 	test_cpp_stdlib();
 	xsdk_log_write("library_check: %d passed, %d failed", passed_count, failed_count);
 	status_group(failed_count ? "done, with failures" : "done, all passed", 0, 0);
 	(void)xsdk_thread_sleep(failed_count ? 8000 : 2500);
-	status_close();
+	return 0;
+}
+
+int main()
+{
+	xsdk_log_write("library_check: the C++ library checks of milestone 79");
+	(void)status_run("C++ library checks", run_checks, nullptr);
 	if (access(STORE_CLIENT, F_OK) != 0) {
 		xsdk_log_write("library_check: %s isn't there; going to the dashboard", STORE_CLIENT);
 		return failed_count != 0;

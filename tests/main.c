@@ -39,25 +39,9 @@ static void step(const char *name)
 	status_group(name, index++, STATUS_GROUPS);
 }
 
-int main(int argc, char **argv)
+static int run_screen_checks(void *unused)
 {
-	xsdk_log_write("xsdk test title");
-	check("splash: the vulkan4xenon logo shown", NT_SUCCESS(xsdk_splash_show(SPLASH_MS)));
-	// The command line holds only the .xex's name, in quotes: xsdk_test's on the console, default.xex in Xenia.
-	const size_t name_length = argv[0] ? strlen(argv[0]) : 0;
-	check("start: main gets argc 1, argv[0] the .xex's name without its quotes, and a null argv[1]",
-		argc == 1 && name_length > 4 && !strchr(argv[0], '"') && strcasecmp(argv[0] + name_length - 4, ".xex") == 0 &&
-			!argv[1]);
-	test_image();
-	test_memory();
-	test_threads();
-	test_placement();
-	test_pthread();
-	test_objects();
-	test_thread_control();
-	test_semaphore();
-	test_pages();
-	status_open("xsdk_test");
+	(void)unused;
 	step("clocks");
 	test_clocks();
 	step("kernel_entry");
@@ -104,7 +88,28 @@ int main(int argc, char **argv)
 	test_input();
 	step("audio");
 	test_audio();
-	status_close();
+	return 0;
+}
+
+int main(int argc, char **argv)
+{
+	xsdk_log_write("xsdk test title");
+	check("splash: the vulkan4xenon logo shown", NT_SUCCESS(xsdk_splash_show(SPLASH_MS)));
+	// The command line holds only the .xex's name, in quotes: xsdk_test's on the console, default.xex in Xenia.
+	const size_t name_length = argv[0] ? strlen(argv[0]) : 0;
+	check("start: main gets argc 1, argv[0] the .xex's name without its quotes, and a null argv[1]",
+		argc == 1 && name_length > 4 && !strchr(argv[0], '"') && strcasecmp(argv[0] + name_length - 4, ".xex") == 0 &&
+			!argv[1]);
+	test_image();
+	test_memory();
+	test_threads();
+	test_placement();
+	test_pthread();
+	test_objects();
+	test_thread_control();
+	test_semaphore();
+	test_pages();
+	(void)status_run("xsdk_test", run_screen_checks, NULL);
 	test_gpu();
 	test_present();
 	test_triangle();

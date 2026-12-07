@@ -145,12 +145,9 @@ void remove_all_with_a_file_open()
 	fs::remove_all(TREE, error);
 }
 
-} // namespace
-
-int main()
+// The checks, on the thread status_run makes; this one draws.
+int run_checks(void *)
 {
-	xsdk_log_write("probe_cpp_files: std::fstream and std::filesystem past 2 GiB; remove_all with an open file");
-	(void)status_open("fstream and filesystem past 2 GiB");
 	status_group("remove_all with a file open", 0, 0);
 	remove_all_with_a_file_open();
 	status_group("a file of 3 GiB", 0, 0);
@@ -159,6 +156,14 @@ int main()
 	status_group(failed ? "done, with failures" : "done, all passed", 0, 0);
 	status_note("", -1);
 	(void)xsdk_thread_sleep(failed ? 8000 : 2500);
-	status_close();
+	return 0;
+}
+
+} // namespace
+
+int main()
+{
+	xsdk_log_write("probe_cpp_files: std::fstream and std::filesystem past 2 GiB; remove_all with an open file");
+	(void)status_run("fstream and filesystem past 2 GiB", run_checks, nullptr);
 	return failed != 0;
 }

@@ -11,10 +11,20 @@ extern "C" {
 // check and the failures so far, in the XbStore client's colours. Without it the screen stays black through every
 // check that isn't drawn, and a title waiting on the network looks hung.
 //
-// It draws from the thread that opened it, one frame a call, and starts no thread of its own, so the checks that time
-// threads, waits and priorities see no other thread. It takes the GPU, the text ring and the display (about 12 MB of
-// GPU memory), so a title opens it where no check needs them, and closes it before the first that does. Where the
-// display can't be opened, every call does nothing.
+// status_run is the way to show it: the checks run on a thread of their own, and the thread that called it draws a frame
+// every tenth of a second from a copy of the state, so the elapsed time runs through a check that takes seconds, a wait on
+// the network among them, and a check never waits for a frame. The title's main thread is the one that draws; the checks'
+// thread has the default stack and runs on the same hardware thread. The screen takes the GPU, the text ring and the
+// display (about 12 MB of GPU memory), so a title runs the checks that don't need them under it and the rest after it
+// returns, which closes it. Where the display can't be opened, the checks run on the calling thread and every call does
+// nothing.
+//
+// status_open and status_close draw from the opening thread alone, one frame a call, for a title that has no long
+// checks and wants the main thread for them.
+
+// Runs body(context) on a thread of its own under the screen, and returns what it returns. status_group, status_check and
+// status_note may be called from the body, from any thread; status_open and status_close must not.
+int status_run(const char *title, int (*body)(void *context), void *context);
 
 // Opens the GPU, the text and a 720p display, and shows the first frame.
 bool status_open(const char *title);
