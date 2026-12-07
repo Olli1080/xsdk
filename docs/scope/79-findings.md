@@ -30,7 +30,7 @@ unknown.
 | F16 | `temp_directory_path` is `/tmp`, a device path to the kernel | Low | Medium | decision 4 |
 | F17 | `stat` wraps `st_size` silently past 2 GiB instead of failing, and `file_size` follows | High | High (code), Medium (client) | step 2; console 2026-12-06: `stat` and `fstat` give 3 GiB; `fs::file_size` and the client's `size_of` not run past 2 GiB |
 | F18 | `<mdspan>` isn't in GCC 15.3's libstdc++, and the target has no `float16_t`, `bfloat16_t`, `float128_t` | Medium | High (header absent, status page, macros) | decision 9 |
-| F19 | `std::stacktrace` compiles but doesn't link: it needs `-lstdc++exp`, which no xsdk build line passes; "addresses only" was never run | Medium | High (link), Low (what it does on the console) | step 6 |
+| F19 | `std::stacktrace` compiles but doesn't link: it needs `-lstdc++exp`, which no xsdk build line passes; "addresses only" was never run | Medium | High (link), High (console 2026-12-07) | step 6: `-lstdc++exp` added; console 2026-12-07: addresses right, names empty, and with `XSDK_STACKTRACE=elf` function, file and line from the DWARF |
 | F20 | `fs::last_write_time(path, time)` fails with `function_not_supported`: newlib's `<utime.h>` declares no `utime`, so configure leaves `_GLIBCXX_USE_UTIME` off | Medium | High (configure's test, `c++config.h`, fs_ops.cc:1102-1113) | step 2: done on the PC (`_GLIBCXX_USE_UTIME` set); console 2026-12-06: `last_write_time` sets a time and reads it back within 2 s |
 | F21 | newlib is built without multibyte support (`_MB_CAPABLE` off, `_MB_LEN_MAX` 1), so `setlocale(LC_CTYPE, "C.UTF-8")` returns NULL on the console and `<cuchar>`'s six functions, which the milestone wrote for a UTF-8 locale, went unchecked | Medium | High (console log, `newlib.h`) | fixed (`--enable-newlib-mb`); console 2026-12-06: `C.UTF-8` and the six `<cuchar>` checks pass |
 | F22 | newlib's `fgetpos` and `fsetpos` go through `ftell` and `fseek`, which take a `long`, so they fail past 2 GiB with a 64-bit `fpos_t`; the spike said they reached `lseek` with 64 bits | Medium | High (newlib stdio/fgetpos.c, fsetpos.c; console `large_file` 2026-12-06: 3 of 32 checks) | fixed in newlib-xsdk.patch (`_ftello_r`, `_fseeko_r`); console 2026-12-06: `large_file` all 32 checks pass |
@@ -287,6 +287,24 @@ compiles: 59 of 61 link. The two that don't are the `<stacktrace>` programs, wit
 - **Consequence for step 6:** it starts from adding `-lstdc++exp` to the Makefile and `cmake/xsdk.cmake`, then a run on
   the console of what `current()` and `description()` return unchanged, before `.sym` is built on top. `description()`
   may need replacing rather than feeding.
+- **Console, 2026-12-07** (`probe_stacktrace`, results/2026-12-07-milestone-79-library-checks/stacktrace-1-*.log and -2-*.log):
+  - **As linked with `-lstdc++exp`:** `current()` gives 6 entries three calls deep and 8 in a `std::thread`, `current(1, 2)` gives
+    2, and every address resolves with `addr2line` on the title's `.elf` (`innermost`, `middle`, `outer`, `main`,
+    `xsdk_start`; in the thread `execute_native_thread_routine`, `thread_main`, `xsdk_thread_run`): the `.xex` loads at the ELF's
+    own addresses. The last frame is in the kernel (0x8007B0B3, 0x80075E5B) and has no symbol. `description()`,
+    `source_file()` and `source_line()` are empty and 0, and `to_string` gives 7 bytes an entry: as read above, no
+    executable to open. "Addresses only" is right, and now measured.
+  - **With the ELF:** `src/stacktrace_elf.c` answers `open("/proc/self/exe")` (path.c asks it) with the `.xex`'s own path
+    ending in `.elf`, and the title links it by name (`-Wl,-u,xsdk_stacktrace_elf_path`, `XSDK_STACKTRACE=elf`). With the
+    11.7 MB `.elf` beside the `.xex`, libbacktrace read the PowerPC ELF's DWARF on the first try: `description()` gives the
+    function, `source_file()` the file, `source_line()` the line (`innermost`, `tests/probe_stacktrace.cpp`, 41), inlined
+    frames included, `to_string` gives "0# innermost at tests/probe_stacktrace.cpp:41". Frames outside the `.xex` stay empty.
+    Paths are as the build gave them: relative for the title's own sources, the build machine's for libstdc++'s.
+  - **The first name's cost** (`stacktrace-3-first-name-time-and-heap.log`, the 11.7 MB `.elf` of a small title): the first
+    `description()` took 756 ms and left 2.6 MB on the heap, which libbacktrace keeps as its state; the second, for
+    another frame, took under 0.1 ms. So a title pays about three quarters of a second and 2.6 MB once, on the first name it asks
+    for, and nothing for `current()` alone. A title with more code has a bigger DWARF and pays more of both; unmeasured.
+  - **Not measured:** a title without the `.elf` beside it (expected: empty, as `open` fails with `ENOENT`).
 
 ## F20. `fs::last_write_time(path, time)` isn't supported
 
@@ -373,9 +391,13 @@ condition variable, a thread, a latch, a barrier and a semaphore left none.
   `thread_local std::string`, with an exception out of `get()`, a `call_once` that waits for a thread running another
   `call_once`, eight threads on one `once_flag`, a `shared_future` for four threads, a `packaged_task`. All pass
   (`library_check-4-68-of-68.log`).
-- **Not explained:** the first `std::async` checks took 0.8 to 1.8 s each in the run after the fix (log gone; seen in
-  the same run's timestamps), where a thread made and joined takes under 5 ms. A wait of about a second somewhere in
-  `std::async`'s path is open (TODO.md).
+- **A delay that wasn't one (probably):** in the run after the fix the first `std::async` checks showed 0.8 to 1.8 s
+  between their log lines. `probe_async_timing` (results/.../async_timing-all-0.1-ms.log) timed twelve pieces ten times each
+  by the console's clock: `std::async` with a value, a `thread_local`, an exception, `call_once` joining `call_once`, a condition
+  variable round trip and a `packaged_task` all take 0.1 ms, the first exception thrown in a task 0.9 ms. The server stamps
+  a line when its datagram arrives, and lines of one run often carry the same millisecond, so the gaps look like the
+  UDP log arriving late, not the title waiting. `library_check` now logs the console's own time for a gap of 20 ms or more
+  between checks; a run with it settles the question (not run yet).
 
 ## F25. Key destructors in the wrong order crashed `thread_local` objects
 

@@ -1,5 +1,6 @@
 #include <cerrno>
 #include <cstdio>
+#include <ctime>
 #include <unistd.h>
 
 #include "status_screen.h"
@@ -17,9 +18,25 @@ static const char STORE_CLIENT[] = "hdd:/Apps/xbstore/xbstore.xex";
 static int passed_count;
 static int failed_count;
 
+// The console's own clock, so a gap between two log lines can be told from a delay in the UDP log: the server stamps
+// each line when it arrives, and the std::async checks showed 0.8 to 1.8 s between lines that probe_async_timing then
+// timed at 0.1 ms (docs/scope/79-findings.md, F24).
+static double milliseconds()
+{
+	struct timespec now;
+	clock_gettime(CLOCK_MONOTONIC, &now);
+	return static_cast<double>(now.tv_sec) * 1000.0 + static_cast<double>(now.tv_nsec) / 1e6;
+}
+
 extern "C" void check(const char *name, bool passed)
 {
-	xsdk_log_write("%s: %s", passed ? "PASS" : "FAIL", name);
+	static double last = milliseconds();
+	const double now = milliseconds();
+	if (now - last >= 20.0)
+		xsdk_log_write("%s: %s (%.0f ms since the last check, by the console's clock)", passed ? "PASS" : "FAIL", name, now - last);
+	else
+		xsdk_log_write("%s: %s", passed ? "PASS" : "FAIL", name);
+	last = now;
 	status_check(name, passed);
 	if (passed)
 		passed_count++;

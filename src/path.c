@@ -141,10 +141,17 @@ static int append_names(char resolved[XSDK_PATH_BYTES], const char *path)
 	return 0;
 }
 
+// Defined by stacktrace_elf.c, and only in a title that links it (XSDK_STACKTRACE=elf): where the title's own ELF is.
+extern bool xsdk_stacktrace_elf_path(char *buffer, size_t size) __attribute__((weak));
+
 int xsdk_path_resolve(int dir_fd, const char *path, char resolved[XSDK_PATH_BYTES])
 {
 	if (!path[0])
 		return ENOENT;
+	// libbacktrace opens the running executable here, for std::stacktrace's names.
+	char own_elf[XSDK_PATH_BYTES];
+	if (xsdk_stacktrace_elf_path && strcmp(path, "/proc/self/exe") == 0 && xsdk_stacktrace_elf_path(own_elf, sizeof(own_elf)))
+		path = own_elf;
 	char base[XSDK_PATH_BYTES];
 	if (dir_fd == AT_FDCWD) {
 		(void)pthread_mutex_lock(&current_directory_lock);

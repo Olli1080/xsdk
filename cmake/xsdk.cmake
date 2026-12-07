@@ -28,7 +28,18 @@ set(CMAKE_USER_MAKE_RULES_OVERRIDE "${CMAKE_CURRENT_LIST_DIR}/xsdk_rules.cmake")
 
 # Every executable, try_compile's included, links the SDK's start-up and library, so checks see what titles get.
 # libxsdk.a after libstdc++: what libstdc++ calls that xsdk replaces in newlib, rename among them, comes from xsdk.
-set(XSDK_LINK_LIBRARIES "-Wl,--start-group <LINK_LIBRARIES> -lstdc++ ${XSDK_ROOT}/build/libxsdk.a -lc -lm -lgcc -Wl,--end-group")
+# XSDK_STACKTRACE=elf: std::stacktrace's description(), source_file() and source_line() read the title's ELF, which
+# xsdk_add_xex copies beside the .xex. off, the default, leaves them empty. Build the SDK's libxsdk.a with make first.
+set(XSDK_STACKTRACE "off" CACHE STRING "std::stacktrace names: off or elf")
+set_property(CACHE XSDK_STACKTRACE PROPERTY STRINGS off elf)
+list(APPEND CMAKE_TRY_COMPILE_PLATFORM_VARIABLES XSDK_STACKTRACE)
+set(XSDK_STACKTRACE_FLAGS "")
+if(XSDK_STACKTRACE STREQUAL "elf")
+	set(XSDK_STACKTRACE_FLAGS "-Wl,-u,xsdk_stacktrace_elf_path")
+elseif(NOT XSDK_STACKTRACE STREQUAL "off")
+	message(FATAL_ERROR "XSDK_STACKTRACE is off or elf, not ${XSDK_STACKTRACE}")
+endif()
+set(XSDK_LINK_LIBRARIES "${XSDK_STACKTRACE_FLAGS} -Wl,--start-group <LINK_LIBRARIES> -lstdc++ -lstdc++exp ${XSDK_ROOT}/build/libxsdk.a -lc -lm -lgcc -Wl,--end-group")
 set(CMAKE_C_LINK_EXECUTABLE
 	"<CMAKE_C_COMPILER> <FLAGS> <CMAKE_C_LINK_FLAGS> <LINK_FLAGS> <OBJECTS> -o <TARGET> ${XSDK_LINK_LIBRARIES}")
 set(CMAKE_CXX_LINK_EXECUTABLE
@@ -95,6 +106,13 @@ function(xsdk_add_xex target)
 		COMMAND python3 "${XSDK_ROOT}/tools/elf2xex.py" ${options}
 			"$<TARGET_FILE:${target}>" "$<TARGET_FILE_DIR:${target}>/${target}.xex"
 		VERBATIM)
+	# The ELF beside the .xex under the .xex's name, where std::stacktrace looks for it (XSDK_STACKTRACE=elf).
+	if(XSDK_STACKTRACE STREQUAL "elf")
+		add_custom_command(TARGET ${target} POST_BUILD
+			COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:${target}>"
+				"$<TARGET_FILE_DIR:${target}>/${target}.elf"
+			VERBATIM)
+	endif()
 endfunction()
 
 # Links an OBJECT library into a plugin, <target>.xex in its build folder: a system DLL that stays loaded across titles

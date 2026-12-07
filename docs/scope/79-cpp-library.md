@@ -121,8 +121,8 @@ or broken:
    of one IANA zone per distinct pair of bias and change rules, a fixed `Etc/GMT±n` where none matches (decision 5; F1).
 6. **Names, files and lines in `std::stacktrace`, as a build option** (`XSDK_STACKTRACE`, decision 6): first
    `-lstdc++exp` in the Makefile and `cmake/xsdk.cmake`, and a console run of what `current()` and `description()` return
-   as they are (F19). Then `off` (the default) leaves a title as it is today: addresses, an empty `description()`, and
-   `-lstdc++exp` not linked. `elf` links libxsdk's one small object that makes `open("/proc/self/exe")` open
+   as they are (F19). Then `off` (the default) leaves a title as it is today: addresses and an empty `description()`, with
+   `-lstdc++exp` linked in every title (it adds nothing to one that doesn't use `std::stacktrace`). `elf` links libxsdk's one small object that makes `open("/proc/self/exe")` open
    `<title>.elf` beside the `.xex`, and the build copies the title's `.elf` there; libbacktrace then reads its DWARF,
    which gives function, file and line, inlined frames included. A title built with `-g` is the user's to choose. A
    third value, `sym` (a compact table written by `elf2xex`, small at run time), is left out until `elf`'s memory use

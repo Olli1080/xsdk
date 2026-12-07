@@ -1,0 +1,18 @@
+[01:35:52.784] log: game:\probe_async_timing.log
+[01:35:52.784] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\async_timing\probe_async_timing.xex
+[01:35:52.784] log: also over UDP to 192.168.1.196:7371
+[01:35:52.784] probe_async_timing: 10 runs of each piece, every run's milliseconds, in library_check's order
+[01:35:52.784] probe_async_timing: thread made and joined       0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 | min 0.1 max 0.1 ms
+[01:35:52.784] probe_async_timing: thread and a promise         0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 | min 0.1 max 0.1 ms
+[01:35:52.789] probe_async_timing: async with a value           0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 | min 0.1 max 0.1 ms
+[01:35:52.789] probe_async_timing: async, deferred              0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | min 0.0 max 0.0 ms
+[01:35:52.789] probe_async_timing: async, thread_local string   0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 | min 0.1 max 0.1 ms
+[01:35:52.789] probe_async_timing: async that throws            0.9 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 | min 0.1 max 0.9 ms
+[01:35:52.789] probe_async_timing: thread that throws, catches  0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 | min 0.1 max 0.1 ms
+[01:35:52.789] probe_async_timing: throw on the main thread     0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | min 0.0 max 0.0 ms
+[01:35:52.789] probe_async_timing: call_once joins call_once    0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 | min 0.1 max 0.1 ms
+[01:35:52.789] probe_async_timing: condition_variable round trip 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 | min 0.1 max 0.1 ms
+[01:35:52.789] probe_async_timing: packaged_task on a thread    0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 0.1 | min 0.1 max 0.1 ms
+[01:35:52.883] probe_async_timing: thread sleeping 10 ms        10.3 11.0 11.0 11.0 11.0 11.0 11.0 11.0 11.0 11.0 | min 10.3 max 11.0 ms
+[01:35:52.883] probe_async_timing: done
+[01:35:52.884] exit: status 0, launching launch:\xbstore.xex

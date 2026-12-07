@@ -139,7 +139,7 @@ SDL3 and the rest, in their own repositories); the linker refuses an old object 
 | Library checks (`<shared_mutex>`, timed mutexes, `std::async`, `<barrier>`, `<latch>`, `<semaphore>`, pool resources, `<charconv>`, execution policies, `<print>`, time zones) | **`library_check` 68 of 68 on the console** (2026-12-07); the plan's "done when" also lists `xsdk_test` and `probe_cpp_files` on the console |
 | 4. The rest of `std::filesystem` | Not started (`space`, `resize_file` past 4 GiB, permissions, links as `ENOTSUP`, `TMPDIR` on `hdd:` per title ID) |
 | 5. Time zones | Not started (`current_zone()` through a synthetic `readlink("/etc/localtime")` and a rule table) |
-| 6. `XSDK_STACKTRACE=off\|elf` | Not started; first `-lstdc++exp` and a console run of `current()` and `description()` (F19) |
+| 6. `XSDK_STACKTRACE=off\|elf` | **Built and run on the console** (2026-12-07, F19): `-lstdc++exp` in Makefile and `cmake/xsdk.cmake`; `off` gives addresses, `elf` (`src/stacktrace_elf.c`, a weak hook in `path.c`) gives function, file and line from the `.elf` beside the `.xex`; the CMake side is untried. The first name takes 0.76 s and keeps 2.6 MB of heap (a small title's 11.7 MB ELF), later ones under 0.1 ms |
 | 7. Serial execution policies | Not started (oneTBB is a later milestone of its own) |
 
 The nine decisions of 2026-12-06 are in [79-cpp-library.md](scope/79-cpp-library.md), "Decisions". Left out on purpose:

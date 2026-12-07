@@ -12,8 +12,10 @@ work begins.
 - **Traps never reach the fault handler on the user's console,** which runs a debug monitor; the title carries on past
   them (the same section). What a console without one does, and so whether `-fsanitize-trap` could report, isn't
   known.
-- **Symbol names in `std::stacktrace`.** A trace gives addresses only, as a XEX carries no symbols. `elf2xex` would
-  write a symbol map beside the `.xex`, and the runtime would name frames from it (SCOPE.md section 2.5).
+- **A compact symbol map for `std::stacktrace`.** Names come from the title's `.elf` beside its `.xex` with
+  `XSDK_STACKTRACE=elf` (11.7 MB for a small title; the first name takes 0.76 s and keeps 2.6 MB, later ones nothing; docs/scope/79-findings.md,
+  F19). A smaller `.sym` written by `elf2xex` would name frames without the ELF and without that first cost; it is worth
+  building if a title wants names while it runs, and not otherwise.
 - **A native TLS model.** `thread_local` uses GCC's emulated TLS over `KeTlsGetValue`. A GCC change that loads
   `tls_ptr` from `0(r13)` first would reach static TLS directly, if emulated TLS proves too slow (SCOPE.md section
   2.5).
@@ -192,11 +194,10 @@ it removes.
 
 ## Questions the console hasn't answered
 
-- **A wait of about a second in `std::async`.** In `library_check` on the console (2026-12-07) the `std::async` checks
-  that start a thread took 0.8 to 1.8 s each and a thread made and joined takes under 5 ms; the first permutation of
-  `probe_thread_local` that crashed also spent 1.6 s before it did. Whether `pthread_once`'s 1 ms poll, the condition
-  variable under `std::future` or something else waits isn't known (docs/scope/79-findings.md, F24). A probe timing
-  `std::async(...).get()` with a trivial task, 20 times, would say whether it is every call or the first.
+- **Gaps of 1 to 2 s between log lines of `library_check`.** The `std::async` checks showed 0.8 to 1.8 s between lines on
+  the server's stamps, and `probe_async_timing` timed each piece at 0.1 ms by the console's clock, so the log's arrival is
+  the likely cause, not a wait. `library_check` now logs the console's clock for gaps of 20 ms or more; one run with it
+  settles it (docs/scope/79-findings.md, F24).
 - **A 5 s wait on a thread's handle that timed out within milliseconds.** In xsdk_test's audio checks at `aac0931`,
   `NtWaitForSingleObjectEx` on a feeder's or busy thread's handle, `USER_MODE`, relative 5 s, returned `STATUS_TIMEOUT`
   after 0.5 to 12.6 ms by the time base, once on a thread that had ended 76 ms before (docs/HARDWARE.md, "Audio's

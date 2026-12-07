@@ -21,14 +21,23 @@ HOST_CFLAGS := -std=gnu17 -O2 -g $(WARNINGS) -fPIC -Iinclude -MMD -MP
 ASFLAGS := -mcpu=cell -Wa,-mregnames -Iinclude -MMD -MP
 LDFLAGS := -static -nostdlib -T src/xsdk.ld
 # libxsdk.a after libstdc++: what libstdc++ calls that xsdk replaces in newlib, rename among them, comes from xsdk.
-LIBS := -Wl,--start-group -lstdc++ $(BUILD)/libxsdk.a -lc -lm -lgcc -Wl,--end-group
+LIBS := -Wl,--start-group -lstdc++ -lstdc++exp $(BUILD)/libxsdk.a -lc -lm -lgcc -Wl,--end-group
+# XSDK_STACKTRACE=elf links src/stacktrace_elf.c, so std::stacktrace's description(), source_file() and source_line() read
+# the title's .elf, which sits beside its .xex in $(BUILD); off (the default) leaves them empty (docs/scope/79-cpp-library.md).
+XSDK_STACKTRACE ?= off
+STACKTRACE_ELF := -Wl,-u,xsdk_stacktrace_elf_path
+ifeq ($(XSDK_STACKTRACE),elf)
+LIBS := $(STACKTRACE_ELF) $(LIBS)
+else ifneq ($(XSDK_STACKTRACE),off)
+$(error XSDK_STACKTRACE is off or elf, not $(XSDK_STACKTRACE))
+endif
 
 SDK_SOURCES := src/start.c src/log.c src/sbrk.c src/memalign.c src/thread.c src/file.c src/path.c src/dir.c \
 	src/pthread.c src/lock.c src/uchar.c src/reent.c src/time.c src/sysconf.c src/entropy.c src/exit.c src/gpu.c \
 	src/gpu_setup.c src/gpu_resolve.c src/gpu_draw.c src/gpu_constants.c src/gpu_tiles.c src/display.c src/shader.c \
 	src/microcode.c src/texture.c src/texture_layout.c src/tiled.c src/present.c src/splash.c src/copy.c src/socket.c \
 	src/netdb.c src/net.c src/launch.c src/libgen.c src/xam.c src/save.c src/system_ui.c src/semaphore.c src/mman.c \
-	src/jit.c src/system.c src/terminate.c src/text.c src/audio.c src/fnmatch.c src/exfat.c src/exfat_format.c
+	src/jit.c src/system.c src/terminate.c src/text.c src/audio.c src/fnmatch.c src/exfat.c src/exfat_format.c src/stacktrace_elf.c
 # xost's compiler, in the SDK for titles and built for the PC as libxsc.so for the shader tools.
 XSC_SOURCES := src/xsc_memory.c src/xsc_spirv.c src/xsc_resolve.c src/xsc_unroll.c src/xsc_encode.c src/xsc_container.c \
 	src/xsc_program.c src/xsc_optimize.c src/xsc_lower.c src/xsc_lower_block.c src/xsc_lower_matrix.c \
@@ -84,7 +93,7 @@ PROBES := probe_spin probe_print probe_cp probe_ring probe_interrupt probe_expor
 	probe_display probe_guide probe_resolve probe_triangle probe_vblank probe_720p probe_constants probe_mip_tail \
 	probe_draw_after_resolve probe_pixel_rate probe_unroll probe_hiz probe_net probe_texel_rate probe_draw_cost \
 	probe_gpu_draw_cost probe_fault probe_depth_export probe_queries probe_occlusion probe_objects probe_exec probe_query_memory \
-	probe_audio probe_byterev probe_exfat_seam probe_exfat_write probe_mass_speed probe_dump_launch probe_hdd_security probe_storage_state probe_xam_exports probe_signin probe_profile_create probe_large_file probe_cpp_files probe_thread_local
+	probe_audio probe_byterev probe_exfat_seam probe_exfat_write probe_mass_speed probe_dump_launch probe_hdd_security probe_storage_state probe_xam_exports probe_signin probe_profile_create probe_large_file probe_cpp_files probe_thread_local probe_async_timing probe_stacktrace
 # vulkan4xenon milestone 28's tries at the sample counts, a probe_occlusion_<try>.xex each, in the order to run them
 # (results/2026-10-16-vulkan4xenon-milestone-28/builds.sh); outside all.
 OCCLUSION_TRIES := registers viz_query reset reset_copy reset_event flush resolve no_counters group_all group_clock \
@@ -200,6 +209,10 @@ $(BUILD)/probe_cpp_files.elf: $(PROBE_CPP_FILES_OBJECTS) $(BUILD)/libxsdk.a src/
 PROBE_THREAD_LOCAL_OBJECTS := $(BUILD)/tests/probe_thread_local.o $(BUILD)/tests/status_screen.o
 $(BUILD)/probe_thread_local.elf: $(PROBE_THREAD_LOCAL_OBJECTS) $(BUILD)/libxsdk.a src/xsdk.ld
 	$(CC) $(LDFLAGS) -o $@ $(PROBE_THREAD_LOCAL_OBJECTS) $(LIBS)
+
+# std::stacktrace with names: probe_stacktrace always links the ELF reader, as XSDK_STACKTRACE=elf does.
+$(BUILD)/probe_stacktrace.elf: $(BUILD)/tests/probe_stacktrace.o $(BUILD)/libxsdk.a src/xsdk.ld
+	$(CC) $(LDFLAGS) -o $@ $(BUILD)/tests/probe_stacktrace.o $(STACKTRACE_ELF) $(LIBS)
 
 $(BUILD)/probe_%.elf: $(BUILD)/tests/probe_%.o $(BUILD)/libxsdk.a src/xsdk.ld
 	$(CC) $(LDFLAGS) -o $@ $(BUILD)/tests/probe_$*.o $(LIBS)
