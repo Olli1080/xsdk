@@ -46,7 +46,9 @@
 # - depth_clamp_off: XsdkRaster's depth_clamp kept but clip_disable never set; fails "depth clamp: on, a rectangle
 #   across the near plane draws beyond it too", "depth clamp: on, a rectangle across the far plane draws past it too"
 #   and "depth clamp: kept on by a clip plane set after it" alone.
-# Milestone 79 step 2's, each failing the check named for it in tests/test_cpp_library.cpp:
+# Milestone 79 step 2's, each failing the check named for it in tests/test_cpp_library.cpp. They are built into
+# library_break (tests/library_break.cpp), the step 2 checks alone, not into xsdk_test, and tools/publish-tests.ps1 runs them
+# as one test of six processes:
 # - library_mutex_leak: a mutex's first use leaks a block, as it did before; fails "library: 10,000 std::mutex locked and
 #   let go leave the heap whole" alone.
 # - library_mutex_race: no thread claims a mutex's set-up; fails "library: six threads racing a mutex's first use count
@@ -73,6 +75,9 @@ build_break()
 for name in noflush nowait msaa_sample0 msaa_onesample msaa_tiles64 msaa_bands2 atoc_noenable atoc_offsets0 \
 	pwrite_position tz_sign hdd_device letterbox_row0 ftruncate_nozeros fsync_socket statvfs_sector language_zero \
 	letterbox_720 letterbox_kept usb_mass1 write_gap depth_clamp_off library_mutex_leak library_mutex_race 	library_timespec_get_zero library_uchar_nolow library_noflush; do
-	build_break "$name" xsdk_test
+	case "$name" in
+	library_*) build_break "$name" library_break ;;
+	*) build_break "$name" xsdk_test ;;
+	esac
 done
 build_break terminate_noregister terminate_check

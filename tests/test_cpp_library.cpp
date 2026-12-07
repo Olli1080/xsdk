@@ -22,6 +22,7 @@
 #include "tests.h"
 #include "xsdk/jit.h"
 #include "xsdk/log.h"
+#include "xsdk/thread.h"
 
 namespace fs = std::filesystem;
 
@@ -37,9 +38,9 @@ namespace
 {
 
 constexpr int MUTEX_COUNT = 10000;
-constexpr int RACE_ROUNDS = 100;
+constexpr int RACE_ROUNDS = 20000;
 constexpr int RACE_THREADS = 6;
-constexpr int RACE_INCREMENTS = 1000;
+constexpr int RACE_INCREMENTS = 50;
 constexpr size_t CACHE_LINE_BYTES = 128;
 
 // What std::mutex leaked before: each one that was locked took 28 bytes of the heap for good.
@@ -77,31 +78,83 @@ void zeroed_memory_is_a_mutex()
 }
 
 // Threads that meet a mutex for the first time at once: the one that wins sets its critical section up, and the rest
-// must wait for it, so the count comes out whole.
+// must wait for it, so the count comes out whole. Six threads, each on a hardware thread of its own (an unplaced thread
+// runs where its creator does, and threads that never run at once never race), made once and used for every round: a
+// round zeroes the mutex, lets the six go together and counts. Broken on purpose
+// (tests/breaks/library_mutex_race.patch) it takes more rounds than a hundred to lose a count.
+struct Race {
+	alignas(16) pthread_mutex_t mutex;
+	int counter = 0;
+	std::atomic<int> generation{ 0 };
+	std::atomic<int> arrived{ 0 };
+	std::atomic<int> finished{ 0 };
+	std::atomic<bool> quit{ false };
+};
+
+// A round takes about a millisecond; broken on purpose a thread can be left on a critical section that was set up
+// twice, and wait there for good.
+constexpr std::chrono::seconds RACE_ROUND_LIMIT{ 3 };
+
 void first_use_is_raced()
 {
-	bool whole = true;
-	for (int round = 0; round < RACE_ROUNDS && whole; round++) {
-		alignas(16) pthread_mutex_t mutex;
-		std::memset(&mutex, 0, sizeof(mutex));
-		int counter = 0;
-		std::atomic<int> ready{ 0 };
-		std::vector<std::thread> threads;
-		for (int i = 0; i < RACE_THREADS; i++) {
-			threads.emplace_back([&] {
-				ready.fetch_add(1);
-				while (ready.load() < RACE_THREADS) {
+	Race *const race = new Race;
+	std::vector<std::thread> threads;
+	for (int i = 0; i < RACE_THREADS; i++) {
+		threads.emplace_back([race, i] {
+			(void)xsdk_thread_move(static_cast<uint32_t>(i % XSDK_HARDWARE_THREADS));
+			int seen = 0;
+			for (;;) {
+				while (race->generation.load() == seen && !race->quit.load())
+					std::this_thread::yield();
+				if (race->quit.load())
+					return;
+				seen = race->generation.load();
+				race->arrived.fetch_add(1);
+				while (race->arrived.load() < RACE_THREADS) {
 				}
 				for (int n = 0; n < RACE_INCREMENTS; n++) {
-					(void)pthread_mutex_lock(&mutex);
-					counter++;
-					(void)pthread_mutex_unlock(&mutex);
+					(void)pthread_mutex_lock(&race->mutex);
+					race->counter++;
+					(void)pthread_mutex_unlock(&race->mutex);
 				}
-			});
+				race->finished.fetch_add(1);
+			}
+		});
+	}
+	bool whole = true;
+	bool stuck = false;
+	int lost_in = 0;
+	for (int round = 0; round < RACE_ROUNDS && whole; round++) {
+		std::memset(&race->mutex, 0, sizeof(race->mutex));
+		race->counter = 0;
+		race->arrived.store(0);
+		race->finished.store(0);
+		race->generation.fetch_add(1);
+		const auto start = std::chrono::steady_clock::now();
+		while (race->finished.load() < RACE_THREADS) {
+			if (std::chrono::steady_clock::now() - start > RACE_ROUND_LIMIT) {
+				stuck = true;
+				break;
+			}
+			std::this_thread::yield();
 		}
+		whole = !stuck && race->counter == RACE_THREADS * RACE_INCREMENTS;
+		lost_in = round;
+	}
+	if (stuck) {
+		// Threads waiting on a broken critical section never come back: leave them and what they use where they are.
+		for (std::thread &thread : threads)
+			thread.detach();
+		xsdk_log_write("library: round %d of the first-use race never finished, %d of %d threads done", lost_in,
+			race->finished.load(), RACE_THREADS);
+	} else {
+		race->quit.store(true);
 		for (std::thread &thread : threads)
 			thread.join();
-		whole = counter == RACE_THREADS * RACE_INCREMENTS;
+		if (!whole)
+			xsdk_log_write("library: the count came out %d of %d in round %d", race->counter,
+				RACE_THREADS * RACE_INCREMENTS, lost_in);
+		delete race;
 	}
 	check("library: six threads racing a mutex's first use count whole", whole);
 }

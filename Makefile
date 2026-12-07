@@ -201,10 +201,18 @@ $(BUILD)/library_check.elf: $(LIBRARY_CHECK_OBJECTS) $(BUILD)/libxsdk.a src/xsdk
 $(BUILD)/library_check.xex: $(BUILD)/library_check.elf tools/elf2xex.py
 	$(PYTHON) tools/elf2xex.py --title-id 0x58534455 --title-name "xsdk library_check" $< $@
 
+# Milestone 79 step 2's checks alone, in the title tests/breaks/build.sh builds with each library_*.patch (tests/library_break.cpp).
+LIBRARY_BREAK_OBJECTS := $(BUILD)/tests/library_break.o $(BUILD)/tests/test_cpp_library.o $(BUILD)/tests/status_screen.o $(BUILD)/tests/jit_pool.o
+$(BUILD)/library_break.elf: $(LIBRARY_BREAK_OBJECTS) $(BUILD)/libxsdk.a src/xsdk.ld
+	$(CC) $(LDFLAGS) -o $@ $(LIBRARY_BREAK_OBJECTS) $(LIBS)
+
+$(BUILD)/library_break.xex: $(BUILD)/library_break.elf tools/elf2xex.py
+	$(PYTHON) tools/elf2xex.py --title-id 0x58534456 --title-name "xsdk library_break" $< $@
+
 # fstream and filesystem past 2 GiB, with the status screen.
 PROBE_CPP_FILES_OBJECTS := $(BUILD)/tests/probe_cpp_files.o $(BUILD)/tests/status_screen.o
 $(BUILD)/probe_cpp_files.elf: $(PROBE_CPP_FILES_OBJECTS) $(BUILD)/libxsdk.a src/xsdk.ld
-	$(CC) $(LDFLAGS) -o $@ $(PROBE_CPP_FILES_OBJECTS) $(LIBS)
+	$(CC) $(LDFLAGS) -Wl,--wrap=unlinkat -o $@ $(PROBE_CPP_FILES_OBJECTS) $(LIBS)
 
 PROBE_THREAD_LOCAL_OBJECTS := $(BUILD)/tests/probe_thread_local.o $(BUILD)/tests/status_screen.o
 $(BUILD)/probe_thread_local.elf: $(PROBE_THREAD_LOCAL_OBJECTS) $(BUILD)/libxsdk.a src/xsdk.ld

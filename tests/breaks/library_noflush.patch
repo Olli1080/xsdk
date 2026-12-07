@@ -1,8 +1,8 @@
 --- a/tests/test_cpp_library.cpp
 +++ b/tests/test_cpp_library.cpp
-@@ -24,6 +24,10 @@
- #include "xsdk/log.h"
- 
+@@ -25,6 +25,10 @@
+ #include "xsdk/thread.h"
+
  namespace fs = std::filesystem;
 +
 +// Broken on purpose: the flushes do nothing. Rewritten code may still run the new instructions on the console, as

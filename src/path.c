@@ -5,6 +5,7 @@
 #include <pthread.h>
 #include <stdbool.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <strings.h>
@@ -150,7 +151,8 @@ int xsdk_path_resolve(int dir_fd, const char *path, char resolved[XSDK_PATH_BYTE
 		return ENOENT;
 	// libbacktrace opens the running executable here, for std::stacktrace's names.
 	char own_elf[XSDK_PATH_BYTES];
-	if (xsdk_stacktrace_elf_path && strcmp(path, "/proc/self/exe") == 0 && xsdk_stacktrace_elf_path(own_elf, sizeof(own_elf)))
+	if (xsdk_stacktrace_elf_path && strcmp(path, "/proc/self/exe") == 0 &&
+		xsdk_stacktrace_elf_path(own_elf, sizeof(own_elf)))
 		path = own_elf;
 	char base[XSDK_PATH_BYTES];
 	if (dir_fd == AT_FDCWD) {
@@ -328,6 +330,59 @@ int mkdir(const char *path, mode_t mode)
 	return 0;
 }
 
+_Static_assert(sizeof(FILE_RENAME_INFORMATION) == 16, "the rename class takes 16 bytes");
+
+// Where a deleted name that is still held goes, a folder in its volume's root.
+static const char TRASH_FOLDER[] = ".xsdk_trash";
+
+// The kernel keeps a deleted file's name until its last handle closes: with another handle open on it, the file stays
+// in its folder, listed and openable, and a loop that lists a folder and deletes what it finds, as std::filesystem::
+// remove_all does, never ends, nor can the folder go (results/2026-12-07-milestone-79-library-checks/, F27: 128,000
+// unlinkat calls on one file in 5 s). POSIX takes the name away at once. So what is still there after its delete is
+// moved into TRASH_FOLDER on its volume, still marked for deletion, and goes at its last close. Best effort: a move
+// that fails leaves the file where it is, deleted at its last close, as before.
+static void move_out_of_the_way(const char *resolved, uint32_t options)
+{
+	HANDLE handle;
+	if (!NT_SUCCESS(open_resolved(resolved, DELETE, FILE_OPEN, options, &handle)))
+		return;
+	char folder[XSDK_PATH_BYTES];
+	const size_t root = root_bytes(resolved);
+	if (root + sizeof(TRASH_FOLDER) + 9 >= XSDK_PATH_BYTES) {
+		(void)NtClose(handle);
+		return;
+	}
+	memcpy(folder, resolved, root);
+	strcpy(folder + root, TRASH_FOLDER);
+	HANDLE made;
+	NTSTATUS status = open_resolved(folder, GENERIC_READ, FILE_OPEN_IF, FILE_DIRECTORY_FILE, &made);
+	if (NT_SUCCESS(status))
+		(void)NtClose(made);
+	static uint32_t counter;
+	IO_STATUS_BLOCK io_status;
+	for (unsigned attempt = 0; NT_SUCCESS(status) && attempt < 8; attempt++) {
+		char to[XSDK_PATH_BYTES];
+		const int length =
+			snprintf(to, sizeof(to), "%s\\%08X", folder, (unsigned)__atomic_fetch_add(&counter, 1, __ATOMIC_RELAXED));
+		const FILE_RENAME_INFORMATION information = { .replace_if_exists = 0,
+			.name = { .length = (uint16_t)length, .maximum_length = (uint16_t)(length + 1), .pointer = to } };
+		status =
+			NtSetInformationFile(handle, &io_status, &information, sizeof(information), FILE_RENAME_INFORMATION_CLASS);
+		if (status != STATUS_OBJECT_NAME_COLLISION)
+			break;
+		status = STATUS_SUCCESS;
+	}
+	if (NT_SUCCESS(status)) {
+		// Whether the mark moves with the name is the kernel's; set again, it costs nothing.
+		const FILE_DISPOSITION_INFORMATION disposition = { .delete_file = 1 };
+		(void)NtSetInformationFile(
+			handle, &io_status, &disposition, sizeof(disposition), FILE_DISPOSITION_INFORMATION_CLASS);
+	} else {
+		xsdk_log_write("unlink: moving the held %s into %s failed: 0x%08X", resolved, TRASH_FOLDER, (unsigned)status);
+	}
+	(void)NtClose(handle);
+}
+
 // newlib's remove() calls unlink() for directories too, so without AT_REMOVEDIR either kind goes.
 int unlinkat(int dir_fd, const char *path, int flags)
 {
@@ -349,6 +404,7 @@ int unlinkat(int dir_fd, const char *path, int flags)
 		return fail_with_status("unlink: NtSetInformationFile", resolved, status);
 	if (!NT_SUCCESS(close_status))
 		return fail_with_status("unlink: NtClose", resolved, close_status);
+	move_out_of_the_way(resolved, options);
 	return 0;
 }
 
@@ -440,8 +496,6 @@ int utimes(const char *path, const struct timeval times[2])
 	return set_times(path, converted);
 }
 
-_Static_assert(sizeof(FILE_RENAME_INFORMATION) == 16, "the rename class takes 16 bytes");
-
 // Replaces what's at the new name, as POSIX's does; std::filesystem::rename comes here too. Linked ahead of newlib's,
 // which falls back to link and unlink.
 int rename(const char *old_path, const char *new_path)
@@ -469,7 +523,13 @@ int rename(const char *old_path, const char *new_path)
 
 int truncate(const char *path, off_t length_bytes)
 {
-	if (length_bytes < 0) {
+	// Not `length_bytes < 0`, nor a shift or an unsigned compare that GCC turns back into it: it compiles that to
+	// `mr. r30,r4; blt`, and a record form's CR0 covers only the register's low word on the console, so 2.25 GiB
+	// (0x90000000) looked negative and fs::resize_file failed with EINVAL past 2 GiB (docs/scope/79-findings.md, F26).
+	// The sign bit comes out of an asm, where GCC can't see what it is.
+	uint32_t negative;
+	__asm__("srdi %0,%1,63" : "=r"(negative) : "r"(length_bytes));
+	if (negative) {
 		errno = EINVAL;
 		return -1;
 	}

@@ -1,0 +1,177 @@
+#include <unistd.h>
+
+#include <cerrno>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+
+#include "status_screen.h"
+#include "tests.h"
+#include "xsdk/kernel.h"
+#include "xsdk/log.h"
+#include "xsdk/thread.h"
+#include "xsdk/xam.h"
+
+// The "each broken on purpose once" check of milestone 79 step 2 (docs/scope/79-cpp-library.md, Verification), without
+// xsdk_test's 700 other checks: library_break_0.xex is the checks as they are, and library_break_1.xex to _5.xex are
+// the same checks built with one of tests/breaks/library_*.patch each, which should fail the check named for it. Each
+// runs test_cpp_library() in a process of its own, writes a line to a state file, and starts the next, as
+// probe_thread_local does; the last one logs the table and goes back to the XbStore client.
+
+namespace
+{
+
+const char STORE_CLIENT[] = "hdd:/Apps/xbstore/xbstore.xex";
+const char STATE_PATH[] = "hdd:/library_break.state";
+
+struct Variant {
+	const char *name;
+	// A part of the name of the check that has to fail; none for the checks as they are.
+	const char *check;
+};
+
+// library_noflush is last: it runs code the console may not have been told about, which can end the title.
+const Variant VARIANTS[] = {
+	{ "as they are", nullptr },
+	{ "library_mutex_leak", "10,000 std::mutex locked and let go leave the heap whole" },
+	{ "library_mutex_race", "six threads racing a mutex's first use count whole" },
+	{ "library_timespec_get_zero", "std::timespec_get gives TIME_UTC and a time after 2020" },
+	{ "library_uchar_nolow", "mbrtoc16 gives U+1F600 as D83D, then DE00 with (size_t)-3" },
+	{ "library_noflush", "a range across two lines flushed with __builtin___clear_cache returns 42" },
+};
+constexpr unsigned VARIANT_COUNT = sizeof(VARIANTS) / sizeof(VARIANTS[0]);
+
+int passed_count;
+std::vector<std::string> failed_names;
+
+// The number in "library_break_<number>.xex", and where its digits are.
+bool parse_name(const std::string &image, size_t &digits_at, unsigned &number)
+{
+	const size_t dot = image.rfind(".xex");
+	if (dot == std::string::npos || dot == 0)
+		return false;
+	size_t start = dot;
+	while (start > 0 && image[start - 1] >= '0' && image[start - 1] <= '9')
+		start--;
+	if (start == dot)
+		return false;
+	digits_at = start;
+	number = static_cast<unsigned>(std::atoi(image.substr(start, dot - start).c_str()));
+	return true;
+}
+
+bool failed_the_check(const char *check)
+{
+	for (const std::string &name : failed_names) {
+		if (name.find(check) != std::string::npos)
+			return true;
+	}
+	return false;
+}
+
+// "<number>|<passed>|<failed>|<the named check failed: 1, 0, or 2 for none named>|<its names, joined by ;>".
+void record(unsigned number)
+{
+	const char *const check = VARIANTS[number].check;
+	const int named = check ? (failed_the_check(check) ? 1 : 0) : 2;
+	std::string names;
+	for (const std::string &name : failed_names)
+		names += (names.empty() ? "" : "; ") + name;
+	FILE *state = std::fopen(STATE_PATH, "a");
+	if (!state) {
+		xsdk_log_write("library_break: %s wasn't opened: errno %d", STATE_PATH, errno);
+		return;
+	}
+	std::fprintf(state, "%u|%d|%u|%d|%s\n", number, passed_count, static_cast<unsigned>(failed_names.size()), named,
+		names.c_str());
+	std::fclose(state);
+}
+
+// The table of the variants that have run; the last one passes final and clears the state.
+void summary(bool final)
+{
+	FILE *state = std::fopen(STATE_PATH, "r");
+	if (!state) {
+		xsdk_log_write("library_break: no state file, no table");
+		return;
+	}
+	xsdk_log_write("library_break: each variant of the step 2 checks, with the check broken on purpose in it");
+	char line[1024];
+	unsigned wrong = 0;
+	while (std::fgets(line, sizeof line, state)) {
+		unsigned number = 0;
+		int passed = 0;
+		unsigned failed = 0;
+		int named = 0;
+		if (std::sscanf(line, "%u|%d|%u|%d|", &number, &passed, &failed, &named) != 4 || number >= VARIANT_COUNT)
+			continue;
+		const bool as_wanted = number == 0 ? failed == 0 : named == 1;
+		wrong += as_wanted ? 0 : 1;
+		xsdk_log_write("library_break: %u %-26s %d passed, %u failed: %s%s", number, VARIANTS[number].name, passed,
+			failed, as_wanted ? (number == 0 ? "none, as wanted" : "its check failed, as wanted") : "NOT AS WANTED",
+			(number != 0 && failed > 1) ? " (more failed with it)" : "");
+	}
+	std::fclose(state);
+	xsdk_log_write("library_break: %u of %u variants not as wanted", wrong, VARIANT_COUNT);
+	if (final)
+		(void)unlink(STATE_PATH);
+}
+
+int run_checks(void *)
+{
+	status_group("milestone 79 step 2", 0, 0);
+	test_cpp_library();
+	status_group(failed_names.empty() ? "done, none failed" : "done, with failures", 0, 0);
+	(void)xsdk_thread_sleep(1500);
+	return 0;
+}
+
+} // namespace
+
+extern "C" void check(const char *name, bool passed)
+{
+	xsdk_log_write("%s: %s", passed ? "PASS" : "FAIL", name);
+	status_check(name, passed);
+	if (passed)
+		passed_count++;
+	else
+		failed_names.push_back(name);
+}
+
+int main()
+{
+	const std::string image = ExLoadedImageName ? ExLoadedImageName : "";
+	size_t digits_at = 0;
+	unsigned number = 0;
+	const bool numbered = parse_name(image, digits_at, number) && number < VARIANT_COUNT;
+	if (!numbered)
+		number = 0;
+	if (number == 0)
+		(void)unlink(STATE_PATH);
+	xsdk_log_write("library_break: variant %u of %u, %s", number, VARIANT_COUNT - 1, VARIANTS[number].name);
+
+	char title[64];
+	std::snprintf(title, sizeof title, "library break %u: %s", number, VARIANTS[number].name);
+	(void)status_run(title, run_checks, nullptr);
+	xsdk_log_write("library_break: %d passed, %u failed", passed_count, static_cast<unsigned>(failed_names.size()));
+	record(number);
+
+	if (numbered && number + 1 < VARIANT_COUNT) {
+		const std::string next = image.substr(0, digits_at) + std::to_string(number + 1) + ".xex";
+		if (access(next.c_str(), F_OK) == 0) {
+			summary(false);
+			(void)xsdk_launch(next.c_str(), nullptr, 0);
+			xsdk_log_write("library_break: xsdk_launch(%s) failed: errno %d", next.c_str(), errno);
+		} else {
+			xsdk_log_write("library_break: %s isn't there", next.c_str());
+		}
+	}
+	summary(true);
+	if (access(STORE_CLIENT, F_OK) != 0)
+		return 0;
+	(void)xsdk_launch(STORE_CLIENT, nullptr, 0);
+	xsdk_log_write("library_break: xsdk_launch(%s) failed: errno %d", STORE_CLIENT, errno);
+	return 1;
+}
