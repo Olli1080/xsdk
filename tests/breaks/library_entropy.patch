@@ -1,0 +1,12 @@
+--- a/src/entropy.c
++++ b/src/entropy.c
+@@ -14,6 +14,8 @@
+ 		errno = EINVAL;
+ 		return -1;
+ 	}
+-	XeCryptRandom(buffer, (uint32_t)length_bytes);
++	// Broken on purpose: zeros for random bytes.
++	for (size_t i = 0; i < length_bytes; i++)
++		((uint8_t *)buffer)[i] = 0;
+ 	return 0;
+ }

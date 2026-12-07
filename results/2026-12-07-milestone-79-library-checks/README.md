@@ -79,3 +79,23 @@ as month.week.weekday-hour; `zone` is `current_zone()`'s name, offset and time, 
 | Log | What it shows |
 |---|---|
 | `stacktrace-4-built-by-cmake.log` | `make cmake_stacktrace` (tests/cmake_stacktrace, `-DXSDK_STACKTRACE=elf`): every frame of the title has function, file and line, in `main` and in a `std::thread`; the kernel's frame below has none. The first name took 544 ms and left 2.6 MB on the heap |
+
+## The rest of the inventory
+
+Checks added on 2026-12-07 for what the milestone's list names and nothing had run, and five in `probe_stacktrace`.
+
+| Log | What it shows |
+|---|---|
+| `library_check-8-84-of-84.log` | `shared_timed_mutex`, the TAI, GPS and file clocks, `float32_t` and `float64_t`, a 128-byte interference size, and the `std::filesystem` operations not run before: 84 of 84 |
+| `library_check-9-91-of-91.log` | `monotonic_buffer_resource`, `scoped_lock`, `stop_token`, `clamp`, `gcd`, `sample`, `numbers`, `flat_set`, `inout_ptr`, `to_underlying`, `unreachable`: 91 of 91 |
+| `stacktrace-5-checks-by-cmake-5-of-5.log`, `stacktrace-6-checks-5-of-5.log` | `probe_stacktrace`'s checks, built by CMake and by make |
+| `stacktrace-7-without-the-elf-3-fail-as-wanted.log` | The same title with no `.elf` beside it: the two address checks pass, the three on names and lines fail |
+
+## The breaks under the library checks, and `xsdk_test` whole
+
+| Log | What it shows |
+|---|---|
+| `stdlib_breaks-1-entropy-not-caught.log` | The table of the first run: as they are 123 of 123, the lock and file breaks fail their checks, and `getentropy` giving zeros fails none. libstdc++'s default `random_device` is newlib's `arc4random`, which `getentropy` only seeds |
+| `xsdk_test-817-passed-0-failed.log` | `xsdk_test` with every check of the milestone to that point: 817 passed, 0 failed |
+| `library_check-10-92-of-92.log` | With a check that draws from `random_device("getentropy")`: 92 of 92 |
+| `stdlib_break_entropy-2-caught.log` | `getentropy` giving zeros again: that check fails, and only it (123 passed, 1 failed) |

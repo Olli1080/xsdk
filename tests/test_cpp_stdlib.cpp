@@ -19,7 +19,9 @@
 #include <expected>
 #include <filesystem>
 #include <flat_map>
+#include <flat_set>
 #include <format>
+#include <fstream>
 #include <functional>
 #include <future>
 #include <generator>
@@ -28,6 +30,7 @@
 #include <memory_resource>
 #include <mutex>
 #include <new>
+#include <numbers>
 #include <numeric>
 #include <optional>
 #include <print>
@@ -40,12 +43,15 @@
 #include <span>
 #include <spanstream>
 #include <stdexcept>
+#include <stdfloat>
+#include <stop_token>
 #include <sstream>
 #include <string>
 #include <string_view>
 #include <syncstream>
 #include <system_error>
 #include <thread>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -473,6 +479,14 @@ void random_device_draws_differ()
 	xsdk_log_write("library: random_device gave %u distinct values in 1,000 draws", static_cast<unsigned>(distinct.size()));
 	check("library: 1,000 random_device draws are not all equal", !all_equal);
 	check("library: 1,000 random_device draws hold at least 900 distinct values", distinct.size() >= 900);
+
+	// The default draws from newlib's arc4random, which getentropy only seeds: seeded wrong, its draws still differ,
+	// as the break giving zeros showed. This token draws from getentropy itself.
+	std::random_device direct("getentropy");
+	std::set<unsigned> drawn;
+	for (int i = 0; i < 1000; i++)
+		drawn.insert(direct());
+	check("library: random_device(\"getentropy\") gives at least 900 distinct values in 1,000", drawn.size() >= 900);
 }
 
 uint64_t next_bits(uint64_t &state)
@@ -884,6 +898,255 @@ void thread_local_objects_end_before_their_storage()
 		wrong.load() == 0 && concurrent_destroyed.load() == THREADS * ROUNDS);
 }
 
+// A shared_timed_mutex gives up near its limit, a writer while it's read and a reader while it's written.
+void a_shared_timed_mutex_times_out()
+{
+	std::shared_timed_mutex mutex;
+	bool writer_refused = false;
+	bool reader_refused = false;
+	const auto refused_in_time = [](auto attempt) {
+		const Clock::time_point start = Clock::now();
+		const bool taken = attempt();
+		const double waited = milliseconds_since(start);
+		return !taken && waited >= 18.0 && waited <= 30.0;
+	};
+	mutex.lock_shared();
+	std::thread([&] { writer_refused = refused_in_time([&] { return mutex.try_lock_for(20ms); }); }).join();
+	mutex.unlock_shared();
+	mutex.lock();
+	std::thread([&] { reader_refused = refused_in_time([&] { return mutex.try_lock_shared_for(20ms); }); }).join();
+	mutex.unlock();
+	const bool written = mutex.try_lock_for(20ms);
+	if (written)
+		mutex.unlock();
+	const bool read = mutex.try_lock_shared_for(20ms);
+	if (read)
+		mutex.unlock_shared();
+	check("library: shared_timed_mutex times out a writer while read and a reader while written",
+		writer_refused && reader_refused && written && read);
+}
+
+void the_other_clocks_and_types_run()
+{
+	const chrono::sys_seconds new_year = chrono::sys_days{ chrono::year{ 2020 } / 1 / 1 };
+	const chrono::utc_seconds utc = chrono::utc_clock::from_sys(new_year);
+	check("library: tai_clock is 37 s and gps_clock 18 s ahead of UTC in 2020",
+		std::format("{:%F %T}", chrono::tai_clock::from_utc(utc)) == "2020-01-01 00:00:37" &&
+			std::format("{:%F %T}", chrono::gps_clock::from_utc(utc)) == "2020-01-01 00:00:18");
+	const auto back = chrono::clock_cast<chrono::system_clock>(chrono::clock_cast<chrono::file_clock>(new_year));
+	const chrono::duration<double> apart =
+		chrono::clock_cast<chrono::system_clock>(chrono::file_clock::now()) - chrono::system_clock::now();
+	check("library: file_clock keeps the system's time", back == new_year && std::fabs(apart.count()) < 1.0);
+
+	// Read through volatile, so the console divides.
+	volatile float one = 1.0f;
+	const std::float32_t third32 = static_cast<std::float32_t>(one) / 3.0f32;
+	const std::float64_t third64 = static_cast<std::float64_t>(one) / 3.0f64;
+	check("library: float32_t and float64_t compute and format",
+		std::format("{}", third32) == "0.33333334" && std::format("{}", third64) == "0.3333333333333333");
+	// The console's cache lines are 128 bytes.
+	xsdk_log_write("library: hardware_destructive_interference_size %u",
+		static_cast<unsigned>(std::hardware_destructive_interference_size));
+	check("library: hardware_destructive_interference_size is a 128-byte cache line",
+		std::hardware_destructive_interference_size == 128);
+}
+
+bool write_text(const fs::path &path, std::string_view text)
+{
+	std::ofstream file(path, std::ios::binary);
+	file << text;
+	file.close();
+	return file.good();
+}
+
+std::string read_text(const fs::path &path)
+{
+	std::ifstream file(path, std::ios::binary);
+	return std::string(std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>());
+}
+
+// The operations of std::filesystem that test_cpp_filesystem and test_cpp_library leave out.
+void filesystem_operations_run()
+{
+	const fs::path directory = make_directory();
+	check("library: a directory for the filesystem operations", !directory.empty());
+	if (directory.empty())
+		return;
+	const fs::path tree = directory / "tree";
+	const fs::path top = tree / "top.txt";
+	const fs::path below = tree / "inner" / "below.txt";
+	std::error_code error;
+	fs::create_directories(tree / "inner", error);
+	const bool written = !error && write_text(top, "top") && write_text(below, "below");
+
+	unsigned entries = 0;
+	int deepest = 0;
+	for (auto at = fs::recursive_directory_iterator(tree, error); !error && at != fs::recursive_directory_iterator();
+		at.increment(error)) {
+		entries++;
+		deepest = std::max(deepest, at.depth());
+	}
+	check("library: recursive_directory_iterator walks a folder, the folder in it and both files",
+		written && !error && entries == 3 && deepest == 1);
+
+	const fs::path copy = tree / "copy.txt";
+	const bool copied = fs::copy_file(top, copy, error) && !error && read_text(copy) == "top";
+	const bool refused = !fs::copy_file(below, copy, error) && error == std::errc::file_exists;
+	const bool overwritten =
+		fs::copy_file(below, copy, fs::copy_options::overwrite_existing, error) && !error && read_text(copy) == "below";
+	check("library: copy_file copies, refuses to overwrite and overwrites when told", copied && refused && overwritten);
+
+	const fs::path other = directory / "other";
+	fs::copy(tree, other, fs::copy_options::recursive, error);
+	check("library: copy takes a tree whole",
+		!error && read_text(other / "top.txt") == "top" && read_text(other / "inner" / "below.txt") == "below");
+
+	const fs::path round_about = tree / "inner" / ".." / "top.txt";
+	const fs::path real = fs::canonical(round_about, error);
+	const bool resolved = !error && real.filename() == "top.txt" && real.string().find("..") == std::string::npos;
+	(void)fs::canonical(tree / "missing.txt", error);
+	check("library: canonical takes .. out of a path that is there, and refuses one that isn't",
+		resolved && error == std::errc::no_such_file_or_directory);
+
+	const bool same = fs::equivalent(top, round_about, error) && !error;
+	const bool different = !fs::equivalent(top, below, error) && !error;
+	check("library: equivalent tells a file by two paths from another file", same && different);
+
+	fs::create_directory(directory / "empty", error);
+	const bool empty = fs::is_empty(directory / "empty", error) && !error;
+	const bool holding = !fs::is_empty(tree, error) && !error;
+	check("library: is_empty tells an empty folder from one that holds files",
+		empty && holding && !fs::is_empty(top, error) && !error);
+
+	const bool file_seen = fs::is_regular_file(fs::symlink_status(top, error)) && !error;
+	check("library: symlink_status sees a file and a folder as they are",
+		file_seen && fs::is_directory(fs::symlink_status(tree, error)) && !error);
+
+	const fs::path before = fs::current_path(error);
+	fs::current_path(tree, error);
+	const bool moved = !error && read_text("top.txt") == "top";
+	fs::current_path(before, error);
+	check("library: current_path moves where relative names start", moved && !error);
+
+	const bool down = fs::relative(below, tree, error) == fs::path("inner/below.txt") && !error;
+	check("library: relative and proximate give the way from one path to another",
+		down && fs::proximate(tree, below.parent_path(), error) == fs::path("..") && !error);
+
+	constexpr size_t BIG_BYTES = 8 << 20;
+	const uintmax_t free_before = fs::space(directory, error).available;
+	const bool grown = !error && write_text(directory / "big.bin", std::string(BIG_BYTES, 'x'));
+	const uintmax_t taken = free_before - fs::space(directory, error).available;
+	xsdk_log_write("library: a file of %u bytes took %llu of the free space", static_cast<unsigned>(BIG_BYTES),
+		static_cast<unsigned long long>(taken));
+	// A MiB over for the clusters and for the log, which grows beside it.
+	check("library: space goes down by what a file takes",
+		grown && !error && taken >= BIG_BYTES && taken < BIG_BYTES + (1 << 20));
+
+	fs::remove_all(directory, error);
+}
+
+// A C function that takes a pointer and leaves another in its place, for inout_ptr.
+void count_up_in_a_c_way(int **value)
+{
+	const int old = **value;
+	delete *value;
+	*value = new int(old + 1);
+}
+
+enum class Shade : short { dark = 7, light = 9 };
+
+int lightness(Shade shade)
+{
+	switch (shade) {
+	case Shade::dark:
+		return 1;
+	case Shade::light:
+		return 2;
+	}
+	std::unreachable();
+}
+
+void a_stop_request_wakes_a_waiter()
+{
+	std::mutex mutex;
+	std::condition_variable_any signal;
+	bool woken_by_stop = false;
+	bool called = false;
+	std::jthread waiter([&](std::stop_token token) {
+		std::unique_lock lock(mutex);
+		woken_by_stop = !signal.wait(lock, token, [] { return false; }) && token.stop_requested();
+	});
+	const std::stop_callback callback(waiter.get_stop_token(), [&] { called = true; });
+	std::this_thread::sleep_for(5ms);
+	waiter.request_stop();
+	waiter.join();
+	check(
+		"library: a stop request wakes a jthread waiting on its token, and runs the callback", woken_by_stop && called);
+}
+
+// The names of the inventory that nothing else here uses. Their inputs go through volatile, so the console computes.
+void the_small_features_run()
+{
+	char buffer[256];
+	std::pmr::monotonic_buffer_resource arena(buffer, sizeof buffer, std::pmr::null_memory_resource());
+	const char *const first = static_cast<char *>(arena.allocate(64, 8));
+	const char *const second = static_cast<char *>(arena.allocate(64, 8));
+	bool refused = false;
+	try {
+		(void)arena.allocate(512, 8);
+	} catch (const std::bad_alloc &) {
+		refused = true;
+	}
+	check("library: monotonic_buffer_resource hands out its buffer and no more",
+		first >= buffer && second >= first + 64 && second + 64 <= buffer + sizeof buffer && refused);
+
+	std::mutex one;
+	std::mutex other;
+	int count = 0;
+	{
+		const std::jthread forwards([&] {
+			for (int i = 0; i < 1000; i++) {
+				const std::scoped_lock lock(one, other);
+				count++;
+			}
+		});
+		const std::jthread backwards([&] {
+			for (int i = 0; i < 1000; i++) {
+				const std::scoped_lock lock(other, one);
+				count++;
+			}
+		});
+	}
+	check("library: scoped_lock takes two mutexes in either order and counts whole", count == 2000);
+
+	a_stop_request_wakes_a_waiter();
+
+	volatile int twelve = 12;
+	const int dozen = twelve;
+	std::vector<int> hundred(100);
+	std::iota(hundred.begin(), hundred.end(), 0);
+	std::vector<int> picked;
+	std::mt19937 engine(static_cast<unsigned>(dozen));
+	std::sample(hundred.begin(), hundred.end(), std::back_inserter(picked), 10, engine);
+	check("library: clamp, gcd, lcm, sample and numbers::pi give the right answers",
+		std::clamp<int>(dozen, 0, 9) == 9 && std::gcd<int, int>(dozen, 18) == 6 &&
+			std::lcm<int, int>(dozen, 18) == 36 && picked.size() == 10 && std::ranges::is_sorted(picked) &&
+			std::ranges::adjacent_find(picked) == picked.end() &&
+			std::fabs(std::cos(std::numbers::pi * dozen) - 1.0) < 1e-12);
+
+	const std::flat_set<int> set{ dozen, 3, 7, 3 };
+	check("library: flat_set keeps one of each key, sorted",
+		std::ranges::equal(set, std::vector<int>{ 3, 7, 12 }) && set.contains(7) && !set.contains(4));
+
+	std::unique_ptr<int> owned = std::make_unique<int>(dozen);
+	count_up_in_a_c_way(std::inout_ptr(owned));
+	check("library: inout_ptr hands a unique_ptr to a C function and takes what comes back", owned && *owned == 13);
+
+	volatile Shade shade = Shade::light;
+	check("library: to_underlying gives an enum's number, and a switch ends in unreachable",
+		std::to_underlying(Shade::dark) == 7 && lightness(shade) == 2);
+}
+
 } // namespace
 
 extern "C" void test_cpp_stdlib(void)
@@ -895,6 +1158,7 @@ extern "C" void test_cpp_stdlib(void)
 	};
 	const Step steps[] = {
 		{"shared_mutex", shared_mutex_shares_for_readers_and_not_for_writers},
+		{"shared_timed_mutex", a_shared_timed_mutex_times_out},
 		{"timed mutexes", timed_mutexes_time_out_near_their_limit},
 		{"barrier, latch and semaphores", barrier_latch_and_semaphores_across_six_threads},
 		{"osyncstream", osyncstream_keeps_lines_whole},
@@ -908,6 +1172,9 @@ extern "C" void test_cpp_stdlib(void)
 		{"header-only features", header_only_features_run},
 		{"print", print_goes_to_a_file},
 		{"time zones and the calendar", time_zones_and_calendar_run},
+		{"the other clocks and types", the_other_clocks_and_types_run},
+		{"filesystem operations", filesystem_operations_run},
+		{"the small features", the_small_features_run},
 	};
 	constexpr size_t COUNT = sizeof steps / sizeof steps[0];
 	xsdk_log_write("library: %u thread-local slots are free at the start", free_thread_slots());

@@ -214,6 +214,16 @@ $(BUILD)/library_break.elf: $(LIBRARY_BREAK_OBJECTS) $(BUILD)/libxsdk.a src/xsdk
 $(BUILD)/library_break.xex: $(BUILD)/library_break.elf tools/elf2xex.py
 	$(PYTHON) tools/elf2xex.py --title-id 0x58534456 --title-name "xsdk library_break" $< $@
 
+# The same title over test_cpp_stdlib's checks too, for the breaks of what they rest on (tests/stdlib_break.cpp). It
+# keeps library_break's title ID, which test_cpp_library's temporary folder check knows.
+STDLIB_BREAK_OBJECTS := $(BUILD)/tests/stdlib_break.o $(BUILD)/tests/test_cpp_library.o $(BUILD)/tests/test_cpp_stdlib.o \
+	$(BUILD)/tests/status_screen.o $(BUILD)/tests/jit_pool.o
+$(BUILD)/stdlib_break.elf: $(STDLIB_BREAK_OBJECTS) $(BUILD)/libxsdk.a src/xsdk.ld
+	$(CC) $(LDFLAGS) -o $@ $(STDLIB_BREAK_OBJECTS) $(LIBS)
+
+$(BUILD)/stdlib_break.xex: $(BUILD)/stdlib_break.elf tools/elf2xex.py
+	$(PYTHON) tools/elf2xex.py --title-id 0x58534456 --title-name "xsdk stdlib_break" $< $@
+
 # fstream and filesystem past 2 GiB, with the status screen.
 PROBE_CPP_FILES_OBJECTS := $(BUILD)/tests/probe_cpp_files.o $(BUILD)/tests/status_screen.o
 $(BUILD)/probe_cpp_files.elf: $(PROBE_CPP_FILES_OBJECTS) $(BUILD)/libxsdk.a src/xsdk.ld

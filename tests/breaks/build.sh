@@ -65,6 +65,10 @@
 # - library_zones, step 5's three: Berlin's row of the zone table has the wrong daylight offset, and readlink knows no
 #   /etc/localtime; fails "library: every zone of xsdk's table keeps its rule...", "library: xsdk names Berlin..." and
 #   "library: current_zone is the zone /etc/localtime names...".
+# - library_locks, library_entropy and library_files, built into stdlib_break (tests/stdlib_break.cpp), one test of four
+#   processes: one reader at a time and timeouts that come late; getentropy gives zeros; one identity for every file,
+#   chdir and utime that do nothing and free space that never changes. The checks named for each are in
+#   tests/library_break.cpp.
 # - library_noflush, built into xsdk_test: __builtin___clear_cache does nothing in the test. On the console the rewritten
 #   code may still run (milestone 55), so it is no sure failure there, and when its check did fail the title crashed;
 #   the toolchain's build.sh checks the compiled sequence.
@@ -83,9 +87,10 @@ build_break()
 }
 for name in noflush nowait msaa_sample0 msaa_onesample msaa_tiles64 msaa_bands2 atoc_noenable atoc_offsets0 \
 	pwrite_position tz_sign hdd_device letterbox_row0 ftruncate_nozeros fsync_socket statvfs_sector language_zero \
-	letterbox_720 letterbox_kept usb_mass1 write_gap depth_clamp_off library_mutex_leak library_mutex_race 	library_timespec_get_zero library_uchar_nolow library_record_forms library_filesystem library_zones library_noflush; do
+	letterbox_720 letterbox_kept usb_mass1 write_gap depth_clamp_off library_mutex_leak library_mutex_race 	library_timespec_get_zero library_uchar_nolow library_record_forms library_filesystem library_zones library_locks library_entropy library_files library_noflush; do
 	case "$name" in
 	library_noflush) build_break "$name" xsdk_test ;;
+	library_locks | library_entropy | library_files) build_break "$name" stdlib_break ;;
 	library_*) build_break "$name" library_break ;;
 	*) build_break "$name" xsdk_test ;;
 	esac

@@ -1,0 +1,52 @@
+--- a/src/pthread.c
++++ b/src/pthread.c
+@@ -504,8 +504,11 @@
+ 	RTL_CRITICAL_SECTION *const section = mutex_section(mutex);
+ 	// Critical sections have no timed wait, so poll.
+ 	while (!RtlTryEnterCriticalSection(section)) {
+-		if (remaining_until(clock, deadline) <= 0)
++		if (remaining_until(clock, deadline) <= 0) {
++			for (int i = 0; i < 100; i++) // broken on purpose: the timeout comes late
++				(void)KeDelayExecutionThread(USER_MODE, 0, &POLL_INTERVAL);
+ 			return ETIMEDOUT;
++		}
+ 		(void)KeDelayExecutionThread(USER_MODE, 0, &POLL_INTERVAL);
+ 	}
+ 	return 0;
+@@ -691,7 +694,12 @@
+ int pthread_cond_clockwait(
+ 	pthread_cond_t *cond, pthread_mutex_t *mutex, clockid_t clock, const struct timespec *deadline)
+ {
+-	return condition_wait(cond, mutex, clock, deadline);
++	const int result = condition_wait(cond, mutex, clock, deadline);
++	if (result == ETIMEDOUT) {
++		for (int i = 0; i < 100; i++) // broken on purpose: the timeout comes late
++			(void)KeDelayExecutionThread(USER_MODE, 0, &POLL_INTERVAL);
++	}
++	return result;
+ }
+ 
+ int pthread_cond_timedwait(pthread_cond_t *cond, pthread_mutex_t *mutex, const struct timespec *deadline)
+@@ -792,7 +800,7 @@
+ 	ReadWriteLock *lock = rwlock_object(rwlock);
+ 	(void)pthread_mutex_lock(&lock->mutex);
+ 	int result = 0;
+-	while (!result && (lock->writer || lock->writers_waiting))
++	while (!result && (lock->writer || lock->writers_waiting || lock->readers)) // broken on purpose: one reader
+ 		result = condition_queue_wait(&lock->readers_go, &lock->mutex, clock, deadline);
+ 	if (!result)
+ 		lock->readers++;
+@@ -846,7 +854,12 @@
+ 
+ int pthread_rwlock_clockwrlock(pthread_rwlock_t *rwlock, clockid_t clock, const struct timespec *deadline)
+ {
+-	return write_lock(rwlock, clock, deadline);
++	const int result = write_lock(rwlock, clock, deadline);
++	if (result == ETIMEDOUT) {
++		for (int i = 0; i < 100; i++) // broken on purpose: the timeout comes late
++			(void)KeDelayExecutionThread(USER_MODE, 0, &POLL_INTERVAL);
++	}
++	return result;
+ }
+ 
+ int pthread_rwlock_trywrlock(pthread_rwlock_t *rwlock)

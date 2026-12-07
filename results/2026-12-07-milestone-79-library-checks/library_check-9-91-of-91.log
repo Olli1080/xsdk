@@ -1,0 +1,127 @@
+[20:04:04.865] log: game:\library_check.log
+[20:04:04.865] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\library\library_check.xex
+[20:04:04.865] log: also over UDP to 192.168.1.196:7371
+[20:04:04.865] library_check: the C++ library checks of milestone 79
+[20:04:04.920] display: 1280x720 scaled to the 1920x1080 output
+[20:04:04.956] display: the line counter reached 720 after 31606 us
+[20:04:04.958] library: 61 thread-local slots are free at the start
+[20:04:06.958] PASS: library: two readers hold a shared_mutex at once
+[20:04:06.968] PASS: library: a writer holds a shared_mutex alone, readers never beside it
+[20:04:06.973] PASS: library: shared_mutex try_lock fails while a reader holds it
+[20:04:07.008] PASS: library: shared_timed_mutex times out a writer while read and a reader while written (40 ms since the last check, by the console's clock)
+[20:04:07.060] library: timed_mutex::try_lock_for(50 ms) gave 0 after 51.70 ms
+[20:04:07.060] PASS: library: timed_mutex::try_lock_for times out within 2 ms before and 10 ms after its limit (52 ms since the last check, by the console's clock)
+[20:04:07.092] library: timed_mutex::try_lock_until(+30 ms) gave 0 after 31.49 ms
+[20:04:07.092] PASS: library: timed_mutex::try_lock_until times out within 2 ms before and 10 ms after its limit (32 ms since the last check, by the console's clock)
+[20:04:07.125] PASS: library: timed_mutex::try_lock_for takes the lock a release inside its limit leaves (33 ms since the last check, by the console's clock)
+[20:04:07.169] PASS: library: recursive_timed_mutex holds across two locks and frees after two unlocks (44 ms since the last check, by the console's clock)
+[20:04:07.169] PASS: library: a barrier of six threads holds each phase until all arrive, and completes it once
+[20:04:07.170] PASS: library: a latch of six opens once all have counted down
+[20:04:07.200] PASS: library: counting_semaphore::try_acquire_for times out when empty, near its limit (30 ms since the last check, by the console's clock)
+[20:04:07.200] PASS: library: counting_semaphore::release(6) lets six threads through, and no more
+[20:04:07.204] PASS: library: binary_semaphore passes 1,000 rounds between two threads
+[20:04:07.217] PASS: library: osyncstream's lines from six threads never interleave
+[20:04:07.218] library: heap in use 14680 -> 14680 around a synchronized_pool_resource
+[20:04:07.218] PASS: library: six threads draw from a synchronized_pool_resource, each sum right
+[20:04:07.218] PASS: library: a synchronized_pool_resource gives its heap back when it goes
+[20:04:07.221] library: heap in use 14680 -> 14680 after 1000 x a shared_mutex locked and shared-locked
+[20:04:07.221] PASS: library: 1000 x a shared_mutex locked and shared-locked leave the heap whole
+[20:04:07.222] library: heap in use 14680 -> 14680 after 1000 x a timed_mutex locked
+[20:04:07.222] PASS: library: 1000 x a timed_mutex locked leave the heap whole
+[20:04:07.224] library: heap in use 14680 -> 14680 after 1000 x a recursive_mutex locked twice
+[20:04:07.224] PASS: library: 1000 x a recursive_mutex locked twice leave the heap whole
+[20:04:07.228] library: heap in use 14680 -> 14680 after 1000 x a condition_variable notified
+[20:04:07.228] PASS: library: 1000 x a condition_variable notified leave the heap whole
+[20:04:07.234] library: heap in use 14680 -> 14680 after 100 x a thread made and joined
+[20:04:07.234] PASS: library: 100 x a thread made and joined leave the heap whole
+[20:04:07.234] library: 61 thread-local slots are free
+[20:04:07.235] PASS: library: a thread-local slot is free for a thread_local destructor's list
+[20:04:07.235] library: thread_local steps: a thread that does nothing
+[20:04:07.235] library: thread_local steps: a thread with a thread_local int
+[20:04:07.235] library: thread_local steps: a thread with a thread_local std::string, made
+[20:04:07.236] library: thread_local steps: in the thread, before the string
+[20:04:07.236] library: thread_local steps: in the thread, the string is made
+[20:04:07.236] library: thread_local steps: in the thread, the string is changed
+[20:04:07.236] library: thread_local steps: that thread joined
+[20:04:07.240] library: heap in use 14680 -> 14680 after 50 x a thread that uses thread_local storage
+[20:04:07.240] PASS: library: 50 x a thread that uses thread_local storage leave the heap whole
+[20:04:07.243] library: heap in use 14680 -> 14680 after 1000 x a latch, a barrier and a semaphore made
+[20:04:07.244] PASS: library: 1000 x a latch, a barrier and a semaphore made leave the heap whole
+[20:04:07.245] library: heap in use 14680 -> 14680 after 200 x an unsynchronized_pool_resource used
+[20:04:07.245] PASS: library: 200 x an unsynchronized_pool_resource used leave the heap whole
+[20:04:07.249] library: heap in use 14680 -> 14680 after 200 x a synchronized_pool_resource used by one thread
+[20:04:07.249] PASS: library: 200 x a synchronized_pool_resource used by one thread leave the heap whole
+[20:04:07.254] library: heap in use 14680 -> 14680 after 50 x a synchronized_pool_resource used by two threads
+[20:04:07.254] PASS: library: 50 x a synchronized_pool_resource used by two threads leave the heap whole
+[20:04:07.255] PASS: library: std::async returns its task's value
+[20:04:07.255] PASS: library: a thread_local std::string in a std::async task
+[20:04:07.258] PASS: library: a std::async task's exception comes out of get()
+[20:04:07.258] PASS: library: a call_once routine can wait for a thread that runs another call_once
+[20:04:07.266] PASS: library: eight threads on one once_flag run its routine once
+[20:04:07.277] PASS: library: four threads wait on one shared_future and all get its value
+[20:04:07.277] PASS: library: a packaged_task run on a thread fills its future
+[20:04:07.277] PASS: library: two thread-specific keys with destructors are made
+[20:04:07.278] PASS: library: a thread's key destructors run newest key first
+[20:04:07.291] PASS: library: four threads at once, 50 rounds, each with thread_local objects that have destructors
+[20:04:07.292] library: random_device gave 1000 distinct values in 1,000 draws
+[20:04:07.292] PASS: library: 1,000 random_device draws are not all equal
+[20:04:07.292] PASS: library: 1,000 random_device draws hold at least 900 distinct values
+[20:04:07.309] library: charconv round trips wrong: 0 doubles, 0 floats of 10,000
+[20:04:07.309] PASS: library: to_chars then from_chars gives back 10,000 doubles exactly
+[20:04:07.309] PASS: library: to_chars then from_chars gives back 10,000 floats exactly
+[20:04:07.309] PASS: library: to_chars gives the shortest form: 0.1, 100, 1e+21, 5e-324 and 1.5
+[20:04:07.310] PASS: library: to_chars of 0.1f is "0.1"
+[20:04:07.310] PASS: library: a long double round-trips through to_chars and from_chars
+[20:04:07.312] PASS: library: 2,000 integers round-trip through to_chars and from_chars in bases 2 to 36
+[20:04:07.312] PASS: library: from_chars gives result_out_of_range and invalid_argument where the standard has them
+[20:04:07.313] PASS: library: sort, reduce, for_each and transform_reduce under execution::par give the right answers
+[20:04:07.313] PASS: library: optional, variant and any hold and give back what they were given
+[20:04:07.313] PASS: library: span's subspan is the two values in the middle
+[20:04:07.314] PASS: library: expected carries a value and an error through and_then
+[20:04:07.314] PASS: library: flat_map keeps its keys sorted and finds them
+[20:04:07.314] PASS: library: bit's popcount, countl_zero, byteswap, bit_cast and rotl are right
+[20:04:07.314] PASS: library: ranges' iota, filter, transform and to<vector> give ten squares
+[20:04:07.314] PASS: library: std::generator yields the first ten Fibonacci numbers, which sum to 88
+[20:04:07.315] PASS: library: move_only_function calls a lambda that owns a unique_ptr
+[20:04:07.315] PASS: library: out_ptr hands a C function's pointer to a unique_ptr
+[20:04:07.315] PASS: library: ispanstream reads two integers from a span
+[20:04:07.315] PASS: library: atomic_ref and atomic<shared_ptr> store and load
+[20:04:07.316] PASS: library: source_location names its line and its function
+[20:04:07.316] PASS: library: uncaught_exceptions is 1 in a destructor while one unwinds
+[20:04:07.316] PASS: library: new gives an over-aligned type 256 bytes and an aligned_val_t of 512 its alignment
+[20:04:07.319] PASS: library: the special maths functions beta, riemann_zeta, legendre and comp_ellint_1 are right
+[20:04:07.319] PASS: library: format prints a vector as a range
+[20:04:07.319] open: NtCreateFile(game:\xsdk_stdlib_test) failed: 0xC0000034
+[20:04:07.320] PASS: library: a test directory
+[20:04:07.321] PASS: library: std::print and println write to a FILE*
+[20:04:07.322] PASS: library: the calendar knows 2024-02-29 is a Thursday, and 2026-02-29 isn't a date
+[20:04:07.348] PASS: library: Europe/Berlin is +2 h in summer and +1 h in winter (26 ms since the last check, by the console's clock)
+[20:04:07.348] PASS: library: a zoned_time shows 12:00 UTC in July as 14:00 in Berlin
+[20:04:07.348] PASS: library: utc_clock counts the leap second at the end of 2016: that day lasts 86,401 s
+[20:04:07.348] PASS: library: tai_clock is 37 s and gps_clock 18 s ahead of UTC in 2020
+[20:04:07.349] PASS: library: file_clock keeps the system's time
+[20:04:07.349] PASS: library: float32_t and float64_t compute and format
+[20:04:07.349] library: hardware_destructive_interference_size 128
+[20:04:07.350] PASS: library: hardware_destructive_interference_size is a 128-byte cache line
+[20:04:07.350] open: NtCreateFile(game:\xsdk_stdlib_test) failed: 0xC0000034
+[20:04:07.351] PASS: library: a directory for the filesystem operations
+[20:04:07.354] PASS: library: recursive_directory_iterator walks a folder, the folder in it and both files
+[20:04:07.356] PASS: library: copy_file copies, refuses to overwrite and overwrites when told
+[20:04:07.361] PASS: library: copy takes a tree whole
+[20:04:07.361] PASS: library: canonical takes .. out of a path that is there, and refuses one that isn't
+[20:04:07.362] PASS: library: equivalent tells a file by two paths from another file
+[20:04:07.363] PASS: library: is_empty tells an empty folder from one that holds files
+[20:04:07.363] PASS: library: symlink_status sees a file and a folder as they are
+[20:04:07.363] PASS: library: current_path moves where relative names start
+[20:04:07.364] PASS: library: relative and proximate give the way from one path to another
+[20:04:07.487] library: a file of 8388608 bytes took 8388608 of the free space
+[20:04:07.487] PASS: library: space goes down by what a file takes (123 ms since the last check, by the console's clock)
+[20:04:07.492] PASS: library: monotonic_buffer_resource hands out its buffer and no more
+[20:04:07.493] PASS: library: scoped_lock takes two mutexes in either order and counts whole
+[20:04:07.500] PASS: library: a stop request wakes a jthread waiting on its token, and runs the callback
+[20:04:07.500] PASS: library: clamp, gcd, lcm, sample and numbers::pi give the right answers
+[20:04:07.500] PASS: library: flat_set keeps one of each key, sorted
+[20:04:07.500] PASS: library: inout_ptr hands a unique_ptr to a C function and takes what comes back
+[20:04:07.501] PASS: library: to_underlying gives an enum's number, and a switch ends in unreachable
+[20:04:07.501] library_check: 91 passed, 0 failed
+[20:04:10.166] exit: status 0, launching launch:\xbstore.xex

@@ -25,7 +25,11 @@ namespace
 {
 
 const char STORE_CLIENT[] = "hdd:/Apps/xbstore/xbstore.xex";
+#ifdef BREAK_STDLIB
+const char STATE_PATH[] = "hdd:/stdlib_break.state";
+#else
 const char STATE_PATH[] = "hdd:/library_break.state";
+#endif
 
 struct Variant {
 	const char *name;
@@ -33,6 +37,25 @@ struct Variant {
 	const char *check;
 };
 
+#ifdef BREAK_STDLIB
+// What of xsdk lies under test_cpp_stdlib's checks, and last_write_time's of test_cpp_library, broken a part at a time
+// (tests/stdlib_break.cpp). The checks that rest on the compiler and libstdc++ alone have no break.
+const Variant VARIANTS[] = {
+	{ "as they are", nullptr },
+	{ "library_locks",
+		"two readers hold a shared_mutex at once\n"
+		"timed_mutex::try_lock_for times out\n"
+		"timed_mutex::try_lock_until times out\n"
+		"shared_timed_mutex times out a writer" },
+	{ "library_entropy",
+		"gives at least 900 distinct values in 1,000" },
+	{ "library_files",
+		"last_write_time reads it back\n"
+		"equivalent tells a file by two paths\n"
+		"current_path moves where relative names start\n"
+		"space goes down by what a file takes" },
+};
+#else
 // library_noflush.patch is not among them: it runs code the console may not have been told about, and when its check
 // failed the title crashed at its end. tests/breaks/build.sh builds it into an xsdk_test of its own.
 const Variant VARIANTS[] = {
@@ -51,6 +74,7 @@ const Variant VARIANTS[] = {
 		"xsdk names Berlin\n"
 		"current_zone is the zone /etc/localtime names" },
 };
+#endif
 constexpr unsigned VARIANT_COUNT = sizeof(VARIANTS) / sizeof(VARIANTS[0]);
 
 int passed_count;
@@ -148,6 +172,9 @@ int run_checks(void *)
 {
 	status_group("milestone 79", 0, 0);
 	test_cpp_library();
+#ifdef BREAK_STDLIB
+	test_cpp_stdlib();
+#endif
 	status_group(failed_names.empty() ? "done, none failed" : "done, with failures", 0, 0);
 	(void)xsdk_thread_sleep(1500);
 	return 0;

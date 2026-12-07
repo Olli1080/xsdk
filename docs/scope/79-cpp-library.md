@@ -118,7 +118,8 @@ or broken:
    Built and run on the console on 2026-12-07 (results/2026-12-07-milestone-79-library-checks/): the folder is `hdd:/.xsdk_tmp/<title ID>`, made by xsdk's `getenv`
    when `TMPDIR` is asked for (src/system.c). `read_symlink` of a file gives `EINVAL`, not `ENOTSUP`: libstdc++ answers
    that itself for what is no link, as a Linux does, without calling `readlink` (gcc:libstdc++-v3/src/c++17/fs_ops.cc).
-   `resize_file`, `file_size` and `copy_file` past 4 GiB on exFAT are still to be checked.
+   `resize_file`, `file_size` and `copy_file` past 4 GiB on exFAT are deferred indefinitely: exFAT
+   does not work on the owner's console (2026-12-07).
 5. **Time zones:** libstdc++ already embeds the IANA data (tzdata 2026b, by its default configure; docs/scope/
    79-findings.md, F2), so `locate_zone`, `zoned_time` and `utc_clock`'s leap seconds work with no file on the
    console. `current_zone()` is the open part: libstdc++ reads `readlink("/etc/localtime")` and gives UTC where that
@@ -144,6 +145,45 @@ or broken:
 Left out, for the user to confirm: named locales beyond "C" and "C.UTF-8" (newlib's generic model; `std::locale
 ("de_DE.UTF-8")` throws `runtime_error`); parallel execution policies (step 7); a native TLS model, which is speed, not
 a missing feature (TODO.md); a `sym` table for stack traces; and whatever step 1 finds the target can't have.
+
+## The inventory, feature by feature
+
+Console, 2026-12-07. `stdlib` is tests/test_cpp_stdlib.cpp (`library_check`, 92 of 92,
+results/2026-12-07-milestone-79-library-checks/library_check-10-92-of-92.log), `library` tests/test_cpp_library.cpp.
+
+| Features | Needs of the platform | Checked by |
+|---|---|---|
+| `filesystem`: `recursive_directory_iterator`, `copy_file`, `copy`, `canonical`, `equivalent`, `current_path`, `relative`, `space` | `openat`, `stat`, `chdir`, `realpath`, `<sys/statvfs.h>` | `stdlib` |
+| `filesystem`: `last_write_time`, links, `permissions`, `temp_directory_path` | `utime` (`_GLIBCXX_USE_UTIME`), `fchmod`, `TMPDIR` | `library` |
+| `filesystem`: `file_size`, `resize_file`, `remove_all` | 64-bit `off_t`, `truncate`, `unlinkat` | `probe_cpp_files`; past 4 GiB on exFAT deferred |
+| `shared_mutex`, `shared_timed_mutex`, the timed mutexes, `async`, `barrier`, `latch`, semaphores, `osyncstream`, `synchronized_pool_resource` | pthreads (`_GLIBCXX_HAS_GTHREADS`) | `stdlib` |
+| `atomic` wait and notify, `jthread` | pthreads | tests/test_cpp_atomics.cpp, test_cpp_threads.cpp |
+| `atomic_ref`, `atomic<shared_ptr>`, `random_device`, `charconv`, execution policies (serial) | `getentropy` | `stdlib` |
+| calendar, `locate_zone`, `zoned_time`, `utc_clock`, `tai_clock`, `gps_clock`, `file_clock` | tzdata in libstdc++ (`_GLIBCXX_STATIC_TZDATA`) | `stdlib` |
+| `current_zone` | `readlink("/etc/localtime")` | `library` |
+| `print` to a `FILE*`; to stdout | stdio | `stdlib`; tests/test_cpp_format.cpp |
+| `stacktrace` | `-lstdc++exp`, the title's `.elf` for names | `probe_stacktrace`'s five checks; run without the `.elf`, three fail |
+| `aligned_alloc`, `quick_exit`, `at_quick_exit`, `timespec_get`, `<cuchar>` | toolchain patches, src/uchar.c | `library` |
+| `float32_t`, `float64_t`, interference size, `uncaught_exceptions`, special maths, over-aligned `new`, `source_location` | the compiler | `stdlib` |
+| `optional`, `variant`, `any`, `span`, `bit`, `ranges::to`, `expected`, `flat_map`, `generator`, `move_only_function`, `out_ptr`, `spanstream`, formatting ranges | header-only | `stdlib` |
+| `monotonic_buffer_resource`, `scoped_lock`, `stop_token`, `clamp`, `gcd`, `sample`, `numbers`, `flat_set`, `inout_ptr`, `to_underlying`, `unreachable` | the compiler, pthreads | `stdlib` |
+| `mdspan`, `float16_t`, `bfloat16_t`, `float128_t` | not in GCC 15.3 or the target | left out (decision 9; F18) |
+
+### What has been broken on purpose
+
+- **`library_breaks`** (tests/library_break.cpp): a mutex leaking and racing, `timespec_get`, `mbrtoc16`, record forms,
+  links, permissions and the temporary folder, and the zones. All fail their checks on the console.
+- **`stdlib_breaks`** (tests/stdlib_break.cpp): one reader at a time and late timeouts (`shared_mutex`, the timed
+  mutexes), `getentropy` giving zeros (`random_device`), and one identity for every file, `chdir` and `utime` doing
+  nothing and a fixed free space (`equivalent`, `current_path`, `last_write_time`, `space`). All fail their checks on
+  the console. The `getentropy` break does so only with the check that draws from it directly
+  (`random_device("getentropy")`): the default `random_device` is newlib's `arc4random`, which it only seeds.
+- **`std::stacktrace`:** without its `.elf` the three checks on names and lines fail.
+- **Seen failing before a fix:** the heap checks (results/2026-12-07-milestone-79-library-checks/library_check-1 and -2).
+- **No break:** the checks that rest on the compiler and libstdc++ alone, with nothing of xsdk's to change. Nor for
+  those over the other thread primitives (barriers, latches, futures, `call_once`, `thread_local`, `osyncstream`),
+  where a broken primitive is likelier to hang or crash the title than to fail a check, nor for folder listing and
+  `canonical`. These fall short of "each broken on purpose once" below.
 
 ## Verification
 

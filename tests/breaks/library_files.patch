@@ -1,0 +1,42 @@
+--- a/src/file.c
++++ b/src/file.c
+@@ -267,8 +267,9 @@
+ 	uint32_t identity = 2166136261u;
+ 	for (const char *c = resolved; *c; c++)
+ 		identity = (identity ^ (uint8_t)tolower((unsigned char)*c)) * 16777619u;
+-	info->st_dev = (dev_t)(identity >> 16);
+-	info->st_ino = (ino_t)(identity & 0xFFFF);
++	(void)identity; // broken on purpose: every file has the same identity
++	info->st_dev = 1;
++	info->st_ino = 1;
+ 	// The kernel keeps attributes, not owners or permissions: everyone may do anything a read-only file allows.
+ 	const bool directory = information->attributes & FILE_ATTRIBUTE_DIRECTORY;
+ 	const mode_t unwritable = information->attributes & FILE_ATTRIBUTE_READONLY ? S_IWUSR | S_IWGRP | S_IWOTH : 0;
+--- a/src/path.c
++++ b/src/path.c
+@@ -256,7 +256,7 @@
+ 		return -1;
+ 	}
+ 	(void)pthread_mutex_lock(&current_directory_lock);
+-	memcpy(current_directory, resolved, sizeof(current_directory));
++	// Broken on purpose: the current directory stays.
+ 	(void)pthread_mutex_unlock(&current_directory_lock);
+ 	return 0;
+ }
+@@ -476,6 +476,8 @@
+ 
+ int utime(const char *path, const struct utimbuf *times)
+ {
++	if (times) // broken on purpose: the times are not set
++		return 0;
+ 	if (!times)
+ 		return set_times(path, NULL);
+ 	const struct timespec converted[2] = { { .tv_sec = times->actime }, { .tv_sec = times->modtime } };
+@@ -566,6 +568,7 @@
+ 		return fail_with_status("statvfs: NtQueryVolumeInformationFile", resolved, status);
+ 	if (!NT_SUCCESS(close_status))
+ 		return fail_with_status("statvfs: NtClose", resolved, close_status);
++	info->f_bavail = 1000000; // broken on purpose: the free space never changes
+ 	return 0;
+ }
+ 

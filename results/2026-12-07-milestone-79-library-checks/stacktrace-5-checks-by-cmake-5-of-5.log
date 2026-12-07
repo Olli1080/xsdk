@@ -1,0 +1,36 @@
+[20:04:23.443] log: game:\cmake_stacktrace.log
+[20:04:23.443] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\cmake_stacktrace\cmake_stacktrace.xex
+[20:04:23.443] log: also over UDP to 192.168.1.196:7371
+[20:04:23.443] probe_stacktrace: std::stacktrace as xsdk links it, with -lstdc++exp
+[20:04:23.443] probe_stacktrace: functions: main 0x82071470, outer 0x82070A60, middle 0x82070A38, innermost 0x82070A10
+[20:04:24.251] probe_stacktrace: the first description() "innermost" took 823.7 ms and left 2655936 bytes more on the heap; the second "middle" 0.0 ms
+[20:04:24.257] probe_stacktrace: current() three calls deep: 6 entries, empty() 0
+[20:04:24.257] probe_stacktrace:   #0 address 0x82070A23 description "innermost" file "/root/m79x/tests/probe_stacktrace.cpp" line 51
+[20:04:24.257] probe_stacktrace:   #1 address 0x82070A4B description "middle" file "/root/m79x/tests/probe_stacktrace.cpp" line 56
+[20:04:24.257] probe_stacktrace:   #2 address 0x82070A73 description "outer" file "/root/m79x/tests/probe_stacktrace.cpp" line 63
+[20:04:24.257] probe_stacktrace:   #3 address 0x8207164B description "main" file "/root/m79x/tests/probe_stacktrace.cpp" line 129
+[20:04:24.257] probe_stacktrace:   #4 address 0x82141D83 description "xsdk_start" file "src/start.c" line 100
+[20:04:24.257] probe_stacktrace:   #5 address 0x8007B0B3 description "" file "" line 0
+[20:04:24.257] probe_stacktrace: current(1, 2): skip one, at most two: 2 entries, empty() 0
+[20:04:24.257] probe_stacktrace:   #0 address 0x8207166B description "main" file "/root/m79x/tests/probe_stacktrace.cpp" line 130
+[20:04:24.257] probe_stacktrace:   #1 address 0x82141D83 description "xsdk_start" file "src/start.c" line 100
+[20:04:24.257] probe_stacktrace: current() three calls deep, in a std::thread: 8 entries, empty() 0
+[20:04:24.257] probe_stacktrace:   #0 address 0x82070A23 description "innermost" file "/root/m79x/tests/probe_stacktrace.cpp" line 51
+[20:04:24.257] probe_stacktrace:   #1 address 0x82070A4B description "middle" file "/root/m79x/tests/probe_stacktrace.cpp" line 56
+[20:04:24.257] probe_stacktrace:   #2 address 0x82070A73 description "outer" file "/root/m79x/tests/probe_stacktrace.cpp" line 63
+[20:04:24.257] probe_stacktrace:   #3 address 0x82070AAB description "operator()" file "/root/m79x/tests/probe_stacktrace.cpp" line 133
+[20:04:24.259] probe_stacktrace:   #4 address 0x820D33FB description "execute_native_thread_routine" file "/root/xsdk-gcc-work/src/gcc-15.3.0/libstdc++-v3/src/c++11/thread.cc" line 104
+[20:04:24.261] probe_stacktrace:   #5 address 0x821462EB description "thread_main" file "src/pthread.c" line 186
+[20:04:24.262] probe_stacktrace:   #6 address 0x8215AC3B description "xsdk_thread_run" file "src/thread.c" line 20
+[20:04:24.262] probe_stacktrace:   #7 address 0x80075E5B description "" file "" line 0
+[20:04:24.262] probe_stacktrace: to_string gives 282 bytes: "   0# innermost at /root/m79x/tests/probe_stacktrace.cpp:51
+   1# middle at /root/m79x/tests/probe_stacktrace.cpp:56
+   2# outer at /root/m79x/tests/probe_stacktrace.cpp:63
+   3# main at /root/m79x/te"
+[20:04:24.263] PASS: stacktrace: current() three calls deep holds the three functions' addresses, innermost first
+[20:04:24.263] PASS: stacktrace: current(1, 2) skips one entry and gives two
+[20:04:24.263] PASS: stacktrace: description() names the function the trace was taken in and the callers below it
+[20:04:24.264] PASS: stacktrace: source_file() and source_line() give this file and a line
+[20:04:24.264] PASS: stacktrace: a std::thread's trace names the function it was taken in
+[20:04:24.264] probe_stacktrace: 5 passed, 0 failed
+[20:04:24.264] exit: status 0, launching launch:\xbstore.xex
