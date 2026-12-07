@@ -214,3 +214,19 @@ opened with libzip, and only then is the ROM deleted and the title started again
   the store's own capture). With `sf64.o2r` taken away and a ROM put in its place, the first run took 62 s and deleted
   the ROM, and the game read the new archive, 14,559,161 bytes in 419 ms, and ran at 28.3 to 30.0 fps
   (`first_run_store_update.log`, `first_run_store_update_restart.log`).
+
+## Text in two colours drew whole (2026-12-07)
+
+Milestone 64 saw the second of two `xsdk_text_draw` calls in different colours come out scattered on Starship's
+first-run screen (TODO.md). `probe_text_colour` (tests/probe_text_colour.c) compares every pixel of a frame with the
+font's bits, and none was wrong (`results/2026-12-07-text-in-two-colours/`):
+- **Starship's screen on the display:** its title, its lines and its bar in 0xFFEEEEEA and 0xFF2A2A2C over 0xFF0D0D0E,
+  through `xsdk_present` with 2 buffers, as starship-xenon:src/port/xsdk/FirstRun.cpp draws it. Still, moving, and moving
+  with a second thread writing and copying 4 MB blocks, with `#` and with U+2588; 600 frames each, every 50th front
+  buffer read back.
+- **Two strings of 16 cells into a texture,** side by side and on two lines, in either order of the colours, with and
+  without a GPU wait between them; 30 frames each.
+
+This doesn't say the fault is gone. xsdk's text and constant code haven't changed since its TODO.md entry (9fa8225),
+nor has anything in the draw code that a string runs through, so nothing here explains a fix. What the check leaves out
+is Starship's own binary, built with the toolchain of that time, and Torch's load on memory.

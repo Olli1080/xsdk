@@ -31,4 +31,4 @@ packed clear shows red" follows "A resolve keeps colours"). Read to the end of a
 | [loops-and-instancing.md](../../docs/hardware/loops-and-instancing.md) (371 lines) | 15 | Hardware loops and their breaks, nesting, samples in a pass, branches, instancing and long strips. |
 | [calling-convention-and-dusklight.md](../../docs/hardware/calling-convention-and-dusklight.md) (282 lines) | 9 | GCC against MSVC, the calling convention register by register, the switch to it, floats at any address, Dusklight's first runs. |
 | [cpu-copies-and-compiled-code.md](../../docs/hardware/cpu-copies-and-compiled-code.md) (219 lines) | 9 | Write-combined streams, copies, the SDK's memcpy, byte-reversed loads, loop unrolling, counted loops. |
-| [ports-fast3d-and-starship.md](../../docs/hardware/ports-fast3d-and-starship.md) (216 lines) | 10 | Milestones 61 and 64: Fast3D draws, Starship's audio, assets and saves, Torch. |
+| [ports-fast3d-and-starship.md](../../docs/hardware/ports-fast3d-and-starship.md) (232 lines) | 11 | Milestones 61 and 64: Fast3D draws, Starship's audio, assets and saves, Torch; text in two colours. |

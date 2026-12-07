@@ -319,3 +319,4 @@ Milestones 61 and 64: Fast3D draws, Starship's audio, assets and saves, Torch.
 - Starship's saves, milestone 61 (2026-10-25)
 - Torch on the console, milestone 64 (2026-10-25)
 - Starship's first run, milestone 64 (2026-10-25)
+- Text in two colours drew whole (2026-12-07)
