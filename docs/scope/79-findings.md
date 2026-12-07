@@ -447,11 +447,27 @@ The question: `fs::resize_file` to 2.25 GiB and to 2.5 GiB gave `EINVAL` on the 
 - **Fix, `truncate` only:** the sign bit comes out of an `srdi` in an asm (src/path.c), since a shift or an unsigned
   compare that GCC can see turns back into `< 0`. `truncate` returns 0 and `resize_file` down and up across 2 GiB passes
   (results/2026-12-07-milestone-79-library-checks/cpp_files-3-...); the title's code has `srdi`, `cmpwi`, `bne` there.
-- **What is not known:** how many other 64-bit values are tested through a record form. `libxsdk.a` has 9 `mr.`, newlib's
-  `libc.a` 2, `libstdc++.a` none; `truncate` is the one found that compares a 64-bit value (the others' operands were not all read), and `add.`, `subf.`,
-  `and.`, `or.` and `rldicl.` (about 200 in `probe_cpp_files`, most on 32-bit values) were not looked at one by one. The
-  clean fix is in the compiler, no record form on a DImode value, which is a toolchain rebuild; the other is to find the
-  sites. Not decided (TODO.md, "Record forms on 64-bit values").
+- **Which record forms were wrong** (rs6000.md of GCC 15.3, read pattern by pattern): nearly all of them require
+  `<MODE>mode == Pmode`, which is 32 bits here, or a mask no larger than 0x7fffffff. Two groups did not: `mr.`
+  (`*mov<mode>_internal2` and the two peepholes that make it), whose mode iterator is DImode under `-mpowerpc64`, so
+  every `mr.` GCC made tested a 64-bit value; and `rldicl.` of a zero extension from 32 bits
+  (`*zero_extendsi<mode>2_dot`, `_dot2`). The inline string compares that build record forms in C++ need `cmpb` or
+  `popcntd`, which `-mcpu=cell` has not.
+- **What it had reached:** before the fix 2 `mr.` in newlib's `libc.a` (one of them `funseeker`'s test of a 64-bit file
+  position; the other is `longjmp`'s own assembly, on an `int`), 9 in `libxsdk.a` and 10 in the client's `libcurl.a`.
+- **Fix, in the compiler** (gcc-xsdk.patch, 2026-12-07): those patterns apply only where the mode is `Pmode`, so a
+  64-bit value is moved and compared with `cmpdi`. build.sh checks it. After the rebuild `libc.a`, `libm.a`,
+  `libstdc++.a`, `libgcc.a`, `libxsdk.a` and the client's libraries hold no `mr.` but `longjmp`'s, and `truncate` is
+  `if (length_bytes < 0)` again. Anything built before must be rebuilt to get it; the ABI did not change, so an old
+  object still links.
+- **Check:** "library: a long long is tested whole, at 2^31 and at plus and minus 2^32" (tests/test_cpp_library.cpp),
+  broken by tests/breaks/library_record_forms.patch.
+- **Console 2026-12-07:** `xsdk_test` 787 of 0 and `library_check` 68 of 68 with the new compiler; the broken build
+  counts none of two positive values as positive and fails the check
+  (results/2026-12-07-milestone-79-library-checks/library_breaks-5-...). Of the 316 objects of `xsdk_test` and the
+  SDK, the fix changed the code of 7: `exfat.o`, `path.o`, three of the shader compiler's, `test_hiz.o` and
+  `test_cpp_stdlib.o`, where `std::chrono`'s leap second lookup had one.
+  `probe_cpp_files` has 0 failures with the plain `truncate` (`cpp_files-4-...`).
 
 ## F27. A deleted name that is still held stays in its folder
 

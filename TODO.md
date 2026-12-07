@@ -16,11 +16,6 @@ work begins.
   `XSDK_STACKTRACE=elf` (11.7 MB for a small title; the first name takes 0.76 s and keeps 2.6 MB, later ones nothing; docs/scope/79-findings.md,
   F19). A smaller `.sym` written by `elf2xex` would name frames without the ELF and without that first cost; it is worth
   building if a title wants names while it runs, and not otherwise.
-- **Record forms on 64-bit values.** GCC makes `mr.`, `add.` and the like on 64-bit values, and on the console their
-  CR0 sees only the low word, so a test of a value from 2^31 up can go wrong (docs/scope/79-findings.md, F26: `truncate`
-  failed past 2 GiB). `truncate` is fixed; the rest of the libraries' record forms were not read one by one. Either find
-  the sites (the disassembly of `libxsdk.a`, `libc.a`, `libstdc++.a` and a title), or make the compiler stop, a change to
-  rs6000.md's record-form patterns and a toolchain rebuild.
 - **A native TLS model.** `thread_local` uses GCC's emulated TLS over `KeTlsGetValue`. A GCC change that loads
   `tls_ptr` from `0(r13)` first would reach static TLS directly, if emulated TLS proves too slow (SCOPE.md section
   2.5).

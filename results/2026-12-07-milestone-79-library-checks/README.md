@@ -42,6 +42,11 @@ prints one line per permutation and "N permutations: a ok, b failed, c crashed".
 | `library_breaks-3-race-caught-noflush-stops-the-title.log` | With a 3 s limit a round: `mutex_race` fails in round 0. `noflush` fails its check, then the title stops before its summary |
 | `library_breaks-4-all-five-caught.log` | `noflush` moved to the end: all five fail their own check (`mutex_race` in round 30), the unchanged build 24 of 24; `noflush` stops the title again |
 | `xsdk_test-786-passed-0-failed-with-timed-race-check.log` | `xsdk_test` 786 of 0 with the changed race check |
+| `xsdk_test-786-passed-1-failed-record-form-fix-one-late-flip.log` | First run with the record-form fix (F26): the new check passes; one late flip on a first frame |
+| `xsdk_test-787-passed-0-failed-record-form-fix.log` | The next run: 787 of 0 |
+| `cpp_files-4-record-form-fix-0-failed.log` | `probe_cpp_files` with the new compiler and `truncate` back to `length_bytes < 0`: 0 failed, `truncate` to 2.25 GiB returns 0 |
+| `library_check-7-after-record-form-fix-68-of-68.log` | `library_check` 68 of 68 with the new compiler |
+| `library_breaks-5-record-forms-caught-noflush-crashes.log` | The breaks with the new compiler and `library_record_forms`: all fail their check; `noflush`, last, crashes the title, and was taken out of the test after this |
 
 Why `noflush` stops the title is not established. It runs code that was written and not flushed, and the stop came only
 in the runs where that check failed.

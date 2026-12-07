@@ -1,6 +1,6 @@
 # Current work: milestone 79 (the C++17 to C++23 library, whole)
 
-Snapshot from **2026-12-07** (branch `xbstore`, pushed through `9940145`; later work may be uncommitted: `git status`).
+Snapshot from **2026-12-07** (branch `xbstore`; what is uncommitted or unpushed: `git status`).
 The full hand-off is [../../docs/HANDOFF.md](../../docs/HANDOFF.md); this page is the short form.
 
 ## What milestone 79 is
@@ -25,11 +25,9 @@ linker checks; execution policies serial; `TMPDIR` on `hdd:` per title ID; `curr
 | 1. Inventory | Done on the PC (`73536b4`): 71 cases, 61 compile, 59 link |
 | 2. The toolchain rebuild | **Done, and run on the console** (`d60cfa7`, `results/2026-12-06-milestone-79-step-2/`): 66 compile, 64 link, 59 titles build with `-Werror`, five break patches build; console 2026-12-06: `xsdk_test` 718 passed, 0 failed, `probe_large_file` 32 of 32 |
 | 3. `remove_all` and sharing | **Done on `hdd:` and a console-formatted FAT32 stick**, with a file held open too (F27). A FATX stick and exFAT (needs milestone 77's driver) are left |
-| Library checks | Console 2026-12-07: `library_check` 68 of 68, `xsdk_test` 786 of 0, the five step 2 breaks each fail their check |
+| Library checks | Console 2026-12-07: `library_check` 68 of 68, `xsdk_test` 787 of 0, the five step 2 breaks each fail their check; record forms fixed in the compiler (F26) |
 | 6. `XSDK_STACKTRACE=off\|elf` | Built and run on the console (F19); the CMake side is untried |
-| 4, 5, 7 | Not started: rest of `std::filesystem`, time zones, serial policies |
-
-Open decision: the record forms of F26 (patch GCC and rebuild, or fix each place).
+| 4, 5 | Open: rest of `std::filesystem`, time zones. 7 (serial policies) needs no code |
 
 ## What an agent should do about it
 
