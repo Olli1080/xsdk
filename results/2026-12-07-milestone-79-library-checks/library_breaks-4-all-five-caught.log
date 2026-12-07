@@ -1,0 +1,234 @@
+[17:11:57.420] log: game:\library_break_0.log
+[17:11:57.420] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\library_breaks\library_break_0.xex
+[17:11:57.420] log: also over UDP to 192.168.1.196:7371
+[17:11:57.420] library_break: variant 0 of 5, as they are
+[17:11:57.466] display: 1280x720 scaled to the 1920x1080 output
+[17:11:57.503] display: the line counter reached 720 after 32504 us
+[17:11:57.509] library: heap in use 14152 -> 14152 after 10000 std::mutex
+[17:11:57.510] PASS: library: 10,000 std::mutex locked and let go leave the heap whole
+[17:11:57.510] PASS: library: zeroed memory is a mutex that locks twice, and unlocks twice
+[17:11:57.510] PASS: library: PTHREAD_MUTEX_INITIALIZER is all zeros
+[17:12:16.320] PASS: library: six threads racing a mutex's first use count whole
+[17:12:16.328] PASS: library: std::aligned_alloc gives a 256-byte aligned block
+[17:12:16.328] PASS: library: std::timespec_get gives TIME_UTC and a time after 2020
+[17:12:16.328] PASS: library: std::timespec_get refuses another base
+[17:12:16.328] PASS: library: std::quick_exit and std::at_quick_exit link
+[17:12:16.329] PASS: library: code flushed with __builtin___clear_cache returns 42
+[17:12:16.329] PASS: library: rewritten code flushed with __builtin___clear_cache returns 99
+[17:12:16.329] PASS: library: a range across two lines flushed with __builtin___clear_cache returns 42
+[17:12:16.329] PASS: library: the C.UTF-8 locale is there
+[17:12:16.330] PASS: library: c32rtomb writes U+20AC as E2 82 AC
+[17:12:16.330] PASS: library: mbrtoc32 reads E2 82 AC as U+20AC
+[17:12:16.330] PASS: library: mbrtoc16 gives U+1F600 as D83D, then DE00 with (size_t)-3
+[17:12:16.330] PASS: library: c16rtomb writes D83D DE00 as the four bytes of U+1F600
+[17:12:16.331] PASS: library: mbrtoc8 gives U+20AC as E2, then 82 and AC with (size_t)-3
+[17:12:16.331] PASS: library: c8rtomb holds E2 82 until AC, then writes the three bytes
+[17:12:16.332] PASS: library: c16rtomb refuses a lone low surrogate
+[17:12:16.332] PASS: library: c32rtomb refuses a code point past U+10FFFF
+[17:12:16.333] open: NtCreateFile(game:\xsdk_lib_test) failed: 0xC0000034
+[17:12:16.335] PASS: library: a test directory
+[17:12:16.337] PASS: library: last_write_time sets a time
+[17:12:16.337] PASS: library: last_write_time reads it back within 2 s
+[17:12:16.338] library: fs::space available 414605230080 bytes, statvfs 414605230080
+[17:12:16.339] PASS: library: fs::space has what statvfs has
+[17:12:17.929] library_break: 24 passed, 0 failed
+[17:12:17.937] library_break: each variant of the step 2 checks, with the check broken on purpose in it
+[17:12:17.937] library_break: 0 as they are                24 passed, 0 failed: none, as wanted
+[17:12:17.937] library_break: 0 of 6 variants not as wanted
+[17:12:17.938] exit: status 0, launching game:\library_break_1.xex
+[17:12:18.200] log: game:\library_break_1.log
+[17:12:18.200] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\library_breaks\library_break_1.xex
+[17:12:18.200] log: also over UDP to 192.168.1.196:7371
+[17:12:18.200] library_break: variant 1 of 5, library_mutex_leak
+[17:12:18.249] display: 1280x720 scaled to the 1920x1080 output
+[17:12:18.270] display: the line counter reached 720 after 16169 us
+[17:12:18.280] library: heap in use 14248 -> 334248 after 10000 std::mutex
+[17:12:18.280] FAIL: library: 10,000 std::mutex locked and let go leave the heap whole
+[17:12:18.285] PASS: library: zeroed memory is a mutex that locks twice, and unlocks twice
+[17:12:18.285] PASS: library: PTHREAD_MUTEX_INITIALIZER is all zeros
+[17:12:37.106] PASS: library: six threads racing a mutex's first use count whole
+[17:12:37.113] PASS: library: std::aligned_alloc gives a 256-byte aligned block
+[17:12:37.113] PASS: library: std::timespec_get gives TIME_UTC and a time after 2020
+[17:12:37.114] PASS: library: std::timespec_get refuses another base
+[17:12:37.114] PASS: library: std::quick_exit and std::at_quick_exit link
+[17:12:37.114] PASS: library: code flushed with __builtin___clear_cache returns 42
+[17:12:37.114] PASS: library: rewritten code flushed with __builtin___clear_cache returns 99
+[17:12:37.115] PASS: library: a range across two lines flushed with __builtin___clear_cache returns 42
+[17:12:37.115] PASS: library: the C.UTF-8 locale is there
+[17:12:37.115] PASS: library: c32rtomb writes U+20AC as E2 82 AC
+[17:12:37.115] PASS: library: mbrtoc32 reads E2 82 AC as U+20AC
+[17:12:37.115] PASS: library: mbrtoc16 gives U+1F600 as D83D, then DE00 with (size_t)-3
+[17:12:37.116] PASS: library: c16rtomb writes D83D DE00 as the four bytes of U+1F600
+[17:12:37.117] PASS: library: mbrtoc8 gives U+20AC as E2, then 82 and AC with (size_t)-3
+[17:12:37.117] PASS: library: c8rtomb holds E2 82 until AC, then writes the three bytes
+[17:12:37.117] PASS: library: c16rtomb refuses a lone low surrogate
+[17:12:37.118] PASS: library: c32rtomb refuses a code point past U+10FFFF
+[17:12:37.118] open: NtCreateFile(game:\xsdk_lib_test) failed: 0xC0000034
+[17:12:37.122] PASS: library: a test directory
+[17:12:37.123] PASS: library: last_write_time sets a time
+[17:12:37.124] PASS: library: last_write_time reads it back within 2 s
+[17:12:37.124] library: fs::space available 414605213696 bytes, statvfs 414605213696
+[17:12:37.124] PASS: library: fs::space has what statvfs has
+[17:12:38.796] library_break: 23 passed, 1 failed
+[17:12:38.804] library_break: each variant of the step 2 checks, with the check broken on purpose in it
+[17:12:38.804] library_break: 0 as they are                24 passed, 0 failed: none, as wanted
+[17:12:38.805] library_break: 1 library_mutex_leak         23 passed, 1 failed: its check failed, as wanted
+[17:12:38.805] library_break: 0 of 6 variants not as wanted
+[17:12:38.805] exit: status 0, launching game:\library_break_2.xex
+[17:12:39.063] log: game:\library_break_2.log
+[17:12:39.063] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\library_breaks\library_break_2.xex
+[17:12:39.063] log: also over UDP to 192.168.1.196:7371
+[17:12:39.063] library_break: variant 2 of 5, library_mutex_race
+[17:12:39.112] display: 1280x720 scaled to the 1920x1080 output
+[17:12:39.137] display: the line counter reached 720 after 19842 us
+[17:12:39.143] library: heap in use 14152 -> 14152 after 10000 std::mutex
+[17:12:39.143] PASS: library: 10,000 std::mutex locked and let go leave the heap whole
+[17:12:39.148] PASS: library: zeroed memory is a mutex that locks twice, and unlocks twice
+[17:12:39.148] PASS: library: PTHREAD_MUTEX_INITIALIZER is all zeros
+[17:12:42.192] library: round 30 of the first-use race never finished, 5 of 6 threads done
+[17:12:42.200] FAIL: library: six threads racing a mutex's first use count whole
+[17:12:42.200] PASS: library: std::aligned_alloc gives a 256-byte aligned block
+[17:12:42.200] PASS: library: std::timespec_get gives TIME_UTC and a time after 2020
+[17:12:42.200] PASS: library: std::timespec_get refuses another base
+[17:12:42.201] PASS: library: std::quick_exit and std::at_quick_exit link
+[17:12:42.201] PASS: library: code flushed with __builtin___clear_cache returns 42
+[17:12:42.201] PASS: library: rewritten code flushed with __builtin___clear_cache returns 99
+[17:12:42.202] PASS: library: a range across two lines flushed with __builtin___clear_cache returns 42
+[17:12:42.202] PASS: library: the C.UTF-8 locale is there
+[17:12:42.202] PASS: library: c32rtomb writes U+20AC as E2 82 AC
+[17:12:42.202] PASS: library: mbrtoc32 reads E2 82 AC as U+20AC
+[17:12:42.203] PASS: library: mbrtoc16 gives U+1F600 as D83D, then DE00 with (size_t)-3
+[17:12:42.203] PASS: library: c16rtomb writes D83D DE00 as the four bytes of U+1F600
+[17:12:42.204] PASS: library: mbrtoc8 gives U+20AC as E2, then 82 and AC with (size_t)-3
+[17:12:42.204] PASS: library: c8rtomb holds E2 82 until AC, then writes the three bytes
+[17:12:42.205] PASS: library: c16rtomb refuses a lone low surrogate
+[17:12:42.205] PASS: library: c32rtomb refuses a code point past U+10FFFF
+[17:12:42.206] open: NtCreateFile(game:\xsdk_lib_test) failed: 0xC0000034
+[17:12:42.209] PASS: library: a test directory
+[17:12:42.210] PASS: library: last_write_time sets a time
+[17:12:42.211] PASS: library: last_write_time reads it back within 2 s
+[17:12:42.211] library: fs::space available 414605213696 bytes, statvfs 414605213696
+[17:12:42.211] PASS: library: fs::space has what statvfs has
+[17:12:43.829] library_break: 23 passed, 1 failed
+[17:12:43.837] library_break: each variant of the step 2 checks, with the check broken on purpose in it
+[17:12:43.837] library_break: 0 as they are                24 passed, 0 failed: none, as wanted
+[17:12:43.838] library_break: 1 library_mutex_leak         23 passed, 1 failed: its check failed, as wanted
+[17:12:43.838] library_break: 2 library_mutex_race         23 passed, 1 failed: its check failed, as wanted
+[17:12:43.838] library_break: 0 of 6 variants not as wanted
+[17:12:43.839] exit: status 0, launching game:\library_break_3.xex
+[17:12:44.076] log: game:\library_break_3.log
+[17:12:44.077] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\library_breaks\library_break_3.xex
+[17:12:44.077] log: also over UDP to 192.168.1.196:7371
+[17:12:44.077] library_break: variant 3 of 5, library_timespec_get_zero
+[17:12:44.129] display: 1280x720 scaled to the 1920x1080 output
+[17:12:44.153] display: the line counter reached 720 after 19499 us
+[17:12:44.159] library: heap in use 14152 -> 14152 after 10000 std::mutex
+[17:12:44.160] PASS: library: 10,000 std::mutex locked and let go leave the heap whole
+[17:12:44.165] PASS: library: zeroed memory is a mutex that locks twice, and unlocks twice
+[17:12:44.165] PASS: library: PTHREAD_MUTEX_INITIALIZER is all zeros
+[17:13:02.432] PASS: library: six threads racing a mutex's first use count whole
+[17:13:02.440] PASS: library: std::aligned_alloc gives a 256-byte aligned block
+[17:13:02.440] FAIL: library: std::timespec_get gives TIME_UTC and a time after 2020
+[17:13:02.440] PASS: library: std::timespec_get refuses another base
+[17:13:02.440] PASS: library: std::quick_exit and std::at_quick_exit link
+[17:13:02.441] PASS: library: code flushed with __builtin___clear_cache returns 42
+[17:13:02.441] PASS: library: rewritten code flushed with __builtin___clear_cache returns 99
+[17:13:02.441] PASS: library: a range across two lines flushed with __builtin___clear_cache returns 42
+[17:13:02.441] PASS: library: the C.UTF-8 locale is there
+[17:13:02.442] PASS: library: c32rtomb writes U+20AC as E2 82 AC
+[17:13:02.442] PASS: library: mbrtoc32 reads E2 82 AC as U+20AC
+[17:13:02.442] PASS: library: mbrtoc16 gives U+1F600 as D83D, then DE00 with (size_t)-3
+[17:13:02.442] PASS: library: c16rtomb writes D83D DE00 as the four bytes of U+1F600
+[17:13:02.443] PASS: library: mbrtoc8 gives U+20AC as E2, then 82 and AC with (size_t)-3
+[17:13:02.443] PASS: library: c8rtomb holds E2 82 until AC, then writes the three bytes
+[17:13:02.444] PASS: library: c16rtomb refuses a lone low surrogate
+[17:13:02.444] PASS: library: c32rtomb refuses a code point past U+10FFFF
+[17:13:02.445] open: NtCreateFile(game:\xsdk_lib_test) failed: 0xC0000034
+[17:13:02.448] PASS: library: a test directory
+[17:13:02.449] PASS: library: last_write_time sets a time
+[17:13:02.449] PASS: library: last_write_time reads it back within 2 s
+[17:13:02.449] library: fs::space available 414605213696 bytes, statvfs 414605213696
+[17:13:02.450] PASS: library: fs::space has what statvfs has
+[17:13:04.063] library_break: 23 passed, 1 failed
+[17:13:04.071] library_break: each variant of the step 2 checks, with the check broken on purpose in it
+[17:13:04.071] library_break: 0 as they are                24 passed, 0 failed: none, as wanted
+[17:13:04.071] library_break: 1 library_mutex_leak         23 passed, 1 failed: its check failed, as wanted
+[17:13:04.072] library_break: 2 library_mutex_race         23 passed, 1 failed: its check failed, as wanted
+[17:13:04.072] library_break: 3 library_timespec_get_zero  23 passed, 1 failed: its check failed, as wanted
+[17:13:04.072] library_break: 0 of 6 variants not as wanted
+[17:13:04.072] exit: status 0, launching game:\library_break_4.xex
+[17:13:04.310] log: game:\library_break_4.log
+[17:13:04.310] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\library_breaks\library_break_4.xex
+[17:13:04.310] log: also over UDP to 192.168.1.196:7371
+[17:13:04.310] library_break: variant 4 of 5, library_uchar_nolow
+[17:13:04.361] display: 1280x720 scaled to the 1920x1080 output
+[17:13:04.386] display: the line counter reached 720 after 19839 us
+[17:13:04.393] library: heap in use 14152 -> 14152 after 10000 std::mutex
+[17:13:04.393] PASS: library: 10,000 std::mutex locked and let go leave the heap whole
+[17:13:04.398] PASS: library: zeroed memory is a mutex that locks twice, and unlocks twice
+[17:13:04.398] PASS: library: PTHREAD_MUTEX_INITIALIZER is all zeros
+[17:13:22.942] PASS: library: six threads racing a mutex's first use count whole
+[17:13:22.949] PASS: library: std::aligned_alloc gives a 256-byte aligned block
+[17:13:22.950] PASS: library: std::timespec_get gives TIME_UTC and a time after 2020
+[17:13:22.950] PASS: library: std::timespec_get refuses another base
+[17:13:22.950] PASS: library: std::quick_exit and std::at_quick_exit link
+[17:13:22.950] PASS: library: code flushed with __builtin___clear_cache returns 42
+[17:13:22.950] PASS: library: rewritten code flushed with __builtin___clear_cache returns 99
+[17:13:22.951] PASS: library: a range across two lines flushed with __builtin___clear_cache returns 42
+[17:13:22.951] PASS: library: the C.UTF-8 locale is there
+[17:13:22.951] PASS: library: c32rtomb writes U+20AC as E2 82 AC
+[17:13:22.951] PASS: library: mbrtoc32 reads E2 82 AC as U+20AC
+[17:13:22.952] FAIL: library: mbrtoc16 gives U+1F600 as D83D, then DE00 with (size_t)-3
+[17:13:22.952] PASS: library: c16rtomb writes D83D DE00 as the four bytes of U+1F600
+[17:13:22.953] PASS: library: mbrtoc8 gives U+20AC as E2, then 82 and AC with (size_t)-3
+[17:13:22.953] PASS: library: c8rtomb holds E2 82 until AC, then writes the three bytes
+[17:13:22.953] PASS: library: c16rtomb refuses a lone low surrogate
+[17:13:22.954] PASS: library: c32rtomb refuses a code point past U+10FFFF
+[17:13:22.954] open: NtCreateFile(game:\xsdk_lib_test) failed: 0xC0000034
+[17:13:22.958] PASS: library: a test directory
+[17:13:22.959] PASS: library: last_write_time sets a time
+[17:13:22.960] PASS: library: last_write_time reads it back within 2 s
+[17:13:22.960] library: fs::space available 414605213696 bytes, statvfs 414605213696
+[17:13:22.960] PASS: library: fs::space has what statvfs has
+[17:13:24.596] library_break: 23 passed, 1 failed
+[17:13:24.604] library_break: each variant of the step 2 checks, with the check broken on purpose in it
+[17:13:24.604] library_break: 0 as they are                24 passed, 0 failed: none, as wanted
+[17:13:24.604] library_break: 1 library_mutex_leak         23 passed, 1 failed: its check failed, as wanted
+[17:13:24.605] library_break: 2 library_mutex_race         23 passed, 1 failed: its check failed, as wanted
+[17:13:24.605] library_break: 3 library_timespec_get_zero  23 passed, 1 failed: its check failed, as wanted
+[17:13:24.605] library_break: 4 library_uchar_nolow        23 passed, 1 failed: its check failed, as wanted
+[17:13:24.605] library_break: 0 of 6 variants not as wanted
+[17:13:24.605] exit: status 0, launching game:\library_break_5.xex
+[17:13:24.846] log: game:\library_break_5.log
+[17:13:24.846] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\library_breaks\library_break_5.xex
+[17:13:24.846] log: also over UDP to 192.168.1.196:7371
+[17:13:24.846] library_break: variant 5 of 5, library_noflush
+[17:13:24.895] display: 1280x720 scaled to the 1920x1080 output
+[17:13:24.920] display: the line counter reached 720 after 18705 us
+[17:13:24.926] library: heap in use 14152 -> 14152 after 10000 std::mutex
+[17:13:24.926] PASS: library: 10,000 std::mutex locked and let go leave the heap whole
+[17:13:24.931] PASS: library: zeroed memory is a mutex that locks twice, and unlocks twice
+[17:13:24.931] PASS: library: PTHREAD_MUTEX_INITIALIZER is all zeros
+[17:13:43.778] PASS: library: six threads racing a mutex's first use count whole
+[17:13:43.785] PASS: library: std::aligned_alloc gives a 256-byte aligned block
+[17:13:43.785] PASS: library: std::timespec_get gives TIME_UTC and a time after 2020
+[17:13:43.786] PASS: library: std::timespec_get refuses another base
+[17:13:43.786] PASS: library: std::quick_exit and std::at_quick_exit link
+[17:13:43.786] PASS: library: code flushed with __builtin___clear_cache returns 42
+[17:13:43.786] PASS: library: rewritten code flushed with __builtin___clear_cache returns 99
+[17:13:43.981] FAIL: library: a range across two lines flushed with __builtin___clear_cache returns 42
+[17:13:43.989] PASS: library: the C.UTF-8 locale is there
+[17:13:43.989] PASS: library: c32rtomb writes U+20AC as E2 82 AC
+[17:13:43.990] PASS: library: mbrtoc32 reads E2 82 AC as U+20AC
+[17:13:43.990] PASS: library: mbrtoc16 gives U+1F600 as D83D, then DE00 with (size_t)-3
+[17:13:43.991] PASS: library: c16rtomb writes D83D DE00 as the four bytes of U+1F600
+[17:13:43.992] PASS: library: mbrtoc8 gives U+20AC as E2, then 82 and AC with (size_t)-3
+[17:13:43.992] PASS: library: c8rtomb holds E2 82 until AC, then writes the three bytes
+[17:13:43.993] PASS: library: c16rtomb refuses a lone low surrogate
+[17:13:43.993] PASS: library: c32rtomb refuses a code point past U+10FFFF
+[17:13:43.994] open: NtCreateFile(game:\xsdk_lib_test) failed: 0xC0000034
+[17:13:43.997] PASS: library: a test directory
+[17:13:43.998] PASS: library: last_write_time sets a time
+[17:13:43.998] PASS: library: last_write_time reads it back within 2 s
+[17:13:43.999] library: fs::space available 414605213696 bytes, statvfs 414605213696
+[17:13:43.999] PASS: library: fs::space has what statvfs has

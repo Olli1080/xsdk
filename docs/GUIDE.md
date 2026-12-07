@@ -392,7 +392,9 @@ FAT32 stick the console formatted, 32 KB on the stick tried before. `truncate` a
 themselves, as the hard disk brings back what was there before. A file opens more than once, to read and to write,
 and one that's open can be removed or renamed as on a POSIX system, since xsdk opens everything with
 `FILE_SHARE_DELETE`, so `std::filesystem::remove_all` works on a folder holding folders (on `hdd:` and a FAT32 stick,
-2026-12-06; results/2026-12-06-milestone-79-step-3-probe/). A handle another title or the dashboard holds without delete
+2026-12-06; results/2026-12-06-milestone-79-step-3-probe/). A file that is deleted while another handle holds it keeps its name until the handle closes, which
+made `remove_all` loop; `unlink` moves it into `.xsdk_trash/` at the root of its drive, still marked, so the name is
+at once gone from its folder, as on a POSIX system (2026-12-07, docs/scope/79-findings.md, F27; the empty folder stays). A handle another title or the dashboard holds without delete
 sharing still stops a removal with 0xC0000043. Files past 2 GiB work (64-bit `off_t`; `ftell`, which returns a `long`,
 refuses them with `EOVERFLOW`; `ftello` doesn't). Permissions can't change, and there are no links. The log, `xsdk_log_write` from any
 thread, is `<title>.log` in `game:\`; `stdout` and `stderr` go there too. With a `net_log.txt` beside the `.xex` each

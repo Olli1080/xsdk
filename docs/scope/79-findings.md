@@ -21,14 +21,14 @@ unknown.
 | F7 | `lstat`, `utimensat` and `realpath` are not used by libstdc++ as built, so nothing is missing at link time | Low | High (`c++config.h`) | settled |
 | F8 | `hardware_concurrency()` goes through `sysconf(_SC_NPROCESSORS_ONLN)` | Low | High (`c++config.h`), Low (value) | console check |
 | F9 | `std::fstream` seeks through 32-bit `lseek`, not just `std::filesystem` | Medium | High | step 2 |
-| F10 | A 64-bit `off_t` on 32-bit newlib is a path newlib's own code rarely takes; the spike builds and links, the run is left | Medium | Medium (builds), High (POSIX and stdio calls past 2 GiB) | console 2026-12-06: `probe_large_file` passes all 32 checks; `std::fstream` past 2 GiB not run |
+| F10 | A 64-bit `off_t` on 32-bit newlib is a path newlib's own code rarely takes; the spike builds and links, the run is left | Medium | Medium (builds), High (POSIX and stdio calls past 2 GiB) | console 2026-12-06: `probe_large_file` passes all 32 checks; 2026-12-07: `std::fstream` past 2 GiB (`probe_cpp_files`) |
 | F11 | One toolchain rebuild takes over an hour and the last stage is all-or-nothing | Medium | High | step 2: build split done; a full rebuild took 29 min, and libgcc, libstdc++ and the checks after the compiler 4 |
 | F12 | The ABI marker has one bit, so a version needs a design | Low | High | step 2 |
 | F13 | The draft's timing checks are tighter than the console's sleeps | Low | High | edit |
 | F14 | Waits that timed out early on the console are unexplained | Medium | Low | step 1 probe |
 | F15 | Xenia can check none of this, so every step costs console runs | Medium | High | planning |
 | F16 | `temp_directory_path` is `/tmp`, a device path to the kernel | Low | Medium | decision 4 |
-| F17 | `stat` wraps `st_size` silently past 2 GiB instead of failing, and `file_size` follows | High | High (code), Medium (client) | step 2; console 2026-12-06: `stat` and `fstat` give 3 GiB; `fs::file_size` and the client's `size_of` not run past 2 GiB |
+| F17 | `stat` wraps `st_size` silently past 2 GiB instead of failing, and `file_size` follows | High | High (code), Medium (client) | step 2; console 2026-12-06: `stat` and `fstat` give 3 GiB; 2026-12-07: `fs::file_size` too (`probe_cpp_files`); the client's `size_of` not run past 2 GiB |
 | F18 | `<mdspan>` isn't in GCC 15.3's libstdc++, and the target has no `float16_t`, `bfloat16_t`, `float128_t` | Medium | High (header absent, status page, macros) | decision 9 |
 | F19 | `std::stacktrace` compiles but doesn't link: it needs `-lstdc++exp`, which no xsdk build line passes; "addresses only" was never run | Medium | High (link), High (console 2026-12-07) | step 6: `-lstdc++exp` added; console 2026-12-07: addresses right, names empty, and with `XSDK_STACKTRACE=elf` function, file and line from the DWARF |
 | F20 | `fs::last_write_time(path, time)` fails with `function_not_supported`: newlib's `<utime.h>` declares no `utime`, so configure leaves `_GLIBCXX_USE_UTIME` off | Medium | High (configure's test, `c++config.h`, fs_ops.cc:1102-1113) | step 2: done on the PC (`_GLIBCXX_USE_UTIME` set); console 2026-12-06: `last_write_time` sets a time and reads it back within 2 s |
@@ -37,6 +37,8 @@ unknown.
 | F23 | `std::shared_mutex` and `std::pmr::synchronized_pool_resource` leaked 112 bytes each: libstdc++'s `~__shared_mutex_pthread` is `= default` when `PTHREAD_RWLOCK_INITIALIZER` exists, so `pthread_rwlock_destroy` never ran, and xsdk's rwlock allocated two condition variables on first use | Medium | High (console heap counts: 112 bytes a lock) | fixed in src/pthread.c (the lock holds its state, as the mutex does); console 2026-12-07: `library_check` 57 of 57 |
 | F24 | `pthread_once` ran every routine under one lock all `once`s shared, so `std::async(...).get()` deadlocked: `get` joins inside `call_once`, and the task's thread needed another `once` | High | High (console: `probe_thread_local` permutations 62 and 63 hung; log gone, table quoted below) | fixed in src/pthread.c (a state per `once`); console 2026-12-07: `library_check` async checks pass |
 | F25 | A thread's key destructors ran oldest key first, so emutls freed the storage of `thread_local` objects before libstdc++ destroyed them; two threads ending together then crashed the title | High | Medium (inferred from libgcc/libstdc++ source and the console pattern, no stack) | fixed in src/pthread.c (newest key first); console 2026-12-07: 9 of 9 crashes gone, `library_check` 68 of 68 |
+| F26 | A record-form instruction (`mr.`, `or.`, `add.`...) sets CR0 from the register's low word only on the console, but GCC uses them on 64-bit values: `truncate`'s `length_bytes < 0` was `mr. r30,r4; blt`, so 2.25 GiB looked negative and `fs::resize_file` failed with `EINVAL` past 2 GiB | High | High (console: `or.` of 0x90000000 gives CR0 8, of 0x100000000 gives 2; `truncate` fails and `ftruncate` doesn't) | `truncate` fixed in src/path.c; the other record forms on 64-bit values are not checked, and whether the compiler should stop making them is open (TODO.md) |
+| F27 | A deleted file keeps its name, listed and openable, until its last handle closes, so `std::filesystem::remove_all` over a folder with an open file never returned: 128,000 `unlinkat` calls on one file in 5 s | High | High (console: counted by a wrapped `unlinkat`) | fixed in src/path.c (`unlinkat` moves a held file into `.xsdk_trash/` on its volume); console 2026-12-07: `remove_all` returns in 50 ms, `xsdk_test` 786 and `library_check` 68 of 68 |
 
 ## F1. The time zone decision doesn't hold
 
@@ -397,7 +399,7 @@ condition variable, a thread, a latch, a barrier and a semaphore left none.
   variable round trip and a `packaged_task` all take 0.1 ms, the first exception thrown in a task 0.9 ms. The server stamps
   a line when its datagram arrives, and lines of one run often carry the same millisecond, so the gaps look like the
   UDP log arriving late, not the title waiting. `library_check` now logs the console's own time for a gap of 20 ms or more
-  between checks; a run with it settles the question (not run yet).
+  between checks; the run with it (`library_check-5-console-clock-68-of-68.log`) shows it was the log.
 
 ## F25. Key destructors in the wrong order crashed `thread_local` objects
 
@@ -427,6 +429,48 @@ permutation of what ran before, what a thread does and how it is made in its own
   crash and no hang (`thread_local-3-...`, `-4-...`).
 - **A user key made before libgcc's** that touches a `thread_local` in its destructor now runs after emutls freed it:
   the storage is made again on the touch and freed in the next round (`DESTRUCTOR_ROUNDS` is 4). Untried.
+
+## F26. Record forms see the low word of a 64-bit register
+
+The question: `fs::resize_file` to 2.25 GiB and to 2.5 GiB gave `EINVAL` on the console, with no line from the SDK's
+`truncate`, which logs every failing kernel call (results/2026-12-07-milestone-79-library-checks/cpp_files-1-...).
+- **Console:** `truncate(path, 2415919104)` returned -1 with `errno` 22, and `ftruncate(fd, 2415919104)` on the same file
+  returned 0 and left it at that size. `truncate`'s code, read from the title's ELF, starts `mr. r30,r4; blt`, which is
+  `if (length_bytes < 0)` with the move and the test in one instruction; `ftruncate` tests the value another way.
+- **The measurement** (results/2026-12-07-milestone-79-library-checks/cpp_files-2-...): `or.` of 0x90000000 left CR0 at 8 (less than), of 0x100000000 at 2 (equal).
+  Both are positive as 64 bits. CR0 of a record form saw the low word, as a PowerPC does in 32-bit mode (MSR[SF] clear;
+  inferred, the register isn't read). The title runs with 64-bit registers and 64-bit loads and stores, and `cmpdi` and
+  `cmpld` compare all of them; only the record forms don't.
+- **Why GCC makes them:** with `-m32 -mpowerpc64` the toolchain's `word_mode` is DImode (gcc-xsdk.patch), and
+  rs6000.md's record-form patterns (`*mov<mode>_internal2`, which prints `mr.`) take any `WORD`. Nothing there knows the
+  console's CR0 is 32 bits wide.
+- **Fix, `truncate` only:** the sign bit comes out of an `srdi` in an asm (src/path.c), since a shift or an unsigned
+  compare that GCC can see turns back into `< 0`. `truncate` returns 0 and `resize_file` down and up across 2 GiB passes
+  (results/2026-12-07-milestone-79-library-checks/cpp_files-3-...); the title's code has `srdi`, `cmpwi`, `bne` there.
+- **What is not known:** how many other 64-bit values are tested through a record form. `libxsdk.a` has 9 `mr.`, newlib's
+  `libc.a` 2, `libstdc++.a` none; `truncate` is the one found that compares a 64-bit value (the others' operands were not all read), and `add.`, `subf.`,
+  `and.`, `or.` and `rldicl.` (about 200 in `probe_cpp_files`, most on 32-bit values) were not looked at one by one. The
+  clean fix is in the compiler, no record form on a DImode value, which is a toolchain rebuild; the other is to find the
+  sites. Not decided (TODO.md, "Record forms on 64-bit values").
+
+## F27. A deleted name that is still held stays in its folder
+
+The question: `remove_all` on a tree with a file open never returned (results/2026-12-07-milestone-79-library-checks/cpp_files-1-...).
+- **Console:** libstdc++'s `remove_all` lists a folder, calls `unlinkat` on what it finds and goes on. The kernel marks
+  a file deleted and keeps its name until its last handle closes; here the name stayed in the listing and `unlinkat`'s
+  open of it succeeded again: `unlinkat` ran 128,283 times in 5 s, 128,279 of them on `held.txt`, none failed. Closing
+  the handle ended it. On a POSIX system the name goes at once; on Windows an open of a file in that state fails.
+- **Probe:** an open file can be renamed into another folder (return 0), still reads through its handle, can be marked
+  for deletion there, and the folder it came from can be removed while the handle is open (results/2026-12-07-milestone-79-library-checks/cpp_files-1-...).
+- **Fix:** after `unlinkat` has marked a file and closed its handle, it opens the name once more. When that fails the
+  file is gone, the usual case and the only cost. When it opens, something holds the file: it is renamed into
+  `.xsdk_trash/` at the root of its volume under a counter, marked again, and goes at its last close. A move that fails
+  is logged and leaves the file where it was. `remove_all` then returns in 50 ms and removes 6 entries, with no error
+  (results/2026-12-07-milestone-79-library-checks/cpp_files-3-...); `xsdk_test` 786 of 0 and `library_check` 68 of 68 after it
+  (results/2026-12-07-milestone-79-library-checks/xsdk_test-786-passed-0-failed-after-unlinkat-and-truncate.log, `library_check-6-...`).
+- **What stays:** the empty `.xsdk_trash/` folder, made once on a volume where a held file was deleted, and a file left in
+  it by a title that ends before its handle closes (the kernel closes handles then, so the file goes with them; after a
+  crash or a reset it stays). Nothing cleans up either, on purpose: a sweep at start would be one more thing to go wrong.
 
 ## Checked and fine
 

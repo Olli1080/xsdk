@@ -89,7 +89,7 @@ or broken:
    - **The build is split** so libstdc++'s configuration and newlib rebuild in minutes, not with the compiler: the
      last stage of tools/toolchain/build.sh is now `gcc-compiler`, `gcc-libgcc` and `gcc-libstdc++` with a stamp each,
      keyed by what they're made of (F11; done, about 5 minutes after a newlib change). A spike went first: the `off_t`
-     hunk, newlib alone, and a title that writes and reads past 4 GiB (F10; builds and links, the console run is left).
+     hunk, newlib alone, and a title that writes and reads past 4 GiB (F10; ran on the console 2026-12-06, `probe_large_file`).
    - **A stale object can't link:** the ABI version goes into the ELF flags as a second bit beside `EF_PPC_XSDK`
      (0x100; the new one 0x200), and the linker
      refuses an object of another version, as it refuses another calling convention (binutils-xsdk.patch;
@@ -103,6 +103,8 @@ or broken:
    kernel takes it, src/file.c opens with all three shares and src/path.c's removing, renaming and `unlinkat` too, as
    a POSIX title expects (TODO.md, "A folder removed while it's open"). If not, `unlinkat` and `rmdir` close the
    folder's handle in xsdk's directory streams first; which, the probe decides.
+   Console 2026-12-07: the kernel takes it with `FILE_SHARE_DELETE`, and a file still held when it is deleted
+   keeps its name, which made `remove_all` loop; `unlinkat` moves such a file out of the way (F27).
 4. **The rest of `std::filesystem`,** each behind its configure macro from step 1:
    - `last_write_time` setting times, which libstdc++ does through `utime` once the sysroot has xsdk's `<utime.h>`
      (F20; `lstat`, `utimensat` and `futimens` aren't used, F7), in FATX's 2-second steps (docs/HARDWARE.md, "FATX keeps

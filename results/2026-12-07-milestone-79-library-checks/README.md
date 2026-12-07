@@ -2,7 +2,8 @@
 
 Run on the owner's RGH console through the XbStore client's tests screen (R3 on the list, A downloads and starts one;
 the log comes back over UDP 7371). Titles: `library_check` (tests/library_check.cpp, tests/test_cpp_stdlib.cpp),
-`xsdk_test` and `probe_thread_local` (tests/probe_thread_local.cpp). Findings: docs/scope/79-findings.md, F23 to F25.
+`xsdk_test`, `probe_thread_local` (tests/probe_thread_local.cpp), `probe_cpp_files` and `library_break`. Findings:
+docs/scope/79-findings.md, F23 to F27.
 
 | Log | What it shows |
 |---|---|
@@ -15,6 +16,11 @@ the log comes back over UDP 7371). Titles: `library_check` (tests/library_check.
 | `thread_local-2-tail-of-run-with-9-crashes.log` | The end of `probe_thread_local` run 2 (96 permutations) with its summary: 86 ok, 1 failed (the test's own), 9 crashed, all `thread_local` objects with destructors at two or eight threads (F25) |
 | `thread_local-3-key-order-fixed-95-of-96.log` | After newest-key-first destructors: 95 ok, 1 failed (the test made no key for one permutation), 0 crashed |
 | `thread_local-4-96-of-96.log` | After the test's own fix: 96 of 96 |
+| `library_check-5-console-clock-68-of-68.log`, `library_check-6-after-unlinkat-and-truncate-68-of-68.log` | 68 of 68 with the console's own clock in the gaps (the 1 to 2 s were the UDP log, F24), and again after the `unlinkat` and `truncate` fixes |
+| `xsdk_test-786-passed-0-failed.log`, `...-worker-thread.log`, `...-after-unlinkat-and-truncate.log` | `xsdk_test` 786 of 0: before the status screen's clock, with its checks on a thread of their own, and after F26 and F27 |
+| `cpp_files-1-remove_all-never-returns-128000-unlinkat.log` | `probe_cpp_files`: `remove_all` with a file open does not return in 5 s, `unlinkat` ran 128,000 times on it; the file can be moved while open (F27); `truncate` fails past 2 GiB where `ftruncate` doesn't |
+| `cpp_files-2-remove_all-fixed-record-forms-low-word.log` | After `unlinkat` moves a held file: `remove_all` returns in 50 ms; `or.` of 0x90000000 gives CR0 8 and of 0x100000000 gives 2 (F26) |
+| `cpp_files-3-remove_all-and-resize_file-fixed-1-failed.log` | After `truncate`'s fix: `resize_file` down to 2.25 GiB and up to 2.5 GiB pass; the one failure is the record-form check, which became a log line |
 
 The per-process logs of `probe_thread_local` run 1 (73 permutations: 67 ok, 6 did not finish) and of the first
 `library_check` run that stopped at "eight threads on one once_flag" were rotated off the server before they were copied.
@@ -24,5 +30,18 @@ How to read a `probe_thread_local` log: every start prints "[k/N] name" and the 
 the state file for the permutation before it prints "didn't finish, a crash or a hang" and marks it "crashed"; the end
 prints one line per permutation and "N permutations: a ok, b failed, c crashed".
 
-Not run: `probe_cpp_files` ("fstream and filesystem past 2 GiB"), the five `break_*` variants of `xsdk_test`, and `xsdk_test`
-itself since the three `pthread.c` fixes.
+## The step 2 checks, each broken on purpose once
+
+`tests/library_break.cpp` runs `xsdk_test`'s step 2 checks in six processes: unchanged, then built with one of
+`tests/breaks/library_*.patch` each. Each file here is one run, its processes' logs in order.
+
+| Log | What it shows |
+|---|---|
+| `library_breaks-1-race-and-noflush-not-caught.log` | `mutex_leak`, `timespec_get_zero` and `uchar_nolow` fail their check; `mutex_race` passed all 24 (the race check then ran its threads on one hardware thread, 100 rounds), and so did `noflush` |
+| `library_breaks-2-race-check-without-a-time-limit-hangs.log` | With six placed threads and 20,000 rounds, the `mutex_race` build never comes back from the check: a critical section set up twice leaves a thread waiting |
+| `library_breaks-3-race-caught-noflush-stops-the-title.log` | With a 3 s limit a round: `mutex_race` fails in round 0. `noflush` fails its check, then the title stops before its summary |
+| `library_breaks-4-all-five-caught.log` | `noflush` moved to the end: all five fail their own check (`mutex_race` in round 30), the unchanged build 24 of 24; `noflush` stops the title again |
+| `xsdk_test-786-passed-0-failed-with-timed-race-check.log` | `xsdk_test` 786 of 0 with the changed race check |
+
+Why `noflush` stops the title is not established. It runs code that was written and not flushed, and the stop came only
+in the runs where that check failed.

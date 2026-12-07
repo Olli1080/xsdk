@@ -1,0 +1,1439 @@
+[02:23:00.870] log: game:\xsdk_test.log
+[02:23:00.870] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\xsdk_test\xsdk_test.xex
+[02:23:00.870] log: also over UDP to 192.168.1.196:7371
+[02:23:00.870] xsdk test title
+[02:23:00.890] display: 1280x720 scaled to the 1920x1080 output
+[02:23:00.944] display: the line counter reached 720 after 29573 us
+[02:23:03.162] PASS: splash: the vulkan4xenon logo shown
+[02:23:03.163] PASS: start: main gets argc 1, argv[0] the .xex's name without its quotes, and a null argv[1]
+[02:23:03.163] PASS: read-only data
+[02:23:03.168] PASS: initialised data
+[02:23:03.168] PASS: zeroed data
+[02:23:03.168] PASS: data is writable
+[02:23:03.168] PASS: MmQueryStatistics: a wrong size refused
+[02:23:03.168] PASS: MmQueryStatistics: answers
+[02:23:03.168] memory: 131072 pages in all, 784 the kernel's, highest page 0x1FFFF
+[02:23:03.168] memory: title: 118682 pages free; 767 MB virtual, 464 MB reserved
+[02:23:03.168] memory: title pages: 920 physical, 76 pool, 256 stack, 2816 image, 96 heap
+[02:23:03.168] memory: title pages: 16 virtual, 2 page table, 16 cache
+[02:23:03.168] memory: system: 1620 pages free; 31 MB virtual, 11 MB reserved
+[02:23:03.168] memory: system pages: 887 physical, 154 pool, 286 stack, 1968 image, 2416 heap
+[02:23:03.168] memory: system pages: 11 virtual, 2 page table, 64 cache
+[02:23:03.168] memory: 463 MB free for the title
+[02:23:03.168] PASS: MmQueryStatistics: the title's free pages lie within the total
+[02:23:03.168] PASS: sysconf: the physical pages and their size are the console's
+[02:23:03.168] PASS: getpagesize: the page size sysconf gives
+[02:23:03.168] PASS: sbrk: the heap's reservation covers the title's free memory
+[02:23:03.173] memory: 118682 pages free before 16 MB of heap growth, 114582 after
+[02:23:03.173] PASS: MmQueryStatistics: heap growth takes free pages
+[02:23:03.174] PASS: posix_memalign: memory at alignments up to 64 KB, and EINVAL for 24 and 2
+[02:23:03.175] PASS: malloc, calloc and realloc: 16-byte aligned, small, mapped, and moved within the heap and into a map
+[02:23:03.176] memory: 1 MB at 0x1D070010 in 1 new maps of 1028 KB; pages free 118666 before, 118408 held, 118666 after its free
+[02:23:03.176] PASS: malloc: 1 MB lands in a map of its own, outside the sbrk heap
+[02:23:03.181] PASS: realloc: 64 KB grown to 1 MB and 2 MB moves into maps, and back to 64 KB, keeping its contents
+[02:23:03.181] memory: memalign gave 0x1D071000; 118666 pages free before it, 118666 after its free
+[02:23:03.181] PASS: memalign: 512 KB at 4 KB alignment is mapped and aligned, and its free gives its pages back
+[02:23:03.184] PASS: calloc: 1 MB is mapped and reads zero after a freed 1 MB was dirtied
+[02:23:03.188] memory: 16 rounds grew the sbrk heap by 0 KB at most, 0 KB with only the small blocks left
+[02:23:03.189] PASS: malloc: 16 large blocks of 256 KB to 1.2 MB between small ones grow the sbrk heap by 256 KB at most
+[02:23:03.189] threads: producer queued 100 items
+[02:23:03.189] threads: consumer summed 100 items
+[02:23:03.190] threads: done event 0x00000000, sum 5050
+[02:23:03.190] PASS: threads hand work over
+[02:23:03.190] PASS: threads exit
+[02:23:03.190] placement: the main thread runs on hardware thread 0
+[02:23:03.191] PASS: placement: the main thread runs on one of the six hardware threads
+[02:23:03.191] placement: an unplaced thread ran on 0
+[02:23:03.191] PASS: placement: an unplaced thread runs where its creator does
+[02:23:03.192] placement: threads started on 0 to 5 ran on 0 1 2 3 4 5
+[02:23:03.192] PASS: placement: a thread started on each hardware thread runs there
+[02:23:03.192] placement: a thread moved to 0 to 5 ran on 0 1 2 3 4 5
+[02:23:03.193] PASS: placement: a thread moved to each hardware thread runs there
+[02:23:04.117] placement: one busy thread did 18653184 passes in 300 ms; two on two cores 100% and 93% of that, two on one hardware thread 51% and 53%
+[02:23:04.117] PASS: placement: two busy threads on two cores each get most of one's work done
+[02:23:04.117] PASS: placement: two busy threads on one hardware thread share its time
+[02:23:04.117] pthread: a thread's stack is 1048576 bytes by default, 393216 when 393216 are asked for
+[02:23:04.117] PASS: pthread: a thread gets the stack size its attributes ask for
+[02:23:04.119] PASS: pthread: a thread made detached retains its kernel handle
+[02:23:04.120] PASS: pthread: a bad detach state and a one-byte stack are refused
+[02:23:04.120] PASS: pthread: attributes read back their detach state and stack size, 0 for the .xex's default stack
+[02:23:04.120] PASS: pthread_exit: its value reaches pthread_join, the thread's key destructor runs, and nothing after it does
+[02:23:04.121] PASS: pthread_exit: a detached thread and one xsdk_thread_create made end there, each running its key destructor
+[02:23:04.323] pthread: timed waits of 100 ms took 100733674 ns on CLOCK_REALTIME, 99996932 ns on CLOCK_MONOTONIC
+[02:23:04.323] PASS: pthread: a condition's timed wait lasts until its deadline on CLOCK_REALTIME, or on CLOCK_MONOTONIC set in its attributes
+[02:23:04.323] objects: M55 acceptance diagnostics v4
+[02:23:04.323] PASS: objects: wait-any returns the signalled index
+[02:23:04.323] PASS: objects: wait-all needs all three objects
+[02:23:04.324] PASS: objects: 64 waits succeed and 65 are refused
+[02:23:04.324] PASS: objects: clear leaves an event unsignalled
+[02:23:04.344] PASS: objects: signal-and-wait signals ready and wakes on the pulse
+[02:23:04.345] PASS: objects: manual pulse wakes both waiters and leaves clear
+[02:23:04.365] PASS: objects: a non-owner cannot release a mutant
+[02:23:04.366] PASS: objects: recursive ownership blocks another thread until both releases
+[02:23:04.366] PASS: objects: waiting for an abandoned mutant reports abandonment
+[02:23:04.371] objects: 5 ms one-shot set=0x00000000 wait=0x00000000 elapsed=5192281 ns
+[02:23:04.372] PASS: objects: a 5 ms one-shot fires once within a 2 ms tick
+[02:23:04.541] objects: periodic set=0x00000000 last_wait=0x00000000 fires=20 elapsed=117551117 ns intervals=5000060..6001925 ns
+[02:23:04.541] PASS: objects: 20 periodic firings allow 2 ms lateness per period
+[02:23:04.541] objects: cancel=0x00000000 state=0 drain=0x00000102 after=0x00000102
+[02:23:04.541] PASS: objects: a cancelled timer stops firing
+[02:23:04.542] PASS: objects: concurrent list pushes pop 2000 unique entries
+[02:23:04.542] PASS: objects: list flush returns the chain and empties the list
+[02:23:04.542] objects: mixed event create=0x00000000 handle=F8000100
+[02:23:04.542] objects: mixed semaphore create=0x00000000 handle=F800010C
+[02:23:04.543] objects: mixed mutant create=0x00000000 handle=F8000108
+[02:23:04.543] objects: mixed thread create=0x00000000 handle=F80000FC
+[02:23:04.543] objects: mixed completed thread status=0x00000000
+[02:23:04.543] PASS: objects: mixed ready control starts with a completed thread
+[02:23:04.544] objects: mixed wait-all status=0x00000000 elapsed=3288 ns
+[02:23:04.544] PASS: objects: wait-all accepts an event, semaphore, mutant and thread
+[02:23:04.544] objects: mixed mutant release=0x00000000
+[02:23:04.544] PASS: objects: mixed wait releases acquired mutant
+[02:23:04.544] PASS: objects: mixed handle closes
+[02:23:04.545] PASS: objects: mixed handle closes
+[02:23:04.545] PASS: objects: mixed handle closes
+[02:23:04.565] objects: pending ready target=0x00000000 waiter=0x00000000 signal=0x00000000 held=0x00000102 target=0x00000102
+[02:23:04.566] objects: pending gate=0x00000000 target wait=0x00000000 mixed=0x00000003 elapsed=20209584 ns release=0x00000000 token=0x00000102
+[02:23:04.566] PASS: objects: mixed wait-all stays pending while the target thread is gated
+[02:23:04.566] PASS: objects: pending mixed wait-all completes after the target thread ends
+[02:23:04.566] PASS: objects: pending mixed wait takes the semaphore and owns the mutant
+[02:23:04.567] PASS: objects: pending mixed handle closes
+[02:23:04.567] PASS: objects: pending mixed handle closes
+[02:23:04.567] PASS: objects: pending mixed handle closes
+[02:23:04.567] PASS: objects: pending gate handles close
+[02:23:04.567] thread control: original query=0 policy=0 priority=0
+[02:23:04.568] thread control: range=-16..16 restore set=0 get=0 requested=0 actual=0
+[02:23:04.568] thread control: priority requested=-16 set=0 get=0 actual=-16 expected=-16 policy=0
+[02:23:04.568] thread control: priority requested=-15 set=0 get=0 actual=-3 expected=-3 policy=0
+[02:23:04.569] thread control: priority requested=-14 set=0 get=0 actual=-3 expected=-3 policy=0
+[02:23:04.569] thread control: priority requested=-13 set=0 get=0 actual=-3 expected=-3 policy=0
+[02:23:04.569] thread control: priority requested=-12 set=0 get=0 actual=-3 expected=-3 policy=0
+[02:23:04.569] thread control: priority requested=-11 set=0 get=0 actual=-3 expected=-3 policy=0
+[02:23:04.569] thread control: priority requested=-10 set=0 get=0 actual=-3 expected=-3 policy=0
+[02:23:04.570] thread control: priority requested=-9 set=0 get=0 actual=-3 expected=-3 policy=0
+[02:23:04.570] thread control: priority requested=-8 set=0 get=0 actual=-3 expected=-3 policy=0
+[02:23:04.570] thread control: priority requested=-7 set=0 get=0 actual=-3 expected=-3 policy=0
+[02:23:04.570] thread control: priority requested=-6 set=0 get=0 actual=-3 expected=-3 policy=0
+[02:23:04.571] thread control: priority requested=-5 set=0 get=0 actual=-3 expected=-3 policy=0
+[02:23:04.571] thread control: priority requested=-4 set=0 get=0 actual=-3 expected=-3 policy=0
+[02:23:04.571] thread control: priority requested=-3 set=0 get=0 actual=-3 expected=-3 policy=0
+[02:23:04.571] thread control: priority requested=-2 set=0 get=0 actual=-2 expected=-2 policy=0
+[02:23:04.571] thread control: priority requested=-1 set=0 get=0 actual=-1 expected=-1 policy=0
+[02:23:04.572] thread control: priority requested=0 set=0 get=0 actual=0 expected=0 policy=0
+[02:23:04.572] thread control: priority requested=1 set=0 get=0 actual=1 expected=1 policy=0
+[02:23:04.572] thread control: priority requested=2 set=0 get=0 actual=2 expected=2 policy=0
+[02:23:04.572] thread control: priority requested=3 set=0 get=0 actual=3 expected=3 policy=0
+[02:23:04.573] thread control: priority requested=4 set=0 get=0 actual=4 expected=4 policy=0
+[02:23:04.573] thread control: priority requested=5 set=0 get=0 actual=4 expected=4 policy=0
+[02:23:04.573] thread control: priority requested=6 set=0 get=0 actual=4 expected=4 policy=0
+[02:23:04.573] thread control: priority requested=7 set=0 get=0 actual=4 expected=4 policy=0
+[02:23:04.574] thread control: priority requested=8 set=0 get=0 actual=4 expected=4 policy=0
+[02:23:04.574] thread control: priority requested=9 set=0 get=0 actual=4 expected=4 policy=0
+[02:23:04.574] thread control: priority requested=10 set=0 get=0 actual=4 expected=4 policy=0
+[02:23:04.574] thread control: priority requested=11 set=0 get=0 actual=4 expected=4 policy=0
+[02:23:04.575] thread control: priority requested=12 set=0 get=0 actual=4 expected=4 policy=0
+[02:23:04.575] thread control: priority requested=13 set=0 get=0 actual=4 expected=4 policy=0
+[02:23:04.575] thread control: priority requested=14 set=0 get=0 actual=4 expected=4 policy=0
+[02:23:04.575] thread control: priority requested=15 set=0 get=0 actual=4 expected=4 policy=0
+[02:23:04.576] thread control: priority requested=16 set=0 get=0 actual=16 expected=16 policy=0
+[02:23:04.576] PASS: thread control: priorities match kernel limits and restore
+[02:23:04.576] PASS: thread control: invalid priority and hardware thread are refused
+[02:23:04.576] PASS: thread control: pseudo handle sets priority and reports the previous value
+[02:23:04.877] thread control: same-HT passes normal=0 raised=3319219
+[02:23:04.877] PASS: thread control: a raised busy thread gets at least 95 percent on one hardware thread
+[02:23:04.881] PASS: thread control: another busy thread moves from hardware thread 2 to 3
+[02:23:04.881] PASS: thread control: a waiting thread wakes on its new hardware thread
+[02:23:04.881] PASS: thread control: the pseudo handle places the caller
+[02:23:04.902] PASS: semaphore: post wakes a worker in sem_wait
+[02:23:04.902] PASS: semaphore: trywait at zero returns EAGAIN
+[02:23:04.922] PASS: semaphore: realtime timedwait expires at its deadline
+[02:23:04.944] PASS: semaphore: monotonic clockwait expires at its deadline
+[02:23:04.944] PASS: semaphore: invalid clock and nanoseconds are refused
+[02:23:04.944] PASS: semaphore: getvalue counts posts and successful takes
+[02:23:04.944] PASS: semaphore: an available token succeeds even past its deadline
+[02:23:04.944] PASS: semaphore: destroy releases its handle
+[02:23:04.945] PASS: semaphore: shared and excessive initial counts are refused
+[02:23:04.945] PASS: semaphore: post at the limit returns EOVERFLOW without changing count
+[02:23:04.945] PASS: pages: anonymous pages are zeroed and accept writes
+[02:23:04.946] PASS: pages: read-only protection reads back and restores writable
+[02:23:04.946] PASS: pages: no-access protection restores to writable
+[02:23:04.946] PASS: pages: executable protection is refused
+[02:23:04.946] mprotect: NtProtectVirtualMemory failed: 0xC000002D
+[02:23:04.947] PASS: pages: partial unmap preserves neighbours and leaves a hole
+[02:23:04.947] pages: unmap free pages 118600 -> 118665
+[02:23:04.947] PASS: pages: unmap returns committed pages to the kernel
+[02:23:04.947] PASS: pages: a repeated unmap of released memory succeeds
+[02:23:04.948] PASS: pages: msync, mlock and munlock
+[02:23:04.948] PASS: pages: files, fixed and shared mappings are refused
+[02:23:04.948] PASS: pages: zero length, overflow and unaligned ranges are refused
+[02:23:04.948] PASS: pages: executable mappings are refused
+[02:23:04.948] PASS: pages: physical protection changes and restores
+[02:23:04.953] PASS: pages: malloc maps again after the heap check
+[02:23:04.964] pages: heap breaks before=00086000 allocated=02087000 freed=00074000; pages=118665 -> 110465 -> 118681
+[02:23:04.964] PASS: pages: heap buffer stores data on all 8192 pages
+[02:23:04.964] PASS: pages: freeing 32 MB at the heap top returns its pages
+[02:23:04.965] PASS: jit: written code returns 42
+[02:23:04.965] PASS: jit: rewritten code returns 99
+[02:23:04.965] PASS: jit: unaligned range crossing a line returns 42
+[02:23:04.966] PASS: jit: 129-byte range publishes both lines and returns 99
+[02:23:05.026] display: 1280x720 scaled to the 1920x1080 output
+[02:23:05.060] display: the line counter reached 720 after 28343 us
+[02:23:05.062] PASS: clocks: CLOCK_MONOTONIC_RAW reads the time base CLOCK_MONOTONIC does
+[02:23:05.062] clocks: steps of 321 ns monotonic, 81 ns raw, 1000000 ns realtime
+[02:23:05.063] PASS: clocks: CLOCK_MONOTONIC and CLOCK_MONOTONIC_RAW step finer than 0.1 ms
+[02:23:05.063] clocks: clock_getres gives 1000000 ns realtime, 21 ns monotonic, 21 ns raw
+[02:23:05.063] PASS: clocks: clock_getres gives CLOCK_REALTIME's step as measured, the time base's 21 ns tick for the monotonic clocks, and refuses an unknown clock
+[02:23:05.316] clocks: over 252000000 ns of the kernel's system time CLOCK_MONOTONIC counted 251998496 ns, -5 ppm off
+[02:23:05.316] PASS: clocks: CLOCK_MONOTONIC keeps the kernel's time to 0.05%
+[02:23:05.376] clocks: 20 sleeps of 2000000 ns took 2455659 to 3060571 ns
+[02:23:05.376] PASS: clocks: nanosleep never returns early
+[02:23:06.377] clocks: sleep(0) and sleep(1) took 1000555468 ns, 0 s left
+[02:23:06.377] PASS: clocks: sleep(1) lasts a second on CLOCK_MONOTONIC, and sleep leaves none to sleep
+[02:23:06.377] clocks: KeQueryPerformanceFrequency reports 50000000 Hz
+[02:23:06.377] PASS: clocks: KeQueryPerformanceFrequency, declared with its 64-bit return, reads 50 MHz
+[02:23:06.377] kernel entry: while holding 64-bit values and doubles, GCC's code had in r14-r31 low halves FFE00000, high halves FFE00000, f14-f31 FF000000, v14-v31 00000000
+[02:23:06.378] kernel entry: while holding twenty vectors, GCC's code had in r14-r31 low halves FF800000, high halves FF800000, f14-f31 F0000000, v14-v31 FFFFC000
+[02:23:06.378] kernel entry: after it returned, its caller found changed r14-r31 low halves 00000000, high halves 00000000, f14-f31 00000000, v14-v31 00000000
+[02:23:06.378] PASS: kernel entry: GCC's code held 64-bit values in r14-r31, high halves too
+[02:23:06.378] PASS: kernel entry: GCC's code held doubles in f14-f31
+[02:23:06.379] PASS: kernel entry: GCC's code held vectors in v14-v19
+[02:23:06.379] PASS: kernel entry: called as the kernel calls it, GCC's code gives back r14-r31 whole, f14-f31 and v14-v31
+[02:23:06.881] interrupts: 267519 permutations in half a second of clock interrupts, 0 wrong
+[02:23:06.881] PASS: interrupts: 64-bit values held across interrupts come through whole
+[02:23:06.881] PASS: files: basename and dirname split paths as POSIX has them, a drive's with \ too
+[02:23:06.881] PASS: fnmatch: leading periods, slashes under FNM_PATHNAME, escapes, and brackets with ranges, a class, '!' and ']' first; an unknown flag refused
+[02:23:06.881] files: the log opened for reading while it's open: 0x00000000, starting "log: "
+[02:23:06.881] PASS: log read while it's open
+[02:23:06.882] files: a line to time, 1 of 100
+[02:23:06.882] files: a line to time, 2 of 100
+[02:23:06.883] files: a line to time, 3 of 100
+[02:23:06.883] files: a line to time, 4 of 100
+[02:23:06.883] files: a line to time, 5 of 100
+[02:23:06.883] files: a line to time, 6 of 100
+[02:23:06.884] files: a line to time, 7 of 100
+[02:23:06.884] files: a line to time, 8 of 100
+[02:23:06.884] files: a line to time, 9 of 100
+[02:23:06.884] files: a line to time, 10 of 100
+[02:23:06.884] files: a line to time, 11 of 100
+[02:23:06.884] files: a line to time, 12 of 100
+[02:23:06.884] files: a line to time, 13 of 100
+[02:23:06.885] files: a line to time, 14 of 100
+[02:23:06.885] files: a line to time, 15 of 100
+[02:23:06.885] files: a line to time, 16 of 100
+[02:23:06.885] files: a line to time, 17 of 100
+[02:23:06.885] files: a line to time, 18 of 100
+[02:23:06.886] files: a line to time, 19 of 100
+[02:23:06.886] files: a line to time, 20 of 100
+[02:23:06.886] files: a line to time, 21 of 100
+[02:23:06.886] files: a line to time, 22 of 100
+[02:23:06.887] files: a line to time, 23 of 100
+[02:23:06.887] files: a line to time, 24 of 100
+[02:23:06.887] files: a line to time, 25 of 100
+[02:23:06.887] files: a line to time, 26 of 100
+[02:23:06.888] files: a line to time, 27 of 100
+[02:23:06.888] files: a line to time, 28 of 100
+[02:23:06.888] files: a line to time, 29 of 100
+[02:23:06.888] files: a line to time, 30 of 100
+[02:23:06.889] files: a line to time, 31 of 100
+[02:23:06.889] files: a line to time, 32 of 100
+[02:23:06.889] files: a line to time, 33 of 100
+[02:23:06.889] files: a line to time, 34 of 100
+[02:23:06.890] files: a line to time, 35 of 100
+[02:23:06.890] files: a line to time, 36 of 100
+[02:23:06.890] files: a line to time, 37 of 100
+[02:23:06.890] files: a line to time, 38 of 100
+[02:23:06.890] files: a line to time, 39 of 100
+[02:23:06.891] files: a line to time, 40 of 100
+[02:23:06.891] files: a line to time, 41 of 100
+[02:23:06.891] files: a line to time, 42 of 100
+[02:23:06.891] files: a line to time, 43 of 100
+[02:23:06.892] files: a line to time, 44 of 100
+[02:23:06.892] files: a line to time, 45 of 100
+[02:23:06.892] files: a line to time, 46 of 100
+[02:23:06.892] files: a line to time, 47 of 100
+[02:23:06.893] files: a line to time, 48 of 100
+[02:23:06.893] files: a line to time, 49 of 100
+[02:23:06.893] files: a line to time, 50 of 100
+[02:23:06.893] files: a line to time, 51 of 100
+[02:23:06.893] files: a line to time, 52 of 100
+[02:23:06.894] files: a line to time, 53 of 100
+[02:23:06.894] files: a line to time, 54 of 100
+[02:23:06.894] files: a line to time, 55 of 100
+[02:23:06.894] files: a line to time, 56 of 100
+[02:23:06.895] files: a line to time, 57 of 100
+[02:23:06.895] files: a line to time, 58 of 100
+[02:23:06.895] files: a line to time, 59 of 100
+[02:23:06.895] files: a line to time, 60 of 100
+[02:23:06.895] files: a line to time, 61 of 100
+[02:23:06.896] files: a line to time, 62 of 100
+[02:23:06.896] files: a line to time, 63 of 100
+[02:23:06.896] files: a line to time, 64 of 100
+[02:23:06.896] files: a line to time, 65 of 100
+[02:23:06.897] files: a line to time, 66 of 100
+[02:23:06.897] files: a line to time, 67 of 100
+[02:23:06.897] files: a line to time, 68 of 100
+[02:23:06.897] files: a line to time, 69 of 100
+[02:23:06.898] files: a line to time, 70 of 100
+[02:23:06.898] files: a line to time, 71 of 100
+[02:23:06.898] files: a line to time, 72 of 100
+[02:23:06.898] files: a line to time, 73 of 100
+[02:23:06.899] files: a line to time, 74 of 100
+[02:23:06.899] files: a line to time, 75 of 100
+[02:23:06.899] files: a line to time, 76 of 100
+[02:23:06.899] files: a line to time, 77 of 100
+[02:23:06.900] files: a line to time, 78 of 100
+[02:23:06.900] files: a line to time, 79 of 100
+[02:23:06.900] files: a line to time, 80 of 100
+[02:23:06.900] files: a line to time, 81 of 100
+[02:23:06.900] files: a line to time, 82 of 100
+[02:23:06.901] files: a line to time, 83 of 100
+[02:23:06.901] files: a line to time, 84 of 100
+[02:23:06.901] files: a line to time, 85 of 100
+[02:23:06.901] files: a line to time, 86 of 100
+[02:23:06.902] files: a line to time, 87 of 100
+[02:23:06.902] files: a line to time, 88 of 100
+[02:23:06.902] files: a line to time, 89 of 100
+[02:23:06.902] files: a line to time, 90 of 100
+[02:23:06.903] files: a line to time, 91 of 100
+[02:23:06.903] files: a line to time, 92 of 100
+[02:23:06.903] files: a line to time, 93 of 100
+[02:23:06.903] files: a line to time, 94 of 100
+[02:23:06.903] files: a line to time, 95 of 100
+[02:23:06.904] files: a line to time, 96 of 100
+[02:23:06.904] files: a line to time, 97 of 100
+[02:23:06.904] files: a line to time, 98 of 100
+[02:23:06.904] files: a line to time, 99 of 100
+[02:23:06.905] files: a line to time, 100 of 100
+[02:23:06.905] files: 100 log lines as the title runs took 23315 us, 233.153 us a line
+[02:23:06.905] PASS: log: a line costs under 1500 us
+[02:23:06.908] files: a line to time, 1 of 10
+[02:23:06.911] files: a line to time, 2 of 10
+[02:23:06.914] files: a line to time, 3 of 10
+[02:23:06.917] files: a line to time, 4 of 10
+[02:23:06.921] files: a line to time, 5 of 10
+[02:23:06.922] files: a line to time, 6 of 10
+[02:23:06.925] files: a line to time, 7 of 10
+[02:23:06.928] files: a line to time, 8 of 10
+[02:23:06.931] files: a line to time, 9 of 10
+[02:23:06.934] files: a line to time, 10 of 10
+[02:23:06.940] files: 10 log lines with DbgPrint on took 28697 us, 2869.734 us a line
+[02:23:06.941] files: game:\xsdk_file_test.txt
+[02:23:06.946] PASS: file written
+[02:23:06.946] PASS: file read back
+[02:23:06.946] PASS: file size from seek
+[02:23:06.947] PASS: file append
+[02:23:06.947] PASS: pread: reads at an offset and leaves the position
+[02:23:06.947] PASS: pread: reads nothing at the end
+[02:23:06.948] PASS: open: a file opens twice, to write and to read
+[02:23:06.948] PASS: pwrite: writes at an offset, read back by pread, the position and size unchanged
+[02:23:07.051] PASS: flockfile: another thread waits while the lock is held, twice and then once
+[02:23:07.052] PASS: access: a file reads and writes but doesn't run, a folder does all three; ENOENT for nothing, EINVAL for a bad mode
+[02:23:07.052] files: utime set access 1100000000 and modification 1000000000, stat read 1100000000 and 1000000000
+[02:23:07.053] files: utimes set 1200000000 and stat read 1200000002; utime(NULL) at 1796606587 read 1796606588; a bad tv_usec gave errno 22
+[02:23:07.053] PASS: utime and utimes: set a file's access and modification times, now for NULL, as stat reads them; EINVAL for a bad tv_usec
+[02:23:07.055] unlink: NtSetInformationFile(game:\xsdk_rmdir_test) failed: 0xC0000101
+[02:23:07.055] unlink: NtCreateFile(game:\xsdk_rmdir_test\inner.txt) failed: 0xC0000103
+[02:23:07.055] PASS: rmdir: removes an empty folder; ENOTEMPTY for one with a file in it, ENOTDIR for a file, which stays
+[02:23:07.057] files: chmod without the write bit refused 1, with it kept 1, by descriptor 1, folder 1, ENOENT 1
+[02:23:07.057] PASS: chmod and fchmod: a mode with the owner's write bit is kept and one without it refused with EPERM, as FATX keeps no read-only attribute; a folder stays a folder; ENOENT for nothing
+[02:23:07.059] files: realpath(game:\xsdk_realpath_test\\.\sub\..\file.txt) is game:/xsdk_realpath_test/file.txt
+[02:23:07.060] PASS: realpath: a file's absolute path through "//", "." and "..", from a path and from the current directory, in getcwd's form; ENOENT for nothing
+[02:23:07.062] files: identities 405c:9466 and 0648:91ef
+[02:23:07.063] PASS: stat: two files differ in st_dev and st_ino; one file reads alike through stat, fstat and its name in capitals
+[02:23:07.063] files: _SC_OPEN_MAX 267, a file's descriptor 3, a socket's 36
+[02:23:07.064] PASS: sysconf: _SC_OPEN_MAX is past a file's descriptor and a socket's
+[02:23:07.066] files: sync flushed 2 files
+[02:23:07.066] PASS: sync: the kernel flushes every file open, two written here
+[02:23:07.068] open: NtCreateFile(game:\xsdk_file_test.txt) failed: 0xC0000034
+[02:23:07.068] PASS: rename: a file renamed over another takes its place
+[02:23:07.070] files: ftruncate: wrote 16; to 9 bytes 0 (errno 0), size 9; to 16 bytes 0 (errno 0), size 16; pread 16: 6C696E65206F6E650A00000000000000
+[02:23:07.071] files: truncate: wrote 16; to 9 bytes 0 (errno 0), size 9; to 16 bytes 0 (errno 0), size 16; pread 16: 6C696E65206F6E650A00000000000000
+[02:23:07.071] PASS: ftruncate and truncate: shorten a file, then lengthen it with zeros
+[02:23:07.073] files: a byte written at 16 past a 9-byte end: pread 17: 6C696E65206F6E650A0000000000000021
+[02:23:07.073] PASS: pwrite: past the end, the gap before it reads zeros
+[02:23:07.075] PASS: fsync: flushes a file and fails on a socket
+[02:23:07.079] files: statvfs(game:\): 16384-byte units, 25308248 of 30936934 free; a file of 65537 bytes took 5
+[02:23:07.079] PASS: statvfs: a written file takes its allocation units from the free ones, fstatvfs agreeing on the unit
+[02:23:07.080] drives: hdd:\ lists 7 entries; hdd:\Apps\xbstore\tests\xsdk_test\xsdk_test.xex and game:\xsdk_test.xex are the same file
+[02:23:07.080] PASS: drives: hdd: lists its root and holds the .xex game: runs from
+[02:23:07.085] drives: usb: lists 3 entries (errno 0), \Device\Mass0\ 3 (0x00000000); statvfs 0 (errno 0): 16384-byte units, 1877882 of 1877888 free
+[02:23:07.086] PASS: drives: usb: lists its root as \Device\Mass0\ does, or fails as it does
+[02:23:07.094] open: NtCreateFile(\Device\Cdrom0\) failed: 0xC0000013
+[02:23:07.103] statvfs: NtCreateFile(\Device\Cdrom0\) failed: 0xC0000013
+[02:23:07.112] drives: dvd: lists -1 entries (errno 2), \Device\Cdrom0\ -1 (0xC0000013); statvfs -1 (errno 2): 0-byte units, 0 of 0 free
+[02:23:07.113] PASS: drives: dvd: lists its root as \Device\Cdrom0\ does, or fails as it does
+[02:23:07.113] open: NtCreateFile(\Device\Mu0\) failed: 0xC00002B6
+[02:23:07.113] statvfs: NtCreateFile(\Device\Mu0\) failed: 0xC00002B6
+[02:23:07.113] drives: mu: lists -1 entries (errno 2), \Device\Mu0\ -1 (0xC00002B6); statvfs -1 (errno 2): 0-byte units, 0 of 0 free
+[02:23:07.114] PASS: drives: mu: lists its root as \Device\Mu0\ does, or fails as it does
+[02:23:07.114] remove_open: hdd: found, working in \Device\Harddisk0\Partition1\xsdk_test_remove_open
+[02:23:07.115] remove_open: hdd file delete first=R+W second=none: second open 0xC0000043 (sharing violation)
+[02:23:07.116] remove_open: hdd file delete first=R+W second=R+W: second open 0xC0000043 (sharing violation)
+[02:23:07.117] remove_open: hdd file delete first=R+W second=R+W+D: second open 0xC0000043 (sharing violation)
+[02:23:07.118] remove_open: hdd file delete first=R+W+D second=none: second open 0xC0000043 (sharing violation)
+[02:23:07.120] remove_open: hdd file delete first=R+W+D second=R+W: second open ok, dispose 0x00000000 (ok); name with both open: there, open again 0x00000000 (ok), first handle reads 0x00000000 (ok); second closed: there; both closed: gone
+[02:23:07.121] remove_open: hdd file delete first=R+W+D second=R+W+D: second open ok, dispose 0x00000000 (ok); name with both open: there, open again 0x00000000 (ok), first handle reads 0x00000000 (ok); second closed: there; both closed: gone
+[02:23:07.122] remove_open: hdd file rename first=R+W second=none: second open 0xC0000043 (sharing violation)
+[02:23:07.123] remove_open: hdd file rename first=R+W second=R+W: second open 0xC0000043 (sharing violation)
+[02:23:07.124] remove_open: hdd file rename first=R+W second=R+W+D: second open 0xC0000043 (sharing violation)
+[02:23:07.125] remove_open: hdd file rename first=R+W+D second=none: second open 0xC0000043 (sharing violation)
+[02:23:07.126] remove_open: hdd file rename first=R+W+D second=R+W: second open ok, rename 0x00000000 (ok); new name with both open: there, old name: gone, first handle reads 0x00000000 (ok); second closed: there; both closed: there, old name gone
+[02:23:07.128] remove_open: hdd file rename first=R+W+D second=R+W+D: second open ok, rename 0x00000000 (ok); new name with both open: there, old name: gone, first handle reads 0x00000000 (ok); second closed: there; both closed: there, old name gone
+[02:23:07.129] remove_open: hdd folder delete first=R+W second=none: second open 0xC0000043 (sharing violation)
+[02:23:07.130] remove_open: hdd folder delete first=R+W second=R+W: second open 0xC0000043 (sharing violation)
+[02:23:07.131] remove_open: hdd folder delete first=R+W second=R+W+D: second open 0xC0000043 (sharing violation)
+[02:23:07.132] remove_open: hdd folder delete first=R+W+D second=none: second open 0xC0000043 (sharing violation)
+[02:23:07.134] remove_open: hdd folder delete first=R+W+D second=R+W: second open ok, dispose 0x00000000 (ok); name with both open: there, open again 0x00000000 (ok); second closed: there; both closed: gone
+[02:23:07.135] remove_open: hdd folder delete first=R+W+D second=R+W+D: second open ok, dispose 0x00000000 (ok); name with both open: there, open again 0x00000000 (ok); second closed: there; both closed: gone
+[02:23:07.136] remove_open: hdd folder rename first=R+W second=none: second open 0xC0000043 (sharing violation)
+[02:23:07.137] remove_open: hdd folder rename first=R+W second=R+W: second open 0xC0000043 (sharing violation)
+[02:23:07.138] remove_open: hdd folder rename first=R+W second=R+W+D: second open 0xC0000043 (sharing violation)
+[02:23:07.139] remove_open: hdd folder rename first=R+W+D second=none: second open 0xC0000043 (sharing violation)
+[02:23:07.141] remove_open: hdd folder rename first=R+W+D second=R+W: second open ok, rename 0x00000000 (ok); new name with both open: there, old name: gone; second closed: there; both closed: there, old name gone
+[02:23:07.142] remove_open: hdd folder rename first=R+W+D second=R+W+D: second open ok, rename 0x00000000 (ok); new name with both open: there, old name: gone; second closed: there; both closed: there, old name gone
+[02:23:07.143] unlink: NtCreateFile(\Device\Harddisk0\Partition1\xsdk_test_remove_open\lib_file.txt) failed: 0xC0000034
+[02:23:07.144] PASS: remove_open: hdd: unlink removes a file the title has open
+[02:23:07.145] unlink: NtCreateFile(\Device\Harddisk0\Partition1\xsdk_test_remove_open\lib_file.txt) failed: 0xC0000034
+[02:23:07.145] unlink: NtCreateFile(\Device\Harddisk0\Partition1\xsdk_test_remove_open\lib_moved.txt) failed: 0xC0000034
+[02:23:07.146] PASS: remove_open: hdd: rename moves a file the title has open
+[02:23:07.146] unlink: NtCreateFile(\Device\Harddisk0\Partition1\xsdk_test_remove_open\lib_file.txt) failed: 0xC0000034
+[02:23:07.147] unlink: NtCreateFile(\Device\Harddisk0\Partition1\xsdk_test_remove_open\lib_folder) failed: 0xC0000034
+[02:23:07.148] PASS: remove_open: hdd: rmdir removes a folder the title has open
+[02:23:07.148] unlink: NtCreateFile(\Device\Harddisk0\Partition1\xsdk_test_remove_open\lib_folder) failed: 0xC0000034
+[02:23:07.153] PASS: remove_open: hdd: a tree three folders deep goes, remove_all's way
+[02:23:07.154] open: NtCreateFile(\Device\Harddisk0\Partition1\xsdk_test_remove_open\tree) failed: 0xC0000034
+[02:23:07.154] remove_open: hdd: done, \Device\Harddisk0\Partition1\xsdk_test_remove_open is gone
+[02:23:07.162] remove_open: usb0: found, working in \Device\Mass0\xsdk_test_remove_open
+[02:23:07.168] remove_open: usb0 file delete first=R+W second=none: second open 0xC0000043 (sharing violation)
+[02:23:07.177] remove_open: usb0 file delete first=R+W second=R+W: second open 0xC0000043 (sharing violation)
+[02:23:07.186] remove_open: usb0 file delete first=R+W second=R+W+D: second open 0xC0000043 (sharing violation)
+[02:23:07.195] remove_open: usb0 file delete first=R+W+D second=none: second open 0xC0000043 (sharing violation)
+[02:23:07.204] remove_open: usb0 file delete first=R+W+D second=R+W: second open ok, dispose 0x00000000 (ok); name with both open: there, open again 0x00000000 (ok), first handle reads 0x00000000 (ok); second closed: there; both closed: gone
+[02:23:07.213] remove_open: usb0 file delete first=R+W+D second=R+W+D: second open ok, dispose 0x00000000 (ok); name with both open: there, open again 0x00000000 (ok), first handle reads 0x00000000 (ok); second closed: there; both closed: gone
+[02:23:07.219] remove_open: usb0 file rename first=R+W second=none: second open 0xC0000043 (sharing violation)
+[02:23:07.227] remove_open: usb0 file rename first=R+W second=R+W: second open 0xC0000043 (sharing violation)
+[02:23:07.235] remove_open: usb0 file rename first=R+W second=R+W+D: second open 0xC0000043 (sharing violation)
+[02:23:07.244] remove_open: usb0 file rename first=R+W+D second=none: second open 0xC0000043 (sharing violation)
+[02:23:07.254] remove_open: usb0 file rename first=R+W+D second=R+W: second open ok, rename 0x00000000 (ok); new name with both open: there, old name: gone, first handle reads 0x00000000 (ok); second closed: there; both closed: there, old name gone
+[02:23:07.262] remove_open: usb0 file rename first=R+W+D second=R+W+D: second open ok, rename 0x00000000 (ok); new name with both open: there, old name: gone, first handle reads 0x00000000 (ok); second closed: there; both closed: there, old name gone
+[02:23:07.272] remove_open: usb0 folder delete first=R+W second=none: second open 0xC0000043 (sharing violation)
+[02:23:07.280] remove_open: usb0 folder delete first=R+W second=R+W: second open 0xC0000043 (sharing violation)
+[02:23:07.290] remove_open: usb0 folder delete first=R+W second=R+W+D: second open 0xC0000043 (sharing violation)
+[02:23:07.298] remove_open: usb0 folder delete first=R+W+D second=none: second open 0xC0000043 (sharing violation)
+[02:23:07.310] remove_open: usb0 folder delete first=R+W+D second=R+W: second open ok, dispose 0x00000000 (ok); name with both open: there, open again 0x00000000 (ok); second closed: there; both closed: gone
+[02:23:07.320] remove_open: usb0 folder delete first=R+W+D second=R+W+D: second open ok, dispose 0x00000000 (ok); name with both open: there, open again 0x00000000 (ok); second closed: there; both closed: gone
+[02:23:07.326] remove_open: usb0 folder rename first=R+W second=none: second open 0xC0000043 (sharing violation)
+[02:23:07.334] remove_open: usb0 folder rename first=R+W second=R+W: second open 0xC0000043 (sharing violation)
+[02:23:07.344] remove_open: usb0 folder rename first=R+W second=R+W+D: second open 0xC0000043 (sharing violation)
+[02:23:07.352] remove_open: usb0 folder rename first=R+W+D second=none: second open 0xC0000043 (sharing violation)
+[02:23:07.363] remove_open: usb0 folder rename first=R+W+D second=R+W: second open ok, rename 0x00000000 (ok); new name with both open: there, old name: gone; second closed: there; both closed: there, old name gone
+[02:23:07.374] remove_open: usb0 folder rename first=R+W+D second=R+W+D: second open ok, rename 0x00000000 (ok); new name with both open: there, old name: gone; second closed: there; both closed: there, old name gone
+[02:23:07.376] unlink: NtCreateFile(\Device\Mass0\xsdk_test_remove_open\lib_file.txt) failed: 0xC0000034
+[02:23:07.393] PASS: remove_open: usb0: unlink removes a file the title has open
+[02:23:07.393] unlink: NtCreateFile(\Device\Mass0\xsdk_test_remove_open\lib_file.txt) failed: 0xC0000034
+[02:23:07.393] unlink: NtCreateFile(\Device\Mass0\xsdk_test_remove_open\lib_moved.txt) failed: 0xC0000034
+[02:23:07.402] PASS: remove_open: usb0: rename moves a file the title has open
+[02:23:07.402] unlink: NtCreateFile(\Device\Mass0\xsdk_test_remove_open\lib_file.txt) failed: 0xC0000034
+[02:23:07.405] unlink: NtCreateFile(\Device\Mass0\xsdk_test_remove_open\lib_folder) failed: 0xC0000034
+[02:23:07.417] PASS: remove_open: usb0: rmdir removes a folder the title has open
+[02:23:07.417] unlink: NtCreateFile(\Device\Mass0\xsdk_test_remove_open\lib_folder) failed: 0xC0000034
+[02:23:07.458] PASS: remove_open: usb0: a tree three folders deep goes, remove_all's way
+[02:23:07.458] open: NtCreateFile(\Device\Mass0\xsdk_test_remove_open\tree) failed: 0xC0000034
+[02:23:07.460] remove_open: usb0: done, \Device\Mass0\xsdk_test_remove_open is gone
+[02:23:07.460] remove_open: usb1: not there (cannot make \Device\Mass1\xsdk_test_remove_open), skipped
+[02:23:07.461] xam: sign-in states OR'd 0x0; xsdk_xam_signed_in_user 0x00000525, user 0xFE, ''
+[02:23:07.461] PASS: xam: nobody is signed in
+[02:23:07.461] xam: user 0's XamUserGetXUID 0x80070525, XamUserGetName 0x00000525
+[02:23:07.461] PASS: xam: with nobody signed in, user 0's XUID and name fail as on the console
+[02:23:07.471] xam: xsdk_save_device 0x00000000 in 9 ms, device 0x1; its data 0x00000000, type 0x1, 414650335232 bytes free
+[02:23:07.471] PASS: xam: the device enumerator finds the hard disk
+[02:23:07.472] xam: XamContentGetDeviceState(0x1) returned 0x000003E5, then 0x00000000; event closed 1
+[02:23:07.472] PASS: xam: an overlapped call completes through its event
+[02:23:07.540] xam: xsdk_save_mount returned 0x000003E5, then 0x00000000 after 67 ms
+[02:23:07.590] xam: xsdk_save_unmount returned 0x000003E5, then 0x00000000 after 49 ms
+[02:23:07.590] xam: the save's flush 0x00000000
+[02:23:07.590] PASS: xam: a save no profile owns mounts, takes a file and unmounts
+[02:23:07.590] PASS: xam: a save is flushed before it's unmounted
+[02:23:07.622] xam: xsdk_save_mount returned 0x000003E5, then 0x00000000 after 31 ms
+[02:23:07.656] xam: xsdk_save_unmount returned 0x000003E5, then 0x00000000 after 33 ms
+[02:23:07.656] xam: mounted again with disposition 2
+[02:23:07.656] PASS: xam: a save mounted again opens the package and reads back what was written
+[02:23:07.674] xam: XamContentDelete returned 0x000003E5, then 0x00000000 after 17 ms
+[02:23:07.674] PASS: xam: the save is deleted
+[02:23:07.674] launch: xsdk_launch_data gives 0 bytes
+[02:23:07.674] PASS: launch: launched by the agent, xsdk_launch_data finds no launch data
+[02:23:07.675] settings: GetTimeZoneInformation gave 0 and wrote 172 bytes; bias 0; standard "", bias 0, from 0-0-0, day of the week 0, 0:00:00.000; daylight "", bias 0, from 0-0-0, day of the week 0, 0:00:00.000
+[02:23:07.675] settings: time zone +0000, TZ <+0000>0:00; daylight saving off to newlib, off to XAM; local time 01:23, 0 s ahead of UTC
+[02:23:07.675] PASS: settings: localtime is UTC moved by the console's time zone, and mktime takes it back
+[02:23:07.675] settings: language 3, country 13 in XAM's locales; the console's settings hold language 3, country 24
+[02:23:07.675] PASS: settings: the console's language and country read
+[02:23:07.676] system: XeCryptSha of "abc" A9993E36..., split A9993E36..., the bytes after kept
+[02:23:07.676] PASS: system: the kernel's SHA-1 of "abc", whole and in three parts, is FIPS 180-2's, in 20 bytes
+[02:23:07.676] system: uname 0: "Xbox 360", release "2.0.17559.0", machine "ppc"
+[02:23:07.676] PASS: uname: the system's name, the kernel's version in four numbers from 2, and the machine
+[02:23:08.542] PASS: copies: memcpy, 0 to 300 bytes at every source and destination alignment
+[02:23:08.584] PASS: copies: memcpy, 1 MB at four alignments
+[02:23:09.590] PASS: copies: memcpy into write-combined memory, 0 to 300 bytes at every destination alignment, from two sources
+[02:23:09.678] PASS: copies: memmove, ranges moved up and down over themselves
+[02:23:09.678] PASS: xsc: vk_block_literals.vert compiles into the PC's container, literals and resources
+[02:23:09.679] PASS: xsc: vk_texel_offsets.frag compiles into the PC's container, literals and resources
+[02:23:09.682] PASS: xsc: vk_vertex_if.vert compiles into the PC's container, literals and resources
+[02:23:09.683] PASS: xsc: vk_vertex_uniform_if.vert compiles into the PC's container, literals and resources
+[02:23:09.684] PASS: xsc: vk_loop_count_if.frag compiles into the PC's container, literals and resources
+[02:23:09.685] PASS: xsc: vk_clip_distance.vert compiles into the PC's container, literals and resources
+[02:23:09.685] PASS: xsc: vk_point_sprite.vert compiles into the PC's container, literals and resources
+[02:23:09.685] PASS: xsc: vk_point_coord.frag compiles into the PC's container, literals and resources
+[02:23:09.686] PASS: xsc: vk_dynamic_interpolator.vert compiles into the PC's container, literals and resources
+[02:23:09.687] PASS: xsc: vk_dynamic_texcoord.frag compiles into the PC's container, literals and resources
+[02:23:09.688] PASS: xsc: vk_dynamic_if.frag compiles into the PC's container, literals and resources
+[02:23:09.690] PASS: xsc: vk_slow_fetch.frag compiles into the PC's container, literals and resources
+[02:23:09.690] PASS: xsc: vk_frag_coord_rows.frag compiles into the PC's container, literals and resources
+[02:23:09.694] PASS: xsc: vk_loop_if_break.frag compiles into the PC's container, literals and resources
+[02:23:09.879] PASS: xsc: vk_loop_grid.frag compiles into the PC's container, literals and resources
+[02:23:09.931] PASS: xsc: vk_vertex_loop_break.vert compiles into the PC's container, literals and resources
+[02:23:09.931] PASS: xsc: vk_loop_count_grid.frag compiles into the PC's container, literals and resources
+[02:23:09.932] PASS: xsc: vk_loop_break_data.frag compiles into the PC's container, literals and resources
+[02:23:09.932] PASS: xsc: vk_loop_count_stop.frag compiles into the PC's container, literals and resources
+[02:23:09.933] PASS: xsc: vk_vertex_loop_count_break.vert compiles into the PC's container, literals and resources
+[02:23:09.934] PASS: xsc: vk_loop_float_count.frag compiles into the PC's container, literals and resources
+[02:23:09.934] PASS: xsc: vk_loop_data_count.frag compiles into the PC's container, literals and resources
+[02:23:09.936] PASS: xsc: vk_loop_while.frag compiles into the PC's container, literals and resources
+[02:23:09.936] PASS: xsc: vk_loop_count_skip.frag compiles into the PC's container, literals and resources
+[02:23:09.937] PASS: xsc: vk_vertex_loop_data.vert compiles into the PC's container, literals and resources
+[02:23:09.938] PASS: xsc: vk_loop_data_grid.frag compiles into the PC's container, literals and resources
+[02:23:09.939] PASS: xsc: vk_loop_nest2.frag compiles into the PC's container, literals and resources
+[02:23:09.941] PASS: xsc: vk_loop_nest4.frag compiles into the PC's container, literals and resources
+[02:23:09.942] PASS: xsc: vk_loop_in_data_if.frag compiles into the PC's container, literals and resources
+[02:23:09.942] PASS: xsc: vk_loop_in_uniform_if.frag compiles into the PC's container, literals and resources
+[02:23:09.943] PASS: xsc: vk_loop_in_unrolled.frag compiles into the PC's container, literals and resources
+[02:23:09.944] PASS: xsc: vk_vertex_loop_nest.vert compiles into the PC's container, literals and resources
+[02:23:09.946] PASS: xsc: vk_loop_nest_grid.frag compiles into the PC's container, literals and resources
+[02:23:09.947] PASS: xsc: vk_loop_step_grid.frag compiles into the PC's container, literals and resources
+[02:23:09.948] PASS: xsc: vk_loop_sample_lod.frag compiles into the PC's container, literals and resources
+[02:23:09.949] PASS: xsc: vk_loop_sample_grad.frag compiles into the PC's container, literals and resources
+[02:23:09.949] PASS: xsc: vk_loop_sample_computed.frag compiles into the PC's container, literals and resources
+[02:23:09.950] PASS: xsc: vk_loop_derivative.frag compiles into the PC's container, literals and resources
+[02:23:09.951] PASS: xsc: vk_loop_parallax.frag compiles into the PC's container, literals and resources
+[02:23:09.952] PASS: xsc: vk_vertex_loop_sample.vert compiles into the PC's container, literals and resources
+[02:23:09.955] PASS: xsc: vk_loop_sample_grid.frag compiles into the PC's container, literals and resources
+[02:23:09.956] PASS: xsc: vk_scalar_input_loop.frag compiles into the PC's container, literals and resources
+[02:23:09.961] PASS: xsc: vk_scalar_input.frag compiles into the PC's container, literals and resources
+[02:23:09.961] PASS: xsc: vk_vertex_scalar_input.vert compiles into the PC's container, literals and resources
+[02:23:09.962] PASS: xsc: vk_instance_cells.vert compiles into the PC's container, literals and resources
+[02:23:09.964] PASS: xsc: vk_instance_step.vert compiles into the PC's container, literals and resources
+[02:23:09.967] PASS: xsc: vk_indexed_reads.vert compiles into the PC's container, literals and resources
+[02:23:09.967] PASS: xsc: hlsl/grid_vs.hlsl compiles into the PC's container, literals and resources
+[02:23:09.968] PASS: xsc: hlsl/grid_link_ps.hlsl compiles into the PC's container, literals and resources
+[02:23:09.968] PASS: xsc: hlsl/grid_vpos_ps.hlsl compiles into the PC's container, literals and resources
+[02:23:09.969] PASS: xsc: hlsl/grid_vface_ps.hlsl compiles into the PC's container, literals and resources
+[02:23:09.970] PASS: xsc: hlsl/grid_depth_ps.hlsl compiles into the PC's container, literals and resources
+[02:23:09.970] PASS: xsc: hlsl/grid_gaps_vs.hlsl compiles into the PC's container, literals and resources
+[02:23:09.971] PASS: xsc: hlsl/grid_gaps_ps.hlsl compiles into the PC's container, literals and resources
+[02:23:09.971] PASS: xsc: hlsl/grid_loop_ps.hlsl compiles into the PC's container, literals and resources
+[02:23:09.980] PASS: xsc: hlsl/grid_skin_vs.hlsl compiles into the PC's container, literals and resources
+[02:23:09.981] PASS: xsc: hlsl/grid_binding_ps.hlsl compiles into the PC's container, literals and resources
+[02:23:09.983] PASS: xsc: hlsl/grid_if_ps.hlsl compiles into the PC's container, literals and resources
+[02:23:09.988] PASS: xsc: hlsl/grid_return_ps.hlsl compiles into the PC's container, literals and resources
+[02:23:09.989] PASS: xsc: hlsl/grid_switch_ps.hlsl compiles into the PC's container, literals and resources
+[02:23:09.991] PASS: xsc: hlsl/grid_discard_ps.hlsl compiles into the PC's container, literals and resources
+[02:23:09.992] PASS: net: net_host.txt names the PC
+[02:23:10.000] net: connected to 192.168.1.196; getsockname gives 0.0.0.0, port 1173
+[02:23:10.011] PASS: net: TCP to the PC and back, through send and recv
+[02:23:10.019] net: polled for an echo: sent 11, poll 1, revents 0x0001, recv 11, errno 2
+[02:23:10.019] PASS: net: an echo waiting to be read polls as POLLIN, not POLLPRI
+[02:23:10.022] net: the PC sees the console at 192.168.1.108
+[02:23:10.028] PASS: net: a socket is a descriptor: fstat, write, read and close
+[02:23:10.029] net: link 0B, error 0; address 192.168.1.108, error 0
+[02:23:10.029] PASS: net: the link is active, and xsdk_net_address gives the address the PC sees
+[02:23:10.029] net: getifaddrs 0: eth0, flags 41, an address
+[02:23:10.029] PASS: getifaddrs: one interface, up and running, with the address the PC sees
+[02:23:10.032] PASS: net: UDP to the PC and back, through sendto and recvfrom
+[02:23:10.242] PASS: net: a connection from the PC, accepted
+[02:23:10.258] net: example.com: found at 104.20.23.154
+[02:23:10.259] PASS: net: getaddrinfo looks a host name up
+[02:23:10.259] PASS: net: inet_pton and inet_ntop take dotted addresses, and refuse others
+[02:23:10.259] net: a connection to the console's port 7379: connect -1, errno 111
+[02:23:10.259] PASS: net: a connection to a closed port is refused, ECONNREFUSED
+[02:23:10.259] net: without blocking: revents 000C, SO_ERROR 5
+[02:23:10.260] PASS: net: a refused connection without blocking gives POLLERR and an SO_ERROR
+[02:23:10.265] PASS: net: a non-blocking connection completes through poll, and recv with nothing there gives EAGAIN
+[02:23:10.469] net: recv with a 200 ms SO_RCVTIMEO returned -1, errno 11, after 200 ms
+[02:23:10.469] PASS: net: a blocking recv with a 200 ms SO_RCVTIMEO fails with EAGAIN within 300 ms
+[02:23:10.734] net: sends with a 200 ms SO_SNDTIMEO: 196612 bytes went, then -1, errno 11, after 200 ms
+[02:23:10.734] PASS: net: a blocking send with SO_SNDTIMEO fails with EAGAIN once the PC's window fills
+[02:23:10.945] net: options set 1, read 1: SO_RCVTIMEO 1.500000 s, SO_SNDTIMEO 0.250000 s, SO_LINGER {1, 0}
+[02:23:10.945] PASS: net: getsockopt reads SO_RCVTIMEO, SO_SNDTIMEO and SO_LINGER back as set
+[02:23:11.255] net: closed with SO_LINGER {1, 0}, the PC saw open
+[02:23:11.255] PASS: net: closed with SO_LINGER {1, 0}, the PC sees no FIN, the connection left open as XAM does
+[02:23:11.330] net: 33 TCP connections open at once, the last descriptor 68; SO_RCVBUF 65700
+[02:23:11.331] PASS: net: 33 TCP connections open at once, the last numbered past select's and echoing through poll; SO_RCVBUF at least the raised 63 KB
+[02:23:11.334] PASS: net: 1000 sockets opened and closed in turn
+[02:23:11.335] PASS: static constructors run before main
+[02:23:11.335] PASS: aligned and over-aligned allocation
+[02:23:11.336] PASS: jthreads share a mutex and condition variable
+[02:23:11.336] PASS: thread_local differs per thread
+[02:23:11.336] PASS: thread control: a std::thread moves through its borrowed kernel handle
+[02:23:11.341] PASS: 32-bit atomic count
+[02:23:11.341] PASS: 64-bit atomic count
+[02:23:11.543] atomics: over a 200 ms wait the waiter yielded 16 times and blocked 1 times
+[02:23:11.543] PASS: atomic wait sleeps until notified
+[02:23:11.546] PASS: exception thrown and caught
+[02:23:11.546] PASS: exception passed between threads
+[02:23:11.547] PASS: dynamic_cast and typeid
+[02:23:11.578] unwind: of 200 throws, 0 lost registers with an empty catch (first run 200), 0 with a catch that reads them (first run 200)
+[02:23:11.578] PASS: unwind: every one of 400 throws gives back r14-r31 whole, f14-f31 and v14-v31
+[02:23:11.578] unwind: the deepest frame had changed r14-r31 low halves FFFFC000, high halves FFFFC000, f14-f31 FFFFC000, v14-v31 FFFFC000
+[02:23:11.578] unwind: after, its caller found changed r14-r31 low halves 00000000, high halves 00000000, f14-f31 00000000, v14-v31 00000000
+[02:23:11.578] unwind: frame 0 returns to 8222D88C, CFA 7021EF50: r14 FFFFFFFFFFFFFFFF, r31 FFFFFFFFFFFFFFFF, f14 0000000000000000
+[02:23:11.579] unwind: frame 1 returns to 8222D870, CFA 7021F1F0: r14 FFFFFFFFFFFFFFFF, r31 FFFFFFFFFFFFFFFF, f14 0000000000000000
+[02:23:11.579] unwind: frame 2 returns to 8222D870, CFA 7021F490: r14 FFFFFFFFFFFFFFFF, r31 FFFFFFFFFFFFFFFF, f14 0000000000000000
+[02:23:11.579] unwind: frame 3 returns to 8222D870, CFA 7021F730: r14 FFFFFFFFFFFFFFFF, r31 FFFFFFFFFFFFFFFF, f14 0000000000000000
+[02:23:11.579] unwind: frame 4 returns to 8222D9A4, CFA 7021F9D0: r14 5A00000EC300000E, r31 5A00001FC300001F, f14 3FF0000E1234000E
+[02:23:11.580] unwind: frame 5 returns to 82224784, CFA 7021FA30: r14 5A00000EC300000E, r31 5A00001FC300001F, f14 3FF0000E1234000E
+[02:23:11.580] unwind: deepest frame: r14 FFFFFFFFFFFFFFFF, r31 FFFFFFFFFFFFFFFF, f14 0000000000000000, v14 FFFFFFFF
+[02:23:11.580] unwind: in the catch: r14 5A00000EC300000E, r31 5A00001FC300001F, f14 3FF0000E1234000E, v14 7100000E
+[02:23:11.580] unwind: after: r14 5A00000EC300000E, r31 5A00001FC300001F, f14 3FF0000E1234000E, v14 7100000E
+[02:23:11.580] PASS: unwind: r14-r31 whole, f14-f31 and v14-v31, all overwritten below, come back through a C++ exception
+[02:23:11.581] unwind: the deepest frame had changed r14-r31 low halves FFFFC000, high halves FFFFC000, f14-f31 FFFFC000, v14-v31 FFFFC000
+[02:23:11.581] unwind: after, its caller found changed r14-r31 low halves 00000000, high halves 00000000, f14-f31 00000000, v14-v31 00000000
+[02:23:11.581] PASS: unwind: the same come back through setjmp and longjmp
+[02:23:11.581] fp align: writing and reading floats and doubles at offsets 0 to 7
+[02:23:11.582] fp align: 0 of 76 reads gave back other bits
+[02:23:11.582] PASS: fp align: floats and doubles written and read back at every offset from 0 to 7, through memcpy, std::bit_cast and packed structs
+[02:23:11.833] chrono: a 250 ms sleep took 250 ms on steady_clock
+[02:23:11.833] PASS: steady_clock times a known delay
+[02:23:11.833] chrono: system_clock reads 2026-12-07 01:23:11 UTC
+[02:23:11.833] PASS: system_clock gives a plausible date
+[02:23:11.833] open: NtCreateFile(game:\xsdk_fs_test) failed: 0xC0000034
+[02:23:11.835] PASS: filesystem creates a directory
+[02:23:11.835] PASS: filesystem lists a directory
+[02:23:11.836] filesystem: absolute() gives game:/game:/xsdk_fs_test/file.txt, weakly_canonical() game:/game:/xsdk_fs_test/file.txt
+[02:23:11.836] PASS: filesystem reaches a file through absolute() and weakly_canonical()
+[02:23:11.841] PASS: filesystem renames a file over another, and a directory
+[02:23:11.848] PASS: filesystem remove_all removes folders within folders
+[02:23:11.849] PASS: filesystem removes a directory
+[02:23:11.854] library: heap in use 38680 -> 38680 after 10000 std::mutex
+[02:23:11.854] PASS: library: 10,000 std::mutex locked and let go leave the heap whole
+[02:23:11.854] PASS: library: zeroed memory is a mutex that locks twice, and unlocks twice
+[02:23:11.855] PASS: library: PTHREAD_MUTEX_INITIALIZER is all zeros
+[02:23:22.055] PASS: library: six threads racing a mutex's first use count whole
+[02:23:22.062] PASS: library: std::aligned_alloc gives a 256-byte aligned block
+[02:23:22.062] PASS: library: std::timespec_get gives TIME_UTC and a time after 2020
+[02:23:22.062] PASS: library: std::timespec_get refuses another base
+[02:23:22.063] PASS: library: std::quick_exit and std::at_quick_exit link
+[02:23:22.063] PASS: library: code flushed with __builtin___clear_cache returns 42
+[02:23:22.063] PASS: library: rewritten code flushed with __builtin___clear_cache returns 99
+[02:23:22.063] PASS: library: a range across two lines flushed with __builtin___clear_cache returns 42
+[02:23:22.064] PASS: library: the C.UTF-8 locale is there
+[02:23:22.064] PASS: library: c32rtomb writes U+20AC as E2 82 AC
+[02:23:22.064] PASS: library: mbrtoc32 reads E2 82 AC as U+20AC
+[02:23:22.064] PASS: library: mbrtoc16 gives U+1F600 as D83D, then DE00 with (size_t)-3
+[02:23:22.065] PASS: library: c16rtomb writes D83D DE00 as the four bytes of U+1F600
+[02:23:22.065] PASS: library: mbrtoc8 gives U+20AC as E2, then 82 and AC with (size_t)-3
+[02:23:22.066] PASS: library: c8rtomb holds E2 82 until AC, then writes the three bytes
+[02:23:22.067] PASS: library: c16rtomb refuses a lone low surrogate
+[02:23:22.067] PASS: library: c32rtomb refuses a code point past U+10FFFF
+[02:23:22.068] open: NtCreateFile(game:\xsdk_lib_test) failed: 0xC0000034
+[02:23:22.070] PASS: library: a test directory
+[02:23:22.072] PASS: library: last_write_time sets a time
+[02:23:22.072] PASS: library: last_write_time reads it back within 2 s
+[02:23:22.073] library: fs::space available 414650286080 bytes, statvfs 414650286080
+[02:23:22.073] PASS: library: fs::space has what statvfs has
+[02:23:22.075] library: 60 thread-local slots are free at the start
+[02:23:24.076] PASS: library: two readers hold a shared_mutex at once
+[02:23:24.093] PASS: library: a writer holds a shared_mutex alone, readers never beside it
+[02:23:24.094] PASS: library: shared_mutex try_lock fails while a reader holds it
+[02:23:24.145] library: timed_mutex::try_lock_for(50 ms) gave 0 after 51.34 ms
+[02:23:24.145] PASS: library: timed_mutex::try_lock_for times out within 2 ms before and 10 ms after its limit
+[02:23:24.177] library: timed_mutex::try_lock_until(+30 ms) gave 0 after 31.46 ms
+[02:23:24.177] PASS: library: timed_mutex::try_lock_until times out within 2 ms before and 10 ms after its limit
+[02:23:24.208] PASS: library: timed_mutex::try_lock_for takes the lock a release inside its limit leaves
+[02:23:24.251] PASS: library: recursive_timed_mutex holds across two locks and frees after two unlocks
+[02:23:24.252] PASS: library: a barrier of six threads holds each phase until all arrive, and completes it once
+[02:23:24.252] PASS: library: a latch of six opens once all have counted down
+[02:23:24.282] PASS: library: counting_semaphore::try_acquire_for times out when empty, near its limit
+[02:23:24.283] PASS: library: counting_semaphore::release(6) lets six threads through, and no more
+[02:23:24.286] PASS: library: binary_semaphore passes 1,000 rounds between two threads
+[02:23:24.300] PASS: library: osyncstream's lines from six threads never interleave
+[02:23:24.301] library: heap in use 39128 -> 39128 around a synchronized_pool_resource
+[02:23:24.301] PASS: library: six threads draw from a synchronized_pool_resource, each sum right
+[02:23:24.301] PASS: library: a synchronized_pool_resource gives its heap back when it goes
+[02:23:24.304] library: heap in use 39128 -> 39128 after 1000 x a shared_mutex locked and shared-locked
+[02:23:24.304] PASS: library: 1000 x a shared_mutex locked and shared-locked leave the heap whole
+[02:23:24.305] library: heap in use 39128 -> 39128 after 1000 x a timed_mutex locked
+[02:23:24.305] PASS: library: 1000 x a timed_mutex locked leave the heap whole
+[02:23:24.306] library: heap in use 39128 -> 39128 after 1000 x a recursive_mutex locked twice
+[02:23:24.307] PASS: library: 1000 x a recursive_mutex locked twice leave the heap whole
+[02:23:24.311] library: heap in use 39128 -> 39128 after 1000 x a condition_variable notified
+[02:23:24.311] PASS: library: 1000 x a condition_variable notified leave the heap whole
+[02:23:24.317] library: heap in use 39128 -> 39128 after 100 x a thread made and joined
+[02:23:24.317] PASS: library: 100 x a thread made and joined leave the heap whole
+[02:23:24.317] library: 60 thread-local slots are free
+[02:23:24.318] PASS: library: a thread-local slot is free for a thread_local destructor's list
+[02:23:24.318] library: thread_local steps: a thread that does nothing
+[02:23:24.318] library: thread_local steps: a thread with a thread_local int
+[02:23:24.318] library: thread_local steps: a thread with a thread_local std::string, made
+[02:23:24.319] library: thread_local steps: in the thread, before the string
+[02:23:24.319] library: thread_local steps: in the thread, the string is made
+[02:23:24.319] library: thread_local steps: in the thread, the string is changed
+[02:23:24.319] library: thread_local steps: that thread joined
+[02:23:24.323] library: heap in use 39128 -> 39128 after 50 x a thread that uses thread_local storage
+[02:23:24.323] PASS: library: 50 x a thread that uses thread_local storage leave the heap whole
+[02:23:24.327] library: heap in use 39128 -> 39128 after 1000 x a latch, a barrier and a semaphore made
+[02:23:24.327] PASS: library: 1000 x a latch, a barrier and a semaphore made leave the heap whole
+[02:23:24.329] library: heap in use 39128 -> 39128 after 200 x an unsynchronized_pool_resource used
+[02:23:24.329] PASS: library: 200 x an unsynchronized_pool_resource used leave the heap whole
+[02:23:24.333] library: heap in use 39128 -> 39128 after 200 x a synchronized_pool_resource used by one thread
+[02:23:24.333] PASS: library: 200 x a synchronized_pool_resource used by one thread leave the heap whole
+[02:23:24.337] library: heap in use 39128 -> 39128 after 50 x a synchronized_pool_resource used by two threads
+[02:23:24.338] PASS: library: 50 x a synchronized_pool_resource used by two threads leave the heap whole
+[02:23:24.338] PASS: library: std::async returns its task's value
+[02:23:24.338] PASS: library: a thread_local std::string in a std::async task
+[02:23:24.339] PASS: library: a std::async task's exception comes out of get()
+[02:23:24.339] PASS: library: a call_once routine can wait for a thread that runs another call_once
+[02:23:24.348] PASS: library: eight threads on one once_flag run its routine once
+[02:23:24.358] PASS: library: four threads wait on one shared_future and all get its value
+[02:23:24.359] PASS: library: a packaged_task run on a thread fills its future
+[02:23:24.359] PASS: library: two thread-specific keys with destructors are made
+[02:23:24.359] PASS: library: a thread's key destructors run newest key first
+[02:23:24.372] PASS: library: four threads at once, 50 rounds, each with thread_local objects that have destructors
+[02:23:24.373] library: random_device gave 1000 distinct values in 1,000 draws
+[02:23:24.373] PASS: library: 1,000 random_device draws are not all equal
+[02:23:24.374] PASS: library: 1,000 random_device draws hold at least 900 distinct values
+[02:23:24.390] library: charconv round trips wrong: 0 doubles, 0 floats of 10,000
+[02:23:24.390] PASS: library: to_chars then from_chars gives back 10,000 doubles exactly
+[02:23:24.391] PASS: library: to_chars then from_chars gives back 10,000 floats exactly
+[02:23:24.391] PASS: library: to_chars gives the shortest form: 0.1, 100, 1e+21, 5e-324 and 1.5
+[02:23:24.392] PASS: library: to_chars of 0.1f is "0.1"
+[02:23:24.393] PASS: library: a long double round-trips through to_chars and from_chars
+[02:23:24.394] PASS: library: 2,000 integers round-trip through to_chars and from_chars in bases 2 to 36
+[02:23:24.395] PASS: library: from_chars gives result_out_of_range and invalid_argument where the standard has them
+[02:23:24.396] PASS: library: sort, reduce, for_each and transform_reduce under execution::par give the right answers
+[02:23:24.396] PASS: library: optional, variant and any hold and give back what they were given
+[02:23:24.396] PASS: library: span's subspan is the two values in the middle
+[02:23:24.396] PASS: library: expected carries a value and an error through and_then
+[02:23:24.397] PASS: library: flat_map keeps its keys sorted and finds them
+[02:23:24.397] PASS: library: bit's popcount, countl_zero, byteswap, bit_cast and rotl are right
+[02:23:24.397] PASS: library: ranges' iota, filter, transform and to<vector> give ten squares
+[02:23:24.397] PASS: library: std::generator yields the first ten Fibonacci numbers, which sum to 88
+[02:23:24.397] PASS: library: move_only_function calls a lambda that owns a unique_ptr
+[02:23:24.398] PASS: library: out_ptr hands a C function's pointer to a unique_ptr
+[02:23:24.398] PASS: library: ispanstream reads two integers from a span
+[02:23:24.399] PASS: library: atomic_ref and atomic<shared_ptr> store and load
+[02:23:24.400] PASS: library: source_location names its line and its function
+[02:23:24.400] PASS: library: uncaught_exceptions is 1 in a destructor while one unwinds
+[02:23:24.401] PASS: library: new gives an over-aligned type 256 bytes and an aligned_val_t of 512 its alignment
+[02:23:24.404] PASS: library: the special maths functions beta, riemann_zeta, legendre and comp_ellint_1 are right
+[02:23:24.404] PASS: library: format prints a vector as a range
+[02:23:24.404] open: NtCreateFile(game:\xsdk_stdlib_test) failed: 0xC0000034
+[02:23:24.405] PASS: library: a test directory
+[02:23:24.406] PASS: library: std::print and println write to a FILE*
+[02:23:24.408] PASS: library: the calendar knows 2024-02-29 is a Thursday, and 2026-02-29 isn't a date
+[02:23:24.434] PASS: library: Europe/Berlin is +2 h in summer and +1 h in winter
+[02:23:24.434] PASS: library: a zoned_time shows 12:00 UTC in July as 14:00 in Berlin
+[02:23:24.434] PASS: library: utc_clock counts the leap second at the end of 2016: that day lasts 86,401 s
+[02:23:24.435] PASS: std::format
+[02:23:24.435] PASS: std::expected
+[02:23:24.435] println: std::println reaches the log through stdout
+[02:23:24.435] PASS: std::println
+[02:23:24.436] input: polling controller 1 for 3 seconds; press some buttons
+[02:23:24.436] input: packet 38426 buttons 0x0000 triggers 0 0 left 272 3068 right -2288 -143
+[02:23:27.449] PASS: controller state read
+[02:23:27.457] input: controller 1 rumbles at half strength for 500 ms
+[02:23:27.957] PASS: controller rumble set and stopped
+[02:23:28.467] audio: fed for 500 ms: 94 frames played, 0 silent, 8 queued at the fewest, a freed slot filled 10 us after at most; feeding returned 0x00000000
+[02:23:28.475] PASS: audio: a feeder queues a tone for 500 ms: the kernel plays 94 frames of it within 2, none silent
+[02:23:28.626] audio: stopped for 95254 us: 8 frames played from the ring, 9 silent, 10 expected; 0 queued at the fewest
+[02:23:28.633] PASS: audio: the feeder stops for its 8 frames and 53 ms more: the stats count 10 silent frames, within 1 of the frames the kernel came for
+[02:23:29.141] audio: beside a busy thread on hardware thread 0: 94 frames played, 0 silent, a freed slot filled 8 us after at most; the busy thread off 430 us in 500 ms
+[02:23:29.149] PASS: audio: the feeder beside a busy thread on its hardware thread for 500 ms: no frame silent, each freed slot filled within 1 ms, the busy thread losing under 1%
+[02:23:29.154] audio: 9 frames queued, 1 played, 8 waiting as xsdk_audio_next_frame(0) returned 0xC00000B5; the first fill ended with 0xC00000B5, the wait for a slot 0x00000000
+[02:23:29.154] PASS: audio: with 8 frames ahead, eight frames queue before xsdk_audio_next_frame(0) times out
+[02:23:29.248] audio: closed: the feeder's wait returned 0xC0000008 1 us after; callbacks counted 9, then 9
+[02:23:29.248] PASS: audio: xsdk_audio_close returns a waiting feeder within 5 ms, and no callback counts 20 ms on
+[02:23:29.248] audio: XAudioGetSpeakerConfig returned 0x00000000, the word 00030001; xsdk_audio_speakers 0x00000000, 5.1
+[02:23:29.248] PASS: audio: XAudioGetSpeakerConfig succeeds with a word whose low half is 1, and xsdk_audio_speakers agrees with it
+[02:23:29.459] PASS: gpu: open
+[02:23:29.469] PASS: gpu: NOP and fence
+[02:23:29.471] PASS: gpu: stats count the dwords written and the fence's kick
+[02:23:29.473] gpu: 25604 dwords with no fence: 5 segments
+[02:23:29.474] PASS: gpu: a long write runs in segments, before its fence
+[02:23:29.477] gpu: 1311360 dwords as the stream wraps: 401 segments, 0 waits, 0 us waiting
+[02:23:29.478] PASS: gpu: fences as the stream wraps
+[02:23:29.479] gpu: the resolve took 271 us by the GPU's clock, and the wait returned 2730 ns after its fence
+[02:23:29.479] gpu: the resolve took 271 us by the GPU's clock, and the wait returned 2522 ns after its fence
+[02:23:29.480] gpu: the resolve took 271 us by the GPU's clock, and the wait returned 2598 ns after its fence
+[02:23:29.480] gpu: the resolve took 271 us by the GPU's clock, and the wait returned 4016 ns after its fence
+[02:23:29.481] gpu: the resolve took 271 us by the GPU's clock, and the wait returned 2148 ns after its fence
+[02:23:29.481] gpu: the resolve took 271 us by the GPU's clock, and the wait returned 1998 ns after its fence
+[02:23:29.482] gpu: the resolve took 271 us by the GPU's clock, and the wait returned 2256 ns after its fence
+[02:23:29.483] gpu: the resolve took 271 us by the GPU's clock, and the wait returned 2156 ns after its fence
+[02:23:29.483] PASS: gpu: a wait set to spin returns within 100 us of its fence passing, by the GPU's clock
+[02:23:29.486] PASS: gpu: the GPU writes a word after a resolve
+[02:23:29.510] gpu: the wait on a word held the GPU for 20 ms, then passed yes, 1999 us after the CPU wrote it
+[02:23:29.510] PASS: gpu: the GPU waits on a word until the CPU writes it
+[02:23:29.614] gpu: the clock: 26134909, then copies 26136047 and 77234270, then 78230999: 498.752 a microsecond, high word 0
+[02:23:29.623] PASS: gpu: the clock counts at 498.75 MHz, the GPU's copies between the CPU's reads
+[02:23:29.626] PASS: gpu: fences as the ring wraps
+[02:23:29.683] PASS: gpu: close
+[02:23:29.741] PASS: present: GPU open
+[02:23:29.741] display: 1280x720 scaled to the 1920x1080 output
+[02:23:29.741] PASS: present: display open at 1280x720
+[02:23:29.743] PASS: present: front buffers
+[02:23:29.777] display: the line counter reached 720 after 32414 us
+[02:23:30.915] PASS: present: every resolve's fence landed
+[02:23:30.923] PASS: present: every frame held the colour cleared before it
+[02:23:30.923] PASS: present: every frame shown
+[02:23:30.980] PASS: present: GPU close
+[02:23:31.037] PASS: triangle: GPU open
+[02:23:31.037] display: 1280x720 scaled to the 1920x1080 output
+[02:23:31.037] PASS: triangle: display open at 1280x720
+[02:23:31.037] PASS: triangle: shaders load
+[02:23:31.037] PASS: triangle: vertex fetches patched for the layout
+[02:23:31.039] PASS: triangle: vertex and front buffers
+[02:23:31.060] display: the line counter reached 720 after 18749 us
+[02:23:32.382] triangle: the last frame drew 258720 pixels
+[02:23:32.390] PASS: triangle: every frame's fence landed
+[02:23:32.390] PASS: triangle: every frame has red, green and blue corners on the clear colour
+[02:23:32.391] PASS: triangle: the last frame covers the triangle's area
+[02:23:32.392] PASS: triangle: every frame shown
+[02:23:32.448] PASS: triangle: GPU close
+[02:23:32.507] PASS: texture: GPU open
+[02:23:32.507] display: 1280x720 scaled to the 1920x1080 output
+[02:23:32.507] PASS: texture: display open at 1280x720
+[02:23:32.507] PASS: texture: shaders load
+[02:23:32.508] PASS: texture: vertex fetches patched for a float4 position and float2 coordinates
+[02:23:32.508] shader: texture fetch past the fetch constants or the microcode
+[02:23:32.508] PASS: texture: a texture fetch moved to fetch constant 5 and back, and nothing of a shader without one
+[02:23:32.509] PASS: texture: linear and tiled textures made
+[02:23:32.515] PASS: texture: linear and tiled textures read back as uploaded
+[02:23:32.516] PASS: texture: R8 levels uploaded a half at a time read back whole, the packed tail's too
+[02:23:32.518] PASS: texture: vertex and front buffers
+[02:23:32.544] display: the line counter reached 720 after 24083 us
+[02:23:33.687] PASS: texture: every frame's fence landed
+[02:23:33.695] texture: linear: the last frame had 0 wrong pixels
+[02:23:33.695] PASS: texture: linear: every frame's corner and middle texels in place
+[02:23:33.696] PASS: texture: linear: the last frame holds every texel, one to a pixel
+[02:23:33.697] texture: tiled: the last frame had 0 wrong pixels
+[02:23:33.697] PASS: texture: tiled: every frame's corner and middle texels in place
+[02:23:33.698] PASS: texture: tiled: the last frame holds every texel, one to a pixel
+[02:23:33.699] PASS: texture: every frame shown
+[02:23:33.754] PASS: texture: GPU close
+[02:23:33.811] PASS: render: GPU open
+[02:23:33.812] display: 1280x720 scaled to the 1920x1080 output
+[02:23:33.812] PASS: render: display open at 1280x720
+[02:23:33.812] PASS: render: shaders load
+[02:23:33.813] PASS: render: vertex fetches patched
+[02:23:33.813] PASS: render: source texture and render target made
+[02:23:33.815] PASS: render: vertex and front buffers
+[02:23:33.844] display: the line counter reached 720 after 27084 us
+[02:23:34.992] PASS: render: every frame's fence landed
+[02:23:35.001] render: source: the last frame of each half had 0 wrong pixels
+[02:23:35.001] PASS: render: source: every frame's corner and middle texels in place
+[02:23:35.002] PASS: render: source: the last frame of each half holds every texel
+[02:23:35.002] render: rendered: the last frame of each half had 0 wrong pixels
+[02:23:35.003] PASS: render: rendered: every frame's corner and middle texels in place
+[02:23:35.003] PASS: render: rendered: the last frame of each half holds every texel
+[02:23:35.004] PASS: render: every frame shown
+[02:23:35.061] PASS: render: GPU close
+[02:23:35.118] PASS: resolve rect: GPU open
+[02:23:35.119] PASS: resolve rect: shaders, vertices and textures made
+[02:23:35.122] PASS: resolve rect: the resolves' fence landed
+[02:23:35.135] resolve rect: 0 texels wrong in the rectangles' texture, 0 in the whole's
+[02:23:35.135] PASS: resolve rect: rectangles inside a target and at its edges, off the 8-pixel grid there, resolve into the same texels and no others
+[02:23:35.135] PASS: resolve rect: each rectangle's resolve clears it alone
+[02:23:35.143] resolve rect: 0 texels wrong after the rectangle's depth clear
+[02:23:35.143] PASS: resolve rect: a rectangle's depth clear clears its depth alone, and draws find it
+[02:23:35.154] resolve rect: 96 cells queued in 2094 us, 0 texels wrong
+[02:23:35.154] PASS: resolve rect: 96 rectangles, more than xsdk keeps, queue without waiting out the GPU in sleeps
+[02:23:35.154] PASS: resolve rect: 96 rectangles, more than xsdk keeps, each resolve their own texels
+[02:23:35.210] PASS: resolve rect: GPU close
+[02:23:35.269] PASS: visibility: GPU open
+[02:23:35.269] PASS: visibility: shaders, vertices, the target's memory and the words made
+[02:23:35.270] PASS: visibility: the queries' fence landed
+[02:23:35.271] visibility: query 0, id 1: status word 0000000A
+[02:23:35.271] visibility: query 1, id 2: status word 0000000A
+[02:23:35.271] visibility: query 2, id 3: status word 0000000A
+[02:23:35.271] visibility: query 3, id 1: status word 00000008
+[02:23:35.271] visibility: query 4, id 63: status word 80000000
+[02:23:35.272] visibility: query 5, id 32: status word 80000000
+[02:23:35.272] PASS: visibility: a query around a drawn quad sets its bit
+[02:23:35.272] PASS: visibility: a query around no draw leaves its bit clear
+[02:23:35.272] visibility: the hidden quad's query came back set; set is the conservative answer the probe found
+[02:23:35.273] PASS: visibility: a query around a quad hidden behind another sets its bit too, the conservative answer
+[02:23:35.274] PASS: visibility: an id begun again around no draw, after a quad set its bit, comes back clear
+[02:23:35.274] PASS: visibility: ids 32 to 63 answer in the second status word, 63's quad set and 32's no draw clear
+[02:23:35.331] PASS: visibility: GPU close
+[02:23:35.388] PASS: pacing: GPU open
+[02:23:35.389] display: 1280x720 scaled to the 1920x1080 output
+[02:23:35.427] display: the line counter reached 720 after 32578 us
+[02:23:35.428] PASS: pacing: 3 buffers, every vblank: scene and present open
+[02:23:35.931] pacing: 3 buffers, every vblank: 0 reused buffers held the wrong frame
+[02:23:35.939] pacing: 3 buffers, every vblank: 30 swaps, fence 0019EBA5, landed 0019EBA5; XAM drew 0, showed 0
+[02:23:35.940] pacing: 3 buffers, every vblank: 30 frames, 30 flips over 30 vblanks (first 1, last 30), 0 missed, 0 late; longest wait 17990 us
+[02:23:35.941] PASS: pacing: 3 buffers, every vblank: every frame shown
+[02:23:35.941] PASS: pacing: 3 buffers, every vblank: no vblank missed
+[02:23:35.942] PASS: pacing: 3 buffers, every vblank: a flip every swap interval
+[02:23:35.943] PASS: pacing: 3 buffers, every vblank: every flip inside vblank
+[02:23:35.943] PASS: pacing: 3 buffers, every vblank: every frame resolved with its bar
+[02:23:35.944] PASS: pacing: 3 buffers, every vblank: every frame through the kernel's swap, its last fence landed
+[02:23:35.945] PASS: pacing: 3 buffers, every vblank: every frame showed its own buffer, the Guide closed
+[02:23:35.945] display: 1280x720 scaled to the 1920x1080 output
+[02:23:35.977] display: the line counter reached 720 after 27402 us
+[02:23:35.978] PASS: pacing: 2 buffers, every vblank: scene and present open
+[02:23:36.481] pacing: 2 buffers, every vblank: 0 reused buffers held the wrong frame
+[02:23:36.489] pacing: 2 buffers, every vblank: 30 swaps, fence 0019EBE1, landed 0019EBE1; XAM drew 0, showed 0
+[02:23:36.490] pacing: 2 buffers, every vblank: 30 frames, 30 flips over 30 vblanks (first 1, last 30), 0 missed, 0 late; longest wait 17991 us
+[02:23:36.490] PASS: pacing: 2 buffers, every vblank: every frame shown
+[02:23:36.490] PASS: pacing: 2 buffers, every vblank: no vblank missed
+[02:23:36.491] PASS: pacing: 2 buffers, every vblank: a flip every swap interval
+[02:23:36.491] PASS: pacing: 2 buffers, every vblank: every flip inside vblank
+[02:23:36.493] PASS: pacing: 2 buffers, every vblank: every frame resolved with its bar
+[02:23:36.493] PASS: pacing: 2 buffers, every vblank: every frame through the kernel's swap, its last fence landed
+[02:23:36.494] PASS: pacing: 2 buffers, every vblank: every frame showed its own buffer, the Guide closed
+[02:23:36.494] display: 1280x720 scaled to the 1920x1080 output
+[02:23:36.527] display: the line counter reached 720 after 26713 us
+[02:23:36.528] PASS: pacing: 3 buffers, every second vblank: scene and present open
+[02:23:37.512] pacing: 3 buffers, every second vblank: 0 reused buffers held the wrong frame
+[02:23:37.521] pacing: 3 buffers, every second vblank: 30 swaps, fence 0019EC1D, landed 0019EC1D; XAM drew 0, showed 0
+[02:23:37.522] pacing: 3 buffers, every second vblank: 30 frames, 30 flips over 59 vblanks (first 1, last 59), 0 missed, 0 late; longest wait 33991 us
+[02:23:37.522] PASS: pacing: 3 buffers, every second vblank: every frame shown
+[02:23:37.523] PASS: pacing: 3 buffers, every second vblank: no vblank missed
+[02:23:37.523] PASS: pacing: 3 buffers, every second vblank: a flip every swap interval
+[02:23:37.525] PASS: pacing: 3 buffers, every second vblank: every flip inside vblank
+[02:23:37.525] PASS: pacing: 3 buffers, every second vblank: every frame resolved with its bar
+[02:23:37.525] PASS: pacing: 3 buffers, every second vblank: every frame through the kernel's swap, its last fence landed
+[02:23:37.526] PASS: pacing: 3 buffers, every second vblank: every frame showed its own buffer, the Guide closed
+[02:23:37.527] display: 1280x720 scaled to the 1920x1080 output
+[02:23:37.560] display: the line counter reached 720 after 29556 us
+[02:23:37.561] PASS: pacing: 2 buffers, every second vblank: scene and present open
+[02:23:38.547] pacing: 2 buffers, every second vblank: 0 reused buffers held the wrong frame
+[02:23:38.556] pacing: 2 buffers, every second vblank: 30 swaps, fence 0019EC59, landed 0019EC59; XAM drew 0, showed 0
+[02:23:38.559] pacing: 2 buffers, every second vblank: 30 frames, 30 flips over 59 vblanks (first 1, last 59), 0 missed, 0 late; longest wait 33991 us
+[02:23:38.560] PASS: pacing: 2 buffers, every second vblank: every frame shown
+[02:23:38.561] PASS: pacing: 2 buffers, every second vblank: no vblank missed
+[02:23:38.561] PASS: pacing: 2 buffers, every second vblank: a flip every swap interval
+[02:23:38.562] PASS: pacing: 2 buffers, every second vblank: every flip inside vblank
+[02:23:38.562] PASS: pacing: 2 buffers, every second vblank: every frame resolved with its bar
+[02:23:38.563] PASS: pacing: 2 buffers, every second vblank: every frame through the kernel's swap, its last fence landed
+[02:23:38.564] PASS: pacing: 2 buffers, every second vblank: every frame showed its own buffer, the Guide closed
+[02:23:38.565] display: 1280x720 scaled to the 1920x1080 output
+[02:23:38.593] display: the line counter reached 720 after 21483 us
+[02:23:38.594] PASS: pacing: 4 buffers, every vblank, a frame 40 ms late: scene and present open
+[02:23:39.097] pacing: 4 buffers, every vblank, a frame 40 ms late: 0 reused buffers held the wrong frame
+[02:23:39.106] pacing: 4 buffers, every vblank, a frame 40 ms late: 30 swaps, fence 0019EC95, landed 0019EC95; XAM drew 0, showed 0
+[02:23:39.107] pacing: 4 buffers, every vblank, a frame 40 ms late: 30 frames, 30 flips over 30 vblanks (first 1, last 30), 0 missed, 0 late; longest wait 17991 us
+[02:23:39.108] PASS: pacing: 4 buffers, every vblank, a frame 40 ms late: every frame shown
+[02:23:39.109] PASS: pacing: 4 buffers, every vblank, a frame 40 ms late: no vblank missed
+[02:23:39.109] PASS: pacing: 4 buffers, every vblank, a frame 40 ms late: a flip every swap interval
+[02:23:39.110] PASS: pacing: 4 buffers, every vblank, a frame 40 ms late: every flip inside vblank
+[02:23:39.110] PASS: pacing: 4 buffers, every vblank, a frame 40 ms late: every frame resolved with its bar
+[02:23:39.111] PASS: pacing: 4 buffers, every vblank, a frame 40 ms late: every frame through the kernel's swap, its last fence landed
+[02:23:39.111] PASS: pacing: 4 buffers, every vblank, a frame 40 ms late: every frame showed its own buffer, the Guide closed
+[02:23:39.167] PASS: pacing: GPU close
+[02:23:39.225] PASS: scale: GPU open
+[02:23:39.226] PASS: scale: the kernel reports the output's size
+[02:23:39.226] PASS: scale: the kernel's own scaler settings fail the check
+[02:23:39.226] display: 1280x720 scaled to the 1920x1080 output
+[02:23:39.226] PASS: scale: display open at 1280x720
+[02:23:39.260] display: the line counter reached 720 after 24776 us
+[02:23:39.261] PASS: scale: image shown
+[02:23:39.362] PASS: scale: the scaler holds 2 taps, the built-in filter and the output's scale factors
+[02:23:39.364] scale: 1280x720 on the 1920x1080 output, desktop height 1080; showing it for 500 ms for a capture
+[02:23:39.965] PASS: scale: the kernel's scaler settings are back
+[02:23:39.973] PASS: scale: the kernel's mode opens at the kernel's size
+[02:23:39.978] PASS: scale: kernel's mode: buffer shown
+[02:23:40.079] PASS: scale: the kernel's mode leaves the scaler alone
+[02:23:40.181] PASS: scale: the kernel's scaler settings are still there
+[02:23:40.181] display: 1280x720 scaled to the 1920x1080 output
+[02:23:40.181] display: xsdk_present letterboxes its frames, as the title asks
+[02:23:40.210] display: the line counter reached 960 after 24486 us
+[02:23:40.377] PASS: scale: letterboxed, the display shows a 1280x960 front buffer, the scaler planned for it
+[02:23:40.386] PASS: scale: letterboxed, the front buffer is black above row 128 and from row 848, the frame between
+[02:23:40.487] PASS: scale: letterboxing's scaler is taken back as the present closes
+[02:23:40.543] PASS: scale: GPU close
+[02:23:40.543] constants: XAM had SQ_VS_CONST 000FF000, SQ_PS_CONST 000FF100
+[02:23:40.601] PASS: constants: GPU open
+[02:23:40.601] display: 1280x720 scaled to the 1920x1080 output
+[02:23:40.601] PASS: constants: display open at 1280x720
+[02:23:40.601] PASS: constants: shaders load
+[02:23:40.601] PASS: constants: vertex fetch patched for a float4 position
+[02:23:40.603] PASS: constants: vertex, front and constant buffers
+[02:23:40.627] display: the line counter reached 720 after 21416 us
+[02:23:41.759] constants: 0 of 59 frames checked held a wrong point; 0 points wrong
+[02:23:41.768] constants: SQ_VS_CONST 000FF000, SQ_PS_CONST 000FF100 after the frames
+[02:23:41.768] PASS: constants: every frame's fence landed
+[02:23:41.769] PASS: constants: every quad placed and coloured by its constants
+[02:23:41.769] PASS: constants: every frame shown
+[02:23:41.770] constants: the last frame stays on screen for 500 ms for a capture
+[02:23:43.409] constants, loaded from memory: 0 of 59 frames checked held a wrong point; 0 points wrong
+[02:23:43.417] constants: SQ_VS_CONST 000FF000, SQ_PS_CONST 000FF100 after the frames
+[02:23:43.417] PASS: constants: every frame's fence landed, loaded from memory
+[02:23:43.417] PASS: constants: every quad placed and coloured by its constants, loaded from memory
+[02:23:43.471] PASS: constants: GPU close
+[02:23:43.528] PASS: indexed: GPU open
+[02:23:43.529] display: 1280x720 scaled to the 1920x1080 output
+[02:23:43.529] PASS: indexed: display open at 1280x720
+[02:23:43.529] PASS: indexed: shaders load
+[02:23:43.529] PASS: indexed: vertex fetch patched for a float4 position
+[02:23:43.531] PASS: indexed: vertex, index and front buffers
+[02:23:43.560] display: the line counter reached 720 after 26750 us
+[02:23:44.699] indexed: 0 of 59 frames checked held a wrong point; 0 points wrong
+[02:23:44.706] PASS: indexed: every frame's fence landed
+[02:23:44.706] PASS: indexed: every way drew its shape in its cell
+[02:23:44.706] PASS: indexed: every frame shown
+[02:23:44.706] indexed: the last frame stays on screen for 500 ms for a capture
+[02:23:45.263] PASS: indexed: GPU close
+[02:23:45.329] PASS: depth: GPU open
+[02:23:45.330] display: 1280x720 scaled to the 1920x1080 output
+[02:23:45.330] PASS: depth: display open at 1280x720
+[02:23:45.330] PASS: depth: shaders load
+[02:23:45.330] PASS: depth: vertex fetch patched for a float4 position
+[02:23:45.330] PASS: depth: texture shaders load, patched for a float4 position and float2 coordinates
+[02:23:45.332] PASS: depth: vertex and front buffers
+[02:23:45.544] display: the line counter reached 720 after 20084 us
+[02:23:46.687] PASS: depth: a tiled D24S8 texture made
+[02:23:46.696] depth: resolved, far alone at (80, 260): 60000000, for depth 600000 and stencil 0
+[02:23:46.696] depth: resolved, near over far at (180, 360): 40000000, for depth 400000 and stencil 0
+[02:23:46.697] depth: resolved, near before far at (500, 360): 40000000, for depth 400000 and stencil 0
+[02:23:46.697] depth: resolved, far after near at (600, 460): 60000000, for depth 600000 and stencil 0
+[02:23:46.697] depth: resolved, inside the stencil mask at (820, 360): 80000001, for depth 800000 and stencil 1
+[02:23:46.697] depth: resolved, outside the stencil mask at (700, 240): 80000000, for depth 800000 and stencil 0
+[02:23:46.698] depth: resolved, behind the clear at (1060, 360): 80000000, for depth 800000 and stencil 0
+[02:23:46.698] depth: resolved, in front of the clear at (1220, 360): 40000000, for depth 400000 and stencil 0
+[02:23:46.698] depth: resolved, two-sided, the front face's mark at (140, 610): 80000011, for depth 800000 and stencil 17
+[02:23:46.698] depth: resolved, two-sided, the back face's mark at (340, 610): 80000022, for depth 800000 and stencil 34
+[02:23:46.699] PASS: depth: the overlaps' depth resolved into a D24S8 texture, each word its depth above its stencil
+[02:23:46.701] depth: sampled, far alone at (80, 260): stored 000060FF, for red 96
+[02:23:46.701] depth: sampled, near over far at (180, 360): stored 000040FF, for red 64
+[02:23:46.702] depth: sampled, near before far at (500, 360): stored 000040FF, for red 64
+[02:23:46.702] depth: sampled, far after near at (600, 460): stored 000060FF, for red 96
+[02:23:46.702] depth: sampled, inside the stencil mask at (820, 360): stored 000080FF, for red 128
+[02:23:46.702] depth: sampled, outside the stencil mask at (700, 240): stored 000080FF, for red 128
+[02:23:46.703] depth: sampled, behind the clear at (1060, 360): stored 000080FF, for red 128
+[02:23:46.703] depth: sampled, in front of the clear at (1220, 360): stored 000040FF, for red 64
+[02:23:46.703] depth: sampled, two-sided, the front face's mark at (140, 610): stored 000080FF, for red 128
+[02:23:46.703] depth: sampled, two-sided, the back face's mark at (340, 610): stored 000080FF, for red 128
+[02:23:46.703] PASS: depth: a fetch of the D24S8 texture returns its depth in red, green and blue 0, alpha 1
+[02:23:46.704] PASS: depth: the resolved depth's fences landed
+[02:23:46.704] depth: depth test on: 0 of 59 frames checked held a wrong point
+[02:23:46.705] depth: depth test off: 9 of 9 frames got every depth check wrong and every other right
+[02:23:46.706] PASS: depth: every frame's fence landed
+[02:23:46.706] PASS: depth: overlaps, the stencil mask, two-sided stencil and the cleared depth all right with the depth test on
+[02:23:46.707] PASS: depth: with the depth test off, the depth checks fail and only they do
+[02:23:46.707] PASS: depth: every frame shown
+[02:23:46.708] depth: the depth-tested frame stays on screen for 500 ms for a capture
+[02:23:47.265] PASS: depth: GPU close
+[02:23:47.329] PASS: hiz: GPU open
+[02:23:47.329] PASS: hiz: shaders load
+[02:23:47.330] PASS: hiz: vertex and resolve buffers
+[02:23:47.352] hiz: 8 hidden full-screen quads through the long shader took 238 us, 8 drawn ones 20063 us
+[02:23:47.352] PASS: hiz: hidden pixels through a long shader cost under an eighth of drawn ones
+[02:23:50.773] hiz: 0 of 12 frames held a wrong pixel, 0 pixels in all
+[02:23:50.781] PASS: hiz: every frame's fence landed
+[02:23:50.782] PASS: hiz: near and far drawn both ways over depth clears, less-than and greater-than, every pixel right
+[02:23:51.350] hiz: of 921600 pixels, 0 hid a draw writing nearer depth, 0 a draw over one writing farther
+[02:23:51.358] PASS: hiz: draws whose pixel shader writes depth are tested and leave depth by what it writes
+[02:23:51.413] PASS: hiz: GPU close
+[02:23:51.471] PASS: raster: GPU open
+[02:23:51.472] display: 1280x720 scaled to the 1920x1080 output
+[02:23:51.472] PASS: raster: display open at 1280x720
+[02:23:51.472] PASS: raster: shaders load
+[02:23:51.472] PASS: raster: vertex fetch patched for a float4 position
+[02:23:51.474] PASS: raster: vertex and front buffers
+[02:23:51.475] PASS: raster: xost compiles and xsdk loads the point sprite shaders on the console
+[02:23:51.476] PASS: raster: xost compiles and xsdk loads vk_dynamic_interpolator.vert on the console
+[02:23:51.680] PASS: raster: xost compiles and xsdk loads vk_dynamic_texcoord.frag, vk_dynamic_if.frag, vk_slow_fetch.frag, vk_loop_grid.frag, vk_loop_count_grid.frag, vk_loop_data_grid.frag, vk_loop_nest_grid.frag, vk_loop_step_grid.frag and vk_loop_sample_grid.frag on the console
+[02:23:51.727] display: the line counter reached 720 after 24414 us
+[02:23:54.573] raster: 29 points a frame, 10 of the clip planes; 0 and 0 of 59 frames checked held a wrong one, 0 points wrong
+[02:23:54.582] PASS: raster: every frame's fence landed
+[02:23:54.583] PASS: raster: blends, constant blends, write mask, culling, scissor, viewport and depth bias as worked out
+[02:23:54.583] PASS: raster: a wireframe quad draws its triangles' edges and nothing inside, a point-filled one its corners alone
+[02:23:54.584] PASS: raster: clip planes 0, 3 and 5 cut their cells at their lines, and nothing once they're off
+[02:23:54.584] PASS: raster: point sprites from xost's shaders compiled on the console as wide as their gl_PointSize, 24 and 64 pixels, gl_PointCoord across them from the top left
+[02:23:54.585] PASS: raster: one draw of xost's vk_dynamic_interpolator.vert compiled on the console colours each of 560 quads as its vertices' index, 0 to 15, picks, read at a0 past the interpolators' alloc: 0 of 33040 wrong
+[02:23:54.585] PASS: raster: one draw of xost's vk_dynamic_texcoord.frag compiled on the console samples each of 280 quads' texel at coords[i], i 0 to 15, read at a0 past j's load: 0 of 16520 wrong
+[02:23:54.586] PASS: raster: two draws of xost's vk_dynamic_if.frag compiled on the console colour each of 280 quads from rows at i read before and past an if/else on a uniform whose arm reads at j, the arm taken in the first: 0 of 16520 wrong
+[02:23:54.587] PASS: raster: one draw of xost's vk_slow_fetch.frag compiled on the console colours every pixel of 128 quads from two fetches far across a 1024 by 1024 texture, read in the next exec, and a third at the row they give, pixels: 0 of 755200 wrong
+[02:23:54.587] PASS: raster: one draw of xost's vk_loop_grid.frag compiled on the console colours every pixel of 80 cells of 10 by 10 as it leaves an unrolled loop at its own pass, on breaks on data in arms of an if/else, a continue on data and a break the unroller folds: 0 of 472000 wrong
+[02:23:54.588] PASS: raster: one draw of xost's vk_loop_count_grid.frag compiled on the console colours every pixel of 112 cells of 10 by 10 as it leaves a hardware loop at its own pass, on a continue and two breaks on data, and its counter after the loop: 0 of 660800 wrong
+[02:23:54.589] PASS: raster: one draw of xost's vk_loop_data_grid.frag compiled on the console colours every pixel of 128 cells of 10 by 10 by its own counts from data, 0 to 321, of a for loop, a while left on data and a do/while continued past on data, each stopping at 255 passes: 0 of 755200 wrong
+[02:23:54.589] PASS: raster: one draw of xost's vk_loop_nest_grid.frag compiled on the console colours every pixel of 192 cells of 10 by 10 by its own passes at each of 3 nested hardware loops, continued past and left on data, two of them in the arms of an if/else on data: 0 of 1132800 wrong
+[02:23:54.590] PASS: raster: one draw of xost's vk_loop_step_grid.frag compiled on the console colours every pixel of 48 cells of 10 by 10 by the passes of loops from 100 and by 2 to a push constant's 300, 200 and 150 as xsdk_xsc_loop_passes works them out, and their counters after: 0 of 283200 wrong
+[02:23:54.590] PASS: raster: one draw of xost's vk_loop_sample_grid.frag compiled on the console colours every pixel of 48 cells of 10 by 10 by the flat levels it samples in loops' passes, one left at a height it samples, at LODs and gradients worked out and the GPU's, a derivative and tints at the counter: 0 of 283200 wrong
+[02:23:54.591] PASS: raster: every frame shown
+[02:23:54.591] raster: the last frame stays on screen for 500 ms for a capture
+[02:23:55.125] PASS: raster: vk_loop_count_grid.frag over the whole target, every pixel leaving at its loop's first pass, takes 1444265 GPU clocks under a count of 255, within a tenth of 1444312 under a count of 1
+[02:23:55.188] PASS: raster: GPU close
+[02:23:55.246] PASS: depth clamp: GPU open
+[02:23:55.247] display: 1280x720 scaled to the 1920x1080 output
+[02:23:55.247] PASS: depth clamp: shaders load, patched for a position and a colour
+[02:23:55.248] PASS: depth clamp: vertex and colour buffers
+[02:23:55.249] PASS: depth clamp: a tiled D24S8 texture made
+[02:23:55.251] PASS: depth clamp: the resolves' fence landed
+[02:23:55.251] depth clamp: depth cleared to 0.5000 before the draws; 000000 is 0 and FFFFFF is 1
+[02:23:55.252] depth clamp: near plane, clipping on, in front of the plane at (230, 180): drawn (4040E0FF), depth 40A3D6 (0.2525) where the rectangle's z is 0.2525
+[02:23:55.252] depth clamp: near plane, clipping on, beyond it at (130, 180): not drawn (202020FF), depth 800000 (0.5000) where the rectangle's z is -0.2475
+[02:23:55.252] PASS: depth clamp: off as the target is set, a rectangle across the near plane draws in front of it, not beyond
+[02:23:55.252] depth clamp: near plane, depth clamp, in front of the plane at (510, 180): drawn (40E040FF), depth 40A3D6 (0.2525) where the rectangle's z is 0.2525
+[02:23:55.253] depth clamp: near plane, depth clamp, beyond it at (410, 180): drawn (40E040FF), depth 000000 (0.0000) where the rectangle's z is -0.2475
+[02:23:55.254] PASS: depth clamp: on, a rectangle across the near plane draws beyond it too
+[02:23:55.255] depth clamp: far plane, clipping on, before the plane at (690, 180): drawn (E04040FF), depth C0A3D5 (0.7525) where the rectangle's z is 0.7525
+[02:23:55.255] depth clamp: far plane, clipping on, past it at (790, 180): not drawn (202020FF), depth 800000 (0.5000) where the rectangle's z is 1.2525
+[02:23:55.256] PASS: depth clamp: off, a rectangle across the far plane draws before it, not past
+[02:23:55.257] depth clamp: far plane, depth clamp, before the plane at (970, 180): drawn (40E0E0FF), depth C0A3D5 (0.7525) where the rectangle's z is 0.7525
+[02:23:55.257] depth clamp: far plane, depth clamp, past it at (1070, 180): drawn (40E0E0FF), depth FFFFFF (1.0000) where the rectangle's z is 1.2525
+[02:23:55.258] PASS: depth clamp: on, a rectangle across the far plane draws past it too
+[02:23:55.259] depth clamp: near plane, depth clamp, then a clip plane, in front of the near plane, above the clip plane at (230, 430): drawn (E040E0FF), depth 40A3D6 (0.2525) where the rectangle's z is 0.2525
+[02:23:55.259] depth clamp: near plane, depth clamp, then a clip plane, beyond the near plane, above the clip plane at (130, 430): drawn (E040E0FF), depth 000000 (0.0000) where the rectangle's z is -0.2475
+[02:23:55.260] depth clamp: near plane, depth clamp, then a clip plane, in front of the near plane, below the clip plane at (230, 490): drawn (E040E0FF), depth 40A3D6 (0.2525) where the rectangle's z is 0.2525
+[02:23:55.260] depth clamp: with depth clamp on, the clip plane cuts nothing
+[02:23:55.261] PASS: depth clamp: kept on by a clip plane set after it
+[02:23:55.261] depth clamp: near plane, a clip plane, then clipping on, in front of the near plane, above the clip plane at (510, 430): drawn (E0E040FF), depth 40A3D6 (0.2525) where the rectangle's z is 0.2525
+[02:23:55.262] depth clamp: near plane, a clip plane, then clipping on, beyond the near plane, above the clip plane at (410, 430): not drawn (202020FF), depth 800000 (0.5000) where the rectangle's z is -0.2475
+[02:23:55.263] depth clamp: near plane, a clip plane, then clipping on, in front of the near plane, below the clip plane at (510, 490): not drawn (202020FF), depth 800000 (0.5000) where the rectangle's z is 0.2525
+[02:23:55.263] PASS: depth clamp: off again, a clip plane set before it still cuts, and the near plane clips
+[02:23:55.293] display: the line counter reached 720 after 29444 us
+[02:23:55.295] PASS: depth clamp: the cells shown
+[02:23:55.852] PASS: depth clamp: GPU close
+[02:23:55.918] PASS: sampling: GPU open
+[02:23:55.918] display: 1280x720 scaled to the 1920x1080 output
+[02:23:55.919] PASS: sampling: display open at 1280x720
+[02:23:55.919] PASS: sampling: shaders load
+[02:23:55.919] PASS: sampling: vertex fetches patched for a float4 position and float2 coordinates
+[02:23:55.926] PASS: sampling: textures made with their levels
+[02:23:55.928] PASS: sampling: vertex and front buffers
+[02:23:55.960] display: the line counter reached 720 after 29750 us
+[02:23:57.477] sampling: 67 cells, 670 points a frame; 0 of 59 frames checked held a wrong one, 0 points wrong
+[02:23:57.486] sampling: the last frame had 0 of 374447 pixels wrong across the cells and their edges
+[02:23:57.486] PASS: sampling: every frame's fence landed
+[02:23:57.487] PASS: sampling: every level of square, wide, tall and packed-base textures, one texel to a pixel
+[02:23:57.487] PASS: sampling: magnification, minification and mip filters as worked out
+[02:23:57.488] PASS: sampling: wrap, mirror and clamp as worked out
+[02:23:57.488] PASS: sampling: mirror once, halfway, and black and white borders as worked out
+[02:23:57.489] PASS: sampling: 20x11 and 11x20 textures of one level with their bases at the corner, packed mips off, one texel to a pixel
+[02:23:57.489] sampling: the black border's alpha read 00
+[02:23:57.490] PASS: sampling: the black border's alpha is 0, as Xenia's backends take it
+[02:23:57.491] PASS: sampling: every frame shown
+[02:23:57.491] sampling: the last frame stays on screen for 500 ms for a capture
+[02:23:58.049] PASS: sampling: GPU close
+[02:23:58.113] PASS: cube and 3D: GPU open
+[02:23:58.113] display: 1280x720 scaled to the 1920x1080 output
+[02:23:58.114] PASS: cube and 3D: display open at 1280x720
+[02:23:58.114] PASS: cube and 3D: xost's shaders load, the vertex fetches patched for two float4s
+[02:23:58.114] PASS: cube and 3D: two cubes and two 3D textures made, uploaded face by face and slice by slice
+[02:23:58.119] PASS: cube and 3D: every face and slice of every level reads back as uploaded
+[02:23:58.121] PASS: cube and 3D: vertex and front buffers
+[02:23:58.143] display: the line counter reached 720 after 21083 us
+[02:23:58.718] PASS: cube and 3D: every frame's fence landed
+[02:23:58.727] PASS: cube and 3D: a 32x32 cube's six faces at levels 0 and 1, each where Vulkan's directions point
+[02:23:58.727] PASS: cube and 3D: an 8x8 cube's six faces at levels 0 and 2, from each face's packed tail
+[02:23:58.728] PASS: cube and 3D: a 32x32x8 texture's eight slices, each at its w
+[02:23:58.728] PASS: cube and 3D: an 8x8x3 texture's three slices, from its packed tail
+[02:23:58.729] PASS: cube and 3D: w wrapped, clamped, and filtered halfway between two slices
+[02:23:58.729] PASS: cube and 3D: every frame shown
+[02:23:58.730] cube and 3D: the last frame stays on screen for 500 ms for a capture
+[02:23:59.287] PASS: cube and 3D: GPU close
+[02:23:59.351] PASS: anisotropy: GPU open
+[02:23:59.352] display: 1280x720 scaled to the 1920x1080 output
+[02:23:59.354] PASS: anisotropy: shaders, striped texture with its levels, vertex and front buffers
+[02:23:59.362] PASS: anisotropy: every frame's fence landed
+[02:23:59.364] anisotropy: at most 0: stripes' contrast 0, mean 501, per mille
+[02:23:59.366] anisotropy: at most 1: stripes' contrast 0, mean 501, per mille
+[02:23:59.368] anisotropy: at most 2: stripes' contrast 0, mean 501, per mille
+[02:23:59.370] anisotropy: at most 4: stripes' contrast 501, mean 500, per mille
+[02:23:59.372] anisotropy: at most 8: stripes' contrast 1000, mean 500, per mille
+[02:23:59.374] anisotropy: at most 16: stripes' contrast 1000, mean 500, per mille
+[02:23:59.374] PASS: anisotropy: at most 16, the stripes keep their contrast
+[02:23:59.374] PASS: anisotropy: without, the level the GPU picks greys the stripes
+[02:23:59.393] display: the line counter reached 720 after 18114 us
+[02:23:59.395] PASS: anisotropy: the last frame shown
+[02:23:59.395] anisotropy: the last frame stays on screen for 500 ms for a capture
+[02:23:59.952] PASS: anisotropy: GPU close
+[02:24:00.018] PASS: formats: GPU open
+[02:24:00.019] display: 1280x720 scaled to the 1920x1080 output
+[02:24:00.019] PASS: formats: display open at 1280x720
+[02:24:00.019] PASS: formats: shaders load
+[02:24:00.020] PASS: formats: vertex fetches patched for a float4 position and float2 coordinates
+[02:24:00.042] PASS: formats: textures made in every format
+[02:24:00.044] PASS: formats: vertex and front buffers
+[02:24:00.077] display: the line counter reached 720 after 30416 us
+[02:24:01.354] formats: the largest error in a channel: A8R8G8B8 0, R5G6B5 0, A1R5G5B5 0, A4R4G4B4 0, A2B10G10R10 0, R8 1, R8G8 0, R16F 0, R16G16F 0, R16G16B16A16F 0, DXT1 3, DXT3 3, DXT5 4, R8G8B8A8 1, B8G8R8A8 1, R32F 0, D24S8 0, DXN 4, DXT5A 4, R16 0, R16G16 0, R16G16B16A16 0, B10G11R11 0, B11G11R10 0
+[02:24:01.379] formats: 97 cells, 970 points a frame; 0 of 59 frames checked held a wrong one, 0 points wrong
+[02:24:01.379] formats: the last frame had 0 of 121962 pixels wrong across the cells and their edges
+[02:24:01.379] PASS: formats: every frame's fence landed
+[02:24:01.380] PASS: formats: every format, linear and tiled, as decoded on the CPU
+[02:24:01.380] PASS: formats: DXN, DXT5A, 16-bit fixed point and 10-11-11, linear and tiled, as decoded on the CPU
+[02:24:01.380] PASS: formats: every level of six formats' mipped textures, as decoded on the CPU
+[02:24:01.380] PASS: formats: R8 and R8G8 with their channels picked, as decoded on the CPU
+[02:24:01.381] PASS: formats: 8-, 10- and 16-bit channels read signed, two's complement from -1 to 1, as decoded on the CPU
+[02:24:01.381] PASS: formats: 8-bit and DXT colours read through gamma, Xenos's piecewise-linear curve, as decoded on the CPU
+[02:24:01.381] PASS: formats: every frame shown
+[02:24:01.381] formats: the last frame stays on screen for 500 ms for a capture
+[02:24:01.936] PASS: formats: GPU close
+[02:24:02.032] PASS: uploads: tiled uploads from word-aligned rows write what a block at a time does, byte for byte
+[02:24:02.033] uploads: a 512x512 R8 tiled upload took 464 us, 564 MB/s
+[02:24:02.033] PASS: uploads: a 512x512 R8 tiled upload takes under 750 us
+[02:24:02.037] uploads: a 512x512 A8R8G8B8 tiled upload took 989 us, 1060 MB/s
+[02:24:02.037] PASS: uploads: a 512x512 A8R8G8B8 tiled upload takes under 1500 us
+[02:24:02.038] PASS: multisample: a 240x128 target takes 32, 64 and 128 eDRAM tiles at 1, 2 and 4 samples
+[02:24:02.038] PASS: multisample: 8_8_8_8, 16_16_16_16, 2_10_10_10 and its 7e3 float take their tiles at 1, 2 and 4 samples, a 64-bit target twice a 32-bit one's
+[02:24:02.095] PASS: multisample: GPU open
+[02:24:02.095] PASS: multisample: shaders load and patch
+[02:24:02.097] PASS: multisample: vertices and textures
+[02:24:02.271] PASS: multisample: every round's fence landed
+[02:24:02.279] multisample: 1 sample: edge pixels by samples covered: 2844, 2032; 0 between steps, 0 wrong off the edges
+[02:24:02.279] PASS: multisample: 1 sample: edge pixels one colour or the other, the rest as worked out
+[02:24:02.280] multisample: 2 samples: edge pixels by samples covered: 2368, 956, 1552; 0 between steps, 0 wrong off the edges
+[02:24:02.281] PASS: multisample: 2 samples: edge pixels blend in halves, the rest as worked out
+[02:24:02.281] multisample: 4 samples: edge pixels by samples covered: 2132, 464, 500, 452, 1328; 0 between steps, 0 wrong off the edges
+[02:24:02.282] PASS: multisample: 4 samples: edge pixels blend in quarters, the rest as worked out
+[02:24:02.283] multisample: 1 sample, placed: edge pixels by samples covered: 2844, 2032; 0 between steps, 0 wrong off the edges
+[02:24:02.283] PASS: multisample: 1 sample, placed: edge pixels one colour or the other, the rest as worked out
+[02:24:02.284] multisample: 2 samples, placed: edge pixels by samples covered: 2368, 956, 1552; 0 between steps, 0 wrong off the edges
+[02:24:02.285] PASS: multisample: 2 samples, placed: edge pixels blend in halves, the rest as worked out
+[02:24:02.285] multisample: 4 samples, placed: edge pixels by samples covered: 2132, 464, 500, 452, 1328; 0 between steps, 0 wrong off the edges
+[02:24:02.286] PASS: multisample: 4 samples, placed: edge pixels blend in quarters, the rest as worked out
+[02:24:02.308] multisample: 8_8_8_8 at 2 samples: edge pixels by samples covered: 592, 239, 388; 0 between steps, 0 wrong off the edges
+[02:24:02.309] PASS: multisample: 8_8_8_8 at 2 samples: edge pixels blend in halves, the rest as worked out
+[02:24:02.355] multisample: 16_16_16_16 at 2 samples: edge pixels by samples covered: 592, 239, 388; 0 between steps, 0 wrong off the edges
+[02:24:02.355] PASS: multisample: 16_16_16_16 at 2 samples: edge pixels blend in halves, the rest as worked out
+[02:24:02.377] multisample: 2_10_10_10 at 2 samples: edge pixels by samples covered: 592, 239, 388; 0 between steps, 0 wrong off the edges
+[02:24:02.377] PASS: multisample: 2_10_10_10 at 2 samples: edge pixels blend in halves, the rest as worked out
+[02:24:02.423] multisample: 2_10_10_10_FLOAT at 2 samples: edge pixels by samples covered: 592, 239, 388; 0 between steps, 0 wrong off the edges
+[02:24:02.423] PASS: multisample: 2_10_10_10_FLOAT at 2 samples: edge pixels blend in halves, the rest as worked out
+[02:24:02.445] multisample: four at once at 2 samples, target 0, 8_8_8_8: edge pixels by samples covered: 592, 239, 388; 0 between steps, 0 wrong off the edges
+[02:24:02.446] PASS: multisample: four at once at 2 samples, target 0, 8_8_8_8: edge pixels blend in halves, the rest as worked out
+[02:24:02.490] multisample: four at once at 2 samples, target 1, 16_16_16_16: edge pixels by samples covered: 592, 239, 388; 0 between steps, 0 wrong off the edges
+[02:24:02.491] PASS: multisample: four at once at 2 samples, target 1, 16_16_16_16: edge pixels blend in halves, the rest as worked out
+[02:24:02.511] multisample: four at once at 2 samples, target 2, 2_10_10_10: edge pixels by samples covered: 592, 239, 388; 0 between steps, 0 wrong off the edges
+[02:24:02.511] PASS: multisample: four at once at 2 samples, target 2, 2_10_10_10: edge pixels blend in halves, the rest as worked out
+[02:24:02.555] multisample: four at once at 2 samples, target 3, 2_10_10_10_FLOAT: edge pixels by samples covered: 592, 239, 388; 0 between steps, 0 wrong off the edges
+[02:24:02.555] PASS: multisample: four at once at 2 samples, target 3, 2_10_10_10_FLOAT: edge pixels blend in halves, the rest as worked out
+[02:24:02.578] multisample: 8_8_8_8 at 4 samples: edge pixels by samples covered: 533, 116, 125, 113, 332; 0 between steps, 0 wrong off the edges
+[02:24:02.578] PASS: multisample: 8_8_8_8 at 4 samples: edge pixels blend in quarters, the rest as worked out
+[02:24:02.624] multisample: 16_16_16_16 at 4 samples: edge pixels by samples covered: 533, 116, 125, 113, 332; 0 between steps, 0 wrong off the edges
+[02:24:02.624] PASS: multisample: 16_16_16_16 at 4 samples: edge pixels blend in quarters, the rest as worked out
+[02:24:02.646] multisample: 2_10_10_10 at 4 samples: edge pixels by samples covered: 533, 116, 125, 113, 332; 0 between steps, 0 wrong off the edges
+[02:24:02.646] PASS: multisample: 2_10_10_10 at 4 samples: edge pixels blend in quarters, the rest as worked out
+[02:24:02.691] multisample: 2_10_10_10_FLOAT at 4 samples: edge pixels by samples covered: 533, 116, 125, 113, 332; 0 between steps, 0 wrong off the edges
+[02:24:02.692] PASS: multisample: 2_10_10_10_FLOAT at 4 samples: edge pixels blend in quarters, the rest as worked out
+[02:24:02.714] multisample: four at once at 4 samples, target 0, 8_8_8_8: edge pixels by samples covered: 533, 116, 125, 113, 332; 0 between steps, 0 wrong off the edges
+[02:24:02.714] PASS: multisample: four at once at 4 samples, target 0, 8_8_8_8: edge pixels blend in quarters, the rest as worked out
+[02:24:02.759] multisample: four at once at 4 samples, target 1, 16_16_16_16: edge pixels by samples covered: 533, 116, 125, 113, 332; 0 between steps, 0 wrong off the edges
+[02:24:02.759] PASS: multisample: four at once at 4 samples, target 1, 16_16_16_16: edge pixels blend in quarters, the rest as worked out
+[02:24:02.779] multisample: four at once at 4 samples, target 2, 2_10_10_10: edge pixels by samples covered: 533, 116, 125, 113, 332; 0 between steps, 0 wrong off the edges
+[02:24:02.780] PASS: multisample: four at once at 4 samples, target 2, 2_10_10_10: edge pixels blend in quarters, the rest as worked out
+[02:24:02.824] multisample: four at once at 4 samples, target 3, 2_10_10_10_FLOAT: edge pixels by samples covered: 533, 116, 125, 113, 332; 0 between steps, 0 wrong off the edges
+[02:24:02.824] PASS: multisample: four at once at 4 samples, target 3, 2_10_10_10_FLOAT: edge pixels blend in quarters, the rest as worked out
+[02:24:02.825] display: 1280x720 scaled to the 1920x1080 output
+[02:24:02.856] multisample: alpha to coverage at 1 samples: samples covered at alphas 0 to 16/16: 0 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1; at 1/16 after the target set again: 1
+[02:24:02.856] PASS: multisample: alpha to coverage at 1 sample: each square covers the samples the probe found at its alpha, every pixel, the rest the clear
+[02:24:02.888] multisample: alpha to coverage at 2 samples: samples covered at alphas 0 to 16/16: 0 0 0 0 1 1 1 1 1 1 1 1 2 2 2 2 2; at 1/16 after the target set again: 2
+[02:24:02.888] PASS: multisample: alpha to coverage at 2 samples: each square covers the samples the probe found at its alpha, every pixel, the rest the clear
+[02:24:02.922] multisample: alpha to coverage at 4 samples: samples covered at alphas 0 to 16/16: 0 0 1 1 1 1 2 2 2 2 3 3 3 3 4 4 4; at 1/16 after the target set again: 4
+[02:24:02.923] PASS: multisample: alpha to coverage at 4 samples, through xsdk_gpu_set_blends: each square covers the samples the probe found at its alpha, every pixel, the rest the clear
+[02:24:02.923] PASS: multisample: alpha to coverage: off again once the target is set, alpha 1/16 covering every sample at 1, 2 and 4 samples
+[02:24:02.943] display: the line counter reached 720 after 20133 us
+[02:24:03.446] PASS: multisample: alpha to coverage: the squares shown at 1280x720
+[02:24:03.510] PASS: multisample: GPU close
+[02:24:03.568] PASS: targets: GPU open
+[02:24:03.568] PASS: targets: shaders and vertices
+[02:24:03.571] PASS: targets: 2_10_10_10 holds its clear and a quad's colour, each channel in place
+[02:24:03.571] PASS: targets: 2_10_10_10 blends a quad onto itself, doubling it
+[02:24:03.575] PASS: targets: 2_10_10_10_FLOAT holds its clear and a quad's colour, each channel in place
+[02:24:03.576] targets: 2_10_10_10_FLOAT: a quad blended onto itself gave 3 4.5 6 0.666504; 512 of 512 texels doubled
+[02:24:03.580] PASS: targets: 16_16_16_16 holds its clear and a quad's colour, each channel in place
+[02:24:03.581] targets: 16_16_16_16: a quad blended onto itself gave 3 4.5 6 -1; 512 of 512 texels doubled
+[02:24:03.584] PASS: targets: 16_16_FLOAT holds its clear and a quad's colour, each channel in place
+[02:24:03.585] targets: 16_16_FLOAT: a quad blended onto itself gave 65536 131008 0 0; 0 of 512 texels doubled
+[02:24:03.588] PASS: targets: 16_16_16_16_FLOAT holds its clear and a quad's colour, each channel in place
+[02:24:03.589] targets: 16_16_16_16_FLOAT: a quad blended onto itself gave 65536 131008 131008 -0; 0 of 512 texels doubled
+[02:24:03.592] PASS: targets: 32_FLOAT holds its clear and a quad's colour, each channel in place
+[02:24:03.592] targets: 32_FLOAT: a quad blended onto itself gave nan 0 0 0; 0 of 512 texels doubled
+[02:24:03.595] PASS: targets: four at once: target 0, 8_8_8_8, oC0 added onto what it holds
+[02:24:03.597] PASS: targets: four at once: target 1, 2_10_10_10, oC1 blended by its alpha, red, green and blue alone
+[02:24:03.600] PASS: targets: four at once: target 2, 16_16_16_16_FLOAT, oC2 past 1, red and alpha alone
+[02:24:03.601] PASS: targets: four at once: target 3, 32_FLOAT, oC3 past 1, kept from the second draw
+[02:24:03.656] PASS: targets: GPU close
+[02:24:03.714] PASS: tiles: GPU open
+[02:24:03.714] display: 1280x720 scaled to the 1920x1080 output
+[02:24:03.715] PASS: tiles: display open at 1280x720
+[02:24:03.731] PASS: tiles: shaders, xost's gradient compiled, vertices, textures and the recording's buffer
+[02:24:03.732] tiles: 1280x720, 8_8_8_8 and depth: 1 bands, for 1
+[02:24:03.732] tiles: the same in bands of 384 rows: 2 bands, for 2
+[02:24:03.733] tiles: the same in bands of 256 rows: 3 bands, for 3
+[02:24:03.734] tiles: the same with depth whole: 3 bands, for 3
+[02:24:03.735] tiles: the same with depth whole at the top: 3 bands, for 3
+[02:24:03.735] gpu: a 1280x720 pass of 1 colour targets and depth at 1 samples can't be tiled
+[02:24:03.735] tiles: depth at the top in bands: 0 bands, for 0, refused when begun
+[02:24:03.736] tiles: 1280x720, four targets, one 64-bit, and depth: 3 bands, for 3
+[02:24:03.737] tiles: 2048x2048 depth alone: 2 bands, for 2
+[02:24:03.738] tiles: 2048x2048 8_8_8_8 alone: 2 bands, for 2
+[02:24:03.738] tiles: 1280x720, 8_8_8_8 and depth, at 2 samples: 2 bands, for 2
+[02:24:03.738] tiles: the same at 2 samples with depth whole: 3 bands, for 3
+[02:24:03.739] tiles: 1280x720, 8_8_8_8 and depth, at 4 samples: 3 bands, for 3
+[02:24:03.740] gpu: a 1280x720 pass of 1 colour targets and depth at 2 samples can't be tiled
+[02:24:03.740] tiles: 16_16_16_16_FLOAT at 2 samples, which doesn't take them: 0 bands, for 0, refused when begun
+[02:24:03.741] gpu: a 1280x720 pass of 1 colour targets and depth at 3 samples can't be tiled
+[02:24:03.741] tiles: 3 samples: 0 bands, for 0, refused when begun
+[02:24:03.742] gpu: a 1280x720 pass of 1 colour targets and depth at 1 samples can't be tiled
+[02:24:03.743] tiles: bands of 48 rows: 0 bands, for 0, refused when begun
+[02:24:03.743] gpu: a 1280x8193 pass of 1 colour targets and depth at 1 samples can't be tiled
+[02:24:03.743] tiles: 8193 rows: 0 bands, for 0, refused when begun
+[02:24:03.744] gpu: a 1280x720 pass of 0 colour targets at 1 samples can't be tiled
+[02:24:03.744] tiles: nothing drawn: 0 bands, for 0, refused when begun
+[02:24:03.745] gpu: a 8192x8192 pass of 4 colour targets and depth at 1 samples can't be tiled
+[02:24:03.745] tiles: 8192x8192, four 64-bit targets and depth, past 64 bands: 0 bands, for 0, refused when begun
+[02:24:03.746] PASS: tiles: band counts as the tiles say, and passes that can't be tiled refused
+[02:24:04.171] tiles: 1280x720 in 2 bands of 384 rows: 0 of 921600 pixels differ from untiled
+[02:24:04.179] PASS: tiles: 1280x720 in 2 bands of 384 rows, every pixel as untiled
+[02:24:04.210] display: the line counter reached 720 after 30642 us
+[02:24:04.888] tiles: 1280x720 in 3 bands of 256 rows: 0 of 921600 pixels differ from untiled
+[02:24:04.896] PASS: tiles: 1280x720 in 3 bands of 256 rows, every pixel as untiled
+[02:24:05.573] tiles: 1280x720 with depth whole in 3 bands of 256 rows: 0 of 921600 pixels differ from untiled
+[02:24:05.580] PASS: tiles: 1280x720 with depth whole in 3 bands of 256 rows, every pixel as untiled
+[02:24:06.257] tiles: 1280x720 with depth whole at eDRAM's top in 3 bands of 256 rows: 0 of 921600 pixels differ from untiled
+[02:24:06.265] PASS: tiles: 1280x720 with depth whole at eDRAM's top in 3 bands of 256 rows, every pixel as untiled
+[02:24:06.940] tiles: drawn back: 0 of 921600 pixels differ
+[02:24:06.947] PASS: tiles: a pass drawing its texture back first and resolving into it, every pixel as it was
+[02:24:07.151] tiles: back to back: 0 of 921600 pixels not the second's clear
+[02:24:07.159] PASS: tiles: two passes laid out the same back to back, the second's every pixel its own clear
+[02:24:07.835] tiles: 1280x720 at 2 samples in 2 bands of 384 rows: 0 of 921600 pixels differ from untiled
+[02:24:07.843] PASS: tiles: 1280x720 at 2 samples in 2 bands of 384 rows, every pixel as untiled
+[02:24:08.518] tiles: 1280x720 at 2 samples with depth whole in 3 bands of 256 rows: 0 of 921600 pixels differ from untiled
+[02:24:08.526] PASS: tiles: 1280x720 at 2 samples with depth whole in 3 bands of 256 rows, every pixel as untiled
+[02:24:09.203] tiles: 1280x720 at 4 samples in 3 bands of 256 rows: 0 of 921600 pixels differ from untiled
+[02:24:09.210] PASS: tiles: 1280x720 at 4 samples in 3 bands of 256 rows, every pixel as untiled
+[02:24:09.888] tiles: 1280x720 at 4 samples in 3 bands of 256 rows, its depth resolved too: 0 of 921600 pixels differ from untiled
+[02:24:09.896] PASS: tiles: 1280x720 at 4 samples in 3 bands of 256 rows, its depth resolved too, every pixel as untiled
+[02:24:10.147] tiles: four targets at 1280x720 with depth take 3 bands
+[02:24:12.254] tiles: four targets, target 0, 8_8_8_8: 0 of 921600 texels differ from untiled
+[02:24:12.262] PASS: tiles: four targets at 1280x720 in bands, target 0, 8_8_8_8, every texel as untiled
+[02:24:12.263] tiles: four targets, target 1, 2_10_10_10: 0 of 921600 texels differ from untiled
+[02:24:12.263] PASS: tiles: four targets at 1280x720 in bands, target 1, 2_10_10_10, every texel as untiled
+[02:24:12.264] tiles: four targets, target 2, 16_16_16_16_FLOAT: 0 of 921600 texels differ from untiled
+[02:24:12.264] PASS: tiles: four targets at 1280x720 in bands, target 2, 16_16_16_16_FLOAT, every texel as untiled
+[02:24:12.265] tiles: four targets, target 3, 32_FLOAT: 0 of 921600 texels differ from untiled
+[02:24:12.266] PASS: tiles: four targets at 1280x720 in bands, target 3, 32_FLOAT, every texel as untiled
+[02:24:12.517] tiles: 2048x2048 depth alone takes 2 bands
+[02:24:13.541] tiles: 2048x2048 depth alone: 0 of 4194304 texels' depth wrong
+[02:24:13.549] PASS: tiles: 2048x2048 depth alone in 2 bands, resolved a band at a time, every texel's depth as drawn
+[02:24:14.608] tiles: 2048x2048 sampled: 0 of 4194304 texels wrong
+[02:24:14.616] PASS: tiles: the 2048x2048 depth sampled by a quad in a tiled pass, every texel's red its depth
+[02:24:14.869] PASS: tiles: every frame shown
+[02:24:14.934] PASS: tiles: GPU close
+[02:24:14.992] PASS: vertex: GPU open
+[02:24:14.993] display: 1280x720 scaled to the 1920x1080 output
+[02:24:14.993] PASS: vertex: display open at 1280x720
+[02:24:14.994] PASS: vertex: a vertex shader patched for each cell's layout
+[02:24:14.996] PASS: vertex: vertex and front buffers
+[02:24:15.026] display: the line counter reached 720 after 28417 us
+[02:24:16.310] vertex: 27 cells, 135 points a frame; 0 of 59 frames checked held a wrong one, 0 points wrong
+[02:24:16.318] vertex: the last frame had 0 of 117612 pixels wrong across the cells and their edges
+[02:24:16.319] PASS: vertex: every frame's fence landed
+[02:24:16.320] PASS: vertex: every format, stream, stride and offset drew its colours
+[02:24:16.320] PASS: vertex: colours whose components lie in other orders, each picked back into place, drew their colours
+[02:24:16.320] PASS: vertex: every frame shown
+[02:24:16.321] vertex: the last frame stays on screen for 500 ms for a capture
+[02:24:16.878] PASS: vertex: GPU close
+[02:24:16.943] PASS: instancing: GPU open
+[02:24:16.944] shader: an element at the instance's rate for a vertex shader that isn't instanced
+[02:24:16.944] PASS: instancing: xsdk_shader_set_vertex_layout refuses an element at the instance's rate for a vertex shader that isn't instanced
+[02:24:16.947] PASS: instancing: xost compiles vk_instance_cells.vert and vk_instance_step.vert on the console, and xsdk loads each instanced at the group register the compile lists
+[02:24:16.950] PASS: instancing: streams, repeated indices and the target's buffer made, the elements at the instance's rate patched
+[02:24:16.958] PASS: instancing: one draw of 12,000 instances of a 6-vertex quad from instance 100, in two pieces, colours each of 14,400 cells of 8 by 8 as its instance's element and gl_InstanceIndex, the 2,400 past them clear: 0 wrong
+[02:24:16.964] PASS: instancing: one draw of the same 12,000 instances from a 4-vertex quad's 6 indices in 64 copies, 16-bit, moved on by 4: 0 of 14,400 cells wrong
+[02:24:16.970] PASS: instancing: one draw of the same 12,000 instances from a quad at vertices 69,996 to 69,999 in as many copies as 24-bit indices hold, 128, 32-bit, moved on by 131072: 0 of 14,400 cells wrong
+[02:24:16.972] PASS: instancing: 50 instances of a 6-vertex triangle strip from instance 7, an instance a piece, each moved and coloured by gl_InstanceIndex: 0 of 156 pixels wrong
+[02:24:17.038] PASS: instancing: a point a vertex at V 255, 257 and 21,845, as many instances as a packet holds from instance 5, each on its own pixel in its colour: 0 of 196605 points wrong
+[02:24:17.094] PASS: instancing: GPU close
+[02:24:17.152] PASS: indexed reads: GPU open
+[02:24:17.159] PASS: indexed reads: xost compiles vk_indexed_reads.vert on the console, and its grid is made
+[02:24:17.219] PASS: indexed reads: one draw of vk_indexed_reads.vert, the optimiser on, places and colours each of 2304 quads by rows at its own i and j, read at a0 where they're used: 0 of 66816 quads wrong over 29 frames
+[02:24:17.275] PASS: indexed reads: GPU close
+[02:24:17.332] PASS: hlsl: GPU open
+[02:24:17.332] display: 1280x720 scaled to the 1920x1080 output
+[02:24:17.356] PASS: hlsl: xost compiles the grid's HLSL shaders on the console, and the grid is made
+[02:24:17.356] PASS: hlsl: the pixel shader reading COLOR1 and TEXCOORD3 declares 2 interpolators in its container, not 14
+[02:24:17.356] PASS: hlsl: grid_binding_ps.hlsl's table names Low at fetch constant 3 and High at 7, as their s3 and s7, Step at float constant 2, Bright at boolean constant 130 and Count at loop constant 17, as their b2 and i1
+[02:24:17.376] display: the line counter reached 720 after 18416 us
+[02:24:17.655] hlsl: VFACE's front quad read +1 14400, -1 0 and neither 0 times, its back quad 0, 14400 and 0
+[02:24:17.663] PASS: hlsl: a vertex shader's TEXCOORD0 and COLOR0 meet a pixel shader's by semantic, a TEXCOORD1 declared before them and the pixel shader's in the other order: 0 of 28800 pixels wrong
+[02:24:17.664] PASS: hlsl: VPOS is each pixel's whole column and row: 0 of 28800 pixels wrong
+[02:24:17.665] PASS: hlsl: VFACE is +1 on a front face, clockwise, and -1 on a back one, as D3D9's +1 and -1
+[02:24:17.666] PASS: hlsl: DEPTH from TEXCOORD0's x, 0 to 1 across a quad, keeps its left half in front of a nearer quad at 0.5 and its right behind: 0 of 26280 pixels wrong
+[02:24:17.666] PASS: hlsl: a vertex shader's TEXCOORD3, COLOR1, TEXCOORD0 and FOG meet a pixel shader's COLOR1 and TEXCOORD3 by semantic, the other two unread: 0 of 28800 pixels wrong
+[02:24:17.667] PASS: hlsl: a hardware loop an int in $Global counts, each pixel leaving it once its red passes TEXCOORD0's x, draws what it carries and the pass it left at: 0 of 28800 pixels wrong
+[02:24:17.667] PASS: hlsl: a quad skinned by float4x3 bones in vertex constants that its corners' int4 BLENDINDICES, UBYTE4s, pick lands where the palette puts it, the clear around it, and shades as the CPU's skinning of its corners: 0 of 28800 pixels wrong
+[02:24:17.668] PASS: hlsl: samplers at s3 and s7 sample the textures bound at slots 3 and 7, an if reads a bool at b2 and a loop counts an int at i1, each set by name through the container's table, as D3D9 binds them: 0 of 28800 pixels wrong
+[02:24:17.668] PASS: hlsl: a pixel shader without a loop, its if with no else and nested if/else each changing a value on TEXCOORD0's x, draws what HLSL defines at every column: 0 of 28800 pixels wrong
+[02:24:17.669] PASS: hlsl: a pixel shader without a loop, its early returns under an if and in an if inside another, values changed before, between and after them on TEXCOORD0's x, draws what HLSL defines at every column: 0 of 28800 pixels wrong
+[02:24:17.670] PASS: hlsl: a pixel shader without a loop, its switch on an int from TEXCOORD0's x taking cases that break, two literals sharing one, and a default, draws what HLSL defines at every column: 0 of 28800 pixels wrong
+[02:24:17.671] PASS: hlsl: a pixel shader's clip before an if and discard in an if inside another, on TEXCOORD0's x, kill the columns HLSL kills, which keep the clear, and draw what HLSL defines at the others: 0 of 28800 pixels wrong
+[02:24:17.671] hlsl: the last frame stays on screen for 500 ms for a capture
+[02:24:18.228] PASS: hlsl: GPU close
+[02:24:18.293] PASS: text: GPU open
+[02:24:18.297] PASS: text: the text open, and a frame to read back
+[02:24:18.367] text: 1188 glyphs and 23 samples drawn, 0 pixels wrong
+[02:24:18.367] PASS: text: every glyph of the font, and a line with one from each of its blocks at (37, 23), drawn at scale 1, each cell's pixels the font's bits
+[02:24:18.385] text: the samples at scales 2 and 3, 0 and 0 pixels wrong
+[02:24:18.386] PASS: text: the line of samples at scales 2 and 3, each of the font's pixels a 2x2 and a 3x3 block
+[02:24:18.389] text: blended to C04040, 0 pixels wrong inside the run, 0 around it
+[02:24:18.389] PASS: text: 0x80FF0000 over mid grey, its pixels blended to within 1 a channel and the others untouched
+[02:24:18.391] text: measured 30x40, the first line 20x20; 0 pixels wrong
+[02:24:18.392] PASS: text: a two-line string measures 30x40 and its first line 20x20, its second line drawn at x 20 below, and U+4E00 and a lone 0xFF drawn as the default box
+[02:24:18.395] text: 0 pixels wrong inside the scissor, 0 outside it
+[02:24:18.395] PASS: text: a string half outside the scissor leaves the pixels outside it untouched
+[02:24:18.582] text: 3 frames of 20000 glyphs and a mark in 186264 us, 0 pixels wrong
+[02:24:18.589] PASS: text: 20,000 glyphs a frame, more than the ring holds, then a marked string, over three frames, the GPU held at each frame's start: every string on screen has its first and last glyph where drawn
+[02:24:18.592] text: 4608 glyphs queued in 617 us of CPU, drawn in 373 us of GPU
+[02:24:18.592] PASS: text: a 1280x720 screen of glyphs, 4,608, queued in under 1 ms of CPU
+[02:24:18.650] PASS: text: GPU close
+[02:24:18.708] PASS: replay: GPU open
+[02:24:18.708] gpu: the recording outgrew its 4-dword command buffer
+[02:24:18.709] PASS: replay: a recording that outgrows its buffer fails
+[02:24:18.709] replay: the background took 74 dwords, the bar 2
+[02:24:18.709] PASS: replay: background and bar recorded
+[02:24:18.710] display: 1280x720 scaled to the 1920x1080 output
+[02:24:18.743] display: the line counter reached 720 after 29853 us
+[02:24:18.745] PASS: replay: present open at 1280x720
+[02:24:19.247] replay: 0 reused buffers held the wrong frame
+[02:24:19.255] replay: 30 frames, 30 flips over 30 vblanks (first 1, last 30), 0 missed, 0 late; longest wait 17990 us
+[02:24:19.256] PASS: replay: every frame shown
+[02:24:19.257] PASS: replay: no vblank missed
+[02:24:19.257] PASS: replay: a flip every swap interval
+[02:24:19.258] PASS: replay: every flip inside vblank
+[02:24:19.258] PASS: replay: every frame drawn from the recordings, both bars in place
+[02:24:19.314] PASS: replay: GPU close
+[02:24:19.372] PASS: microcode: GPU open
+[02:24:19.372] display: 1280x720 scaled to the 1920x1080 output
+[02:24:19.374] PASS: microcode: vertex and front buffers
+[02:24:19.379] PASS: microcode: 200 small pixel shaders and a vertex shader load
+[02:24:19.379] microcode: the 201 shaders took 16 of the kernel's 4 KB pages; a page each would be 3216
+[02:24:19.379] PASS: microcode: the shaders share pages, two at most
+[02:24:19.393] display: the line counter reached 720 after 16083 us
+[02:24:19.962] microcode: 0 of 29 frames checked held a wrong tile; 0 points wrong
+[02:24:19.971] PASS: microcode: every frame draws each shader's tile in its own colour
+[02:24:19.971] microcode: freed, the title holds 3875 pages, from 3875 before the shaders
+[02:24:19.972] PASS: microcode: freeing the shaders gives their pages back
+[02:24:20.028] PASS: microcode: GPU close
+[02:24:20.086] PASS: registers: GPU open
+[02:24:20.086] display: 1280x720 scaled to the 1920x1080 output
+[02:24:20.086] PASS: registers: display open at 1280x720
+[02:24:20.087] PASS: registers: shaders load
+[02:24:20.087] PASS: registers: vertex fetches patched for a float4 position
+[02:24:20.089] PASS: registers: vertex and front buffers
+[02:24:20.089] registers: drawing with 18 and 64 pixel shader registers and 64 vertex shader registers
+[02:24:20.126] display: the line counter reached 720 after 29417 us
+[02:24:21.620] registers: a pixel shader using 18 registers: 0 of 59 frames checked held a wrong point; 0 points wrong
+[02:24:21.628] PASS: registers: a pixel shader using 18 registers draws, every register carried into its colour
+[02:24:21.629] registers: a pixel shader using 64 registers: 0 of 59 frames checked held a wrong point; 0 points wrong
+[02:24:21.630] PASS: registers: a pixel shader using 64 registers draws, every register carried into its colour
+[02:24:21.630] registers: a vertex shader using 64 registers: 0 of 59 frames checked held a wrong point; 0 points wrong
+[02:24:21.631] PASS: registers: a vertex shader using 64 registers draws, every register carried into its colour
+[02:24:21.631] PASS: registers: every frame shown
+[02:24:21.632] registers: the last frame stays on screen for 500 ms for a capture
+[02:24:22.189] PASS: registers: GPU close
+[02:24:22.197] tests: 786 passed, 0 failed
+[02:24:22.198] exit: status 0

@@ -1,0 +1,68 @@
+[02:11:58.205] log: game:\probe_cpp_files.log
+[02:11:58.205] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\cpp_files\probe_cpp_files.xex
+[02:11:58.206] log: also over UDP to 192.168.1.196:7371
+[02:11:58.206] probe_cpp_files: std::fstream and std::filesystem past 2 GiB; remove_all with an open file
+[02:11:58.251] display: 1280x720 scaled to the 1920x1080 output
+[02:11:58.281] display: the line counter reached 720 after 24466 us
+[02:11:58.283] open: NtCreateFile(\Device\Harddisk0\Partition1\probe_cpp_files_tree) failed: 0xC0000034
+[02:11:58.285] probe_cpp_files: ok  : the tree is made
+[02:11:58.290] probe_cpp_files: ok  : a file in the tree is open
+[02:11:58.290] probe_cpp_files: unlinkat(6, "held.txt", 0) = 0, errno 0
+[02:11:58.290] probe_cpp_files: unlinkat(6, "held.txt", 0) = 0, errno 0
+[02:11:58.290] probe_cpp_files: unlinkat(6, "held.txt", 0) = 0, errno 0
+[02:11:58.290] probe_cpp_files: unlinkat(6, "held.txt", 0) = 0, errno 0
+[02:11:58.290] probe_cpp_files: unlinkat(6, "held.txt", 0) = 0, errno 0
+[02:11:58.290] probe_cpp_files: unlinkat(6, "held.txt", 0) = 0, errno 0
+[02:11:58.290] probe_cpp_files: unlinkat(6, "held.txt", 0) = 0, errno 0
+[02:11:58.290] probe_cpp_files: unlinkat(6, "held.txt", 0) = 0, errno 0
+[02:11:58.290] probe_cpp_files: unlinkat(6, "held.txt", 0) = 0, errno 0
+[02:11:58.290] probe_cpp_files: unlinkat(6, "held.txt", 0) = 0, errno 0
+[02:11:58.290] probe_cpp_files: unlinkat(6, "held.txt", 0) = 0, errno 0
+[02:11:58.291] probe_cpp_files: unlinkat(6, "held.txt", 0) = 0, errno 0
+[02:12:04.268] probe_cpp_files: remove_all with a file open did not return within 5 s; unlinkat called 127866 times, held.txt 127865 ok, 0 failed, last errno 0
+[02:12:04.268] probe_cpp_files: FAIL: remove_all with a file open returns within 5 s
+[02:12:04.285] unlink: NtCreateFile(\Device\Harddisk0\Partition1\probe_cpp_files_tree\a\b\held.txt) failed: 0xC0000034
+[02:12:04.336] probe_cpp_files: with the handle closed remove_all returned; unlinkat called 128226 times
+[02:12:04.336] probe_cpp_files: ok  : remove_all returns once the handle is closed
+[02:12:04.336] probe_cpp_files: remove_all with a file open removed 18446744073709551615, error 2 (No such file or directory)
+[02:12:04.336] probe_cpp_files: FAIL: remove_all reports no error with a file open in the tree
+[02:12:04.336] probe_cpp_files: FAIL: the tree is gone while the handle is open
+[02:12:04.337] probe_cpp_files: FAIL: the tree is still gone once the handle closes
+[02:12:04.337] mkdir: NtCreateFile(\Device\Harddisk0\Partition1\probe_cpp_files_tree) failed: 0xC0000035
+[02:12:04.337] probe_cpp_files: FAIL: a folder of the same name can be made again
+[02:12:04.339] unlink: NtCreateFile(\Device\Harddisk0\Partition1\probe_cpp_files_trash\f.txt) failed: 0xC000003A
+[02:12:04.339] unlink: NtCreateFile(\Device\Harddisk0\Partition1\probe_cpp_files_src\f.txt) failed: 0xC000003A
+[02:12:04.339] unlink: NtCreateFile(\Device\Harddisk0\Partition1\probe_cpp_files_src) failed: 0xC0000034
+[02:12:04.339] unlink: NtCreateFile(\Device\Harddisk0\Partition1\probe_cpp_files_trash) failed: 0xC0000034
+[02:12:04.341] probe_cpp_files: ok  : the two folders are made
+[02:12:04.342] probe_cpp_files: ok  : the file is open
+[02:12:04.342] probe_cpp_files: rename of the open file into another folder returned 0, errno 0
+[02:12:04.342] probe_cpp_files: ok  : an open file can be moved into another folder
+[02:12:04.343] probe_cpp_files: ok  : its old name is gone from the old folder
+[02:12:04.343] probe_cpp_files: ok  : the open handle still reads it
+[02:12:04.343] probe_cpp_files: unlink of the moved open file returned 0, errno 0
+[02:12:04.344] probe_cpp_files: ok  : the moved file can be deleted while open
+[02:12:04.344] probe_cpp_files: the trash folder lists 1 entries while the handle is open
+[02:12:04.344] probe_cpp_files: ok  : the old folder can be removed while the handle is open
+[02:12:04.345] unlink: NtCreateFile(\Device\Harddisk0\Partition1\probe_cpp_files_trash\f.txt) failed: 0xC0000034
+[02:12:04.345] probe_cpp_files: ok  : the trash folder is empty once the handle closes
+[02:12:04.346] unlink: NtCreateFile(\Device\Harddisk0\Partition1\probe_cpp_files.bin) failed: 0xC0000034
+[02:14:06.778] probe_cpp_files: ok  : std::ofstream writes 3 GiB and a page
+[02:14:06.780] probe_cpp_files: ok  : tellp after the writes is the whole size
+[02:14:06.781] probe_cpp_files: fs::file_size gave 3221229568, error 0
+[02:14:06.781] probe_cpp_files: ok  : fs::file_size is 3 GiB and a page
+[02:14:06.781] probe_cpp_files: ok  : fs::exists and is_regular_file see it
+[02:14:06.782] probe_cpp_files: ok  : seekg to the end tells the whole size
+[02:14:07.031] probe_cpp_files: ok  : seekg from the end, then a read, finds the marker written there
+[02:14:07.032] probe_cpp_files: ok  : seekg past 2 GiB tells its place
+[02:14:07.033] probe_cpp_files: ok  : a read past 2 GiB gives the zeros written there
+[02:14:07.033] probe_cpp_files: truncate(path, 2415919104) returned -1, errno 22, file_size then 3221229568
+[02:14:07.033] probe_cpp_files: ftruncate(fd, 2415919104) returned 0, errno 0
+[02:14:07.034] probe_cpp_files: file_size after ftruncate 2415919104
+[02:14:07.034] probe_cpp_files: resize_file down to 2415919104: error 22 (Invalid argument), file_size then 2415919104, error 0
+[02:14:07.034] probe_cpp_files: FAIL: resize_file down to 2.25 GiB
+[02:14:07.034] probe_cpp_files: resize_file up to 2684354560: error 22 (Invalid argument), file_size then 2415919104
+[02:14:07.035] probe_cpp_files: FAIL: resize_file up to 2.5 GiB, the bytes it adds zero
+[02:14:07.473] probe_cpp_files: ok  : fs::remove takes the big file
+[02:14:07.473] probe_cpp_files: 7 failed
+[02:14:15.590] exit: status 1

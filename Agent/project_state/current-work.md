@@ -1,8 +1,7 @@
 # Current work: milestone 79 (the C++17 to C++23 library, whole)
 
-Snapshot from **2026-12-06, evening** (branch `xbstore`, step 2 at `d60cfa7`, working tree clean, the fork pushed through `683053d`, the parent not: see [../../docs/HANDOFF.md](../../docs/HANDOFF.md), section 2). The
-full hand-off, including how to get running on a new PC, is [../../docs/HANDOFF.md](../../docs/HANDOFF.md); this page is
-the short form.
+Snapshot from **2026-12-07** (branch `xbstore`, pushed through `9940145`; later work may be uncommitted: `git status`).
+The full hand-off is [../../docs/HANDOFF.md](../../docs/HANDOFF.md); this page is the short form.
 
 ## What milestone 79 is
 
@@ -12,7 +11,7 @@ standard allows. **Agreed with the user on 2026-12-06 (decisions 1 to 9),** ABI 
 | Document | Holds |
 |---|---|
 | [79-cpp-library.md](../../docs/scope/79-cpp-library.md) | The plan: Why, What it takes (steps 1 to 7), Verification, Done when, Decisions |
-| [79-findings.md](../../docs/scope/79-findings.md) | F1 to F22: problems found by reading libstdc++, newlib and xsdk, with their state |
+| [79-findings.md](../../docs/scope/79-findings.md) | F1 to F27: problems found by reading libstdc++, newlib and xsdk and on the console, with their state |
 | [79-todo-check.md](../../docs/scope/79-todo-check.md) | Each TODO.md claim set against the source (step 1) |
 
 The decisions: 64-bit `off_t` everywhere in newlib; one toolchain rebuild carries every ABI change with an ABI version the
@@ -25,21 +24,17 @@ linker checks; execution policies serial; `TMPDIR` on `hdd:` per title ID; `curr
 |---|---|
 | 1. Inventory | Done on the PC (`73536b4`): 71 cases, 61 compile, 59 link |
 | 2. The toolchain rebuild | **Done, and run on the console** (`d60cfa7`, `results/2026-12-06-milestone-79-step-2/`): 66 compile, 64 link, 59 titles build with `-Werror`, five break patches build; console 2026-12-06: `xsdk_test` 718 passed, 0 failed, `probe_large_file` 32 of 32 |
-| 3. `remove_all` and sharing | **Done on `hdd:` and a console-formatted FAT32 stick** (`results/2026-12-06-milestone-79-step-3-probe/`, uncommitted): `src/file.c` and `src/path.c` open with `FILE_SHARE_DELETE`; found on the way: F21 (multibyte, `--enable-newlib-mb`) and F22 (`fgetpos`, newlib patch). A FATX stick and exFAT (needs milestone 77's driver) are left |
-| 4 to 7 | Not started: rest of `std::filesystem`, time zones, `XSDK_STACKTRACE`, serial policies |
+| 3. `remove_all` and sharing | **Done on `hdd:` and a console-formatted FAT32 stick**, with a file held open too (F27). A FATX stick and exFAT (needs milestone 77's driver) are left |
+| Library checks | Console 2026-12-07: `library_check` 68 of 68, `xsdk_test` 786 of 0, the five step 2 breaks each fail their check |
+| 6. `XSDK_STACKTRACE=off\|elf` | Built and run on the console (F19); the CMake side is untried |
+| 4, 5, 7 | Not started: rest of `std::filesystem`, time zones, serial policies |
 
-Console state of the findings is in `docs/scope/79-findings.md` (F3, F4, F5, F10, F17, F20 have it; F6 and F8 do not).
-`TODO.md`, `docs/GUIDE.md`, `docs/PARITY.md` and `docs/PITFALLS.md` changed on 2026-12-07 for what step 2 and 3 closed:
-32-bit `off_t`, the mutex's critical section, a removal while a file is open, `__clear_cache`, `<uchar.h>` for C.
-**Uncommitted in `tools/xsdk`**: all of the above, so `tools/wsl-provision.sh` would build the toolchain without
-multibyte and the `fgetpos` fix; commit before a reprovision. Optional console runs left: the five
-`build/m79/breaks/*.xex`.
+Open decision: the record forms of F26 (patch GCC and rebuild, or fix each place).
 
 ## What an agent should do about it
 
-- The git state is not pushed: do not assume the new PC has these commits. The user pushes.
-- Rebuild everything that links libxsdk (ABI break accepted): samples, `xsdk_test`, and the ports, which are in their own
-  repositories.
+- Rebuild everything that links libxsdk (ABI break accepted): samples, `xsdk_test`, and the ports, which are in their
+  own repositories.
 - Do not edit `tools/toolchain/`, `src/pthread.c`, `src/time.c`, `src/uchar.c`, `src/file.c` or `src/path.c` without the
-  user's go; steps 3 and 4 will touch the last two.
+  user's go; step 4 will touch the last two.
 - `docs/PARITY.md`, `docs/GUIDE.md` and `TODO.md` follow 79's "Done when", after the console result.

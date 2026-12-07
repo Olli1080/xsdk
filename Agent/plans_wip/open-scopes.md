@@ -25,9 +25,9 @@ without a copy, memory export from shaders, each a milestone only when something
 
 ## `TODO.md` backlog (unscoped)
 
-See [../knowledge_base/known-issues.md](../knowledge_base/known-issues.md) for its sections. Items milestone 79 will close (when it
-lands): 32-bit `off_t`, `remove_all` on folders within folders, mutexes holding their critical section, `__clear_cache`, `char16_t`
-in C, `std::stacktrace` names. Everything else needs agreeing before work begins.
+See [../knowledge_base/known-issues.md](../knowledge_base/known-issues.md) for its sections. Milestone 79 has closed 32-bit `off_t`,
+`remove_all` on folders within folders, mutexes holding their critical section, `__clear_cache`, `char16_t` in C and
+`std::stacktrace` names on the console (2026-12-07). Everything else needs agreeing before work begins.
 
 ## For the XbStore parent project
 

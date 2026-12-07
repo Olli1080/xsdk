@@ -12,7 +12,8 @@ xsdk is the user's Xbox 360 SDK (fork `Olli1080/xsdk`, branch `xbstore`, a submo
 second ABI: 64-bit `off_t`, a mutex that holds its critical section, a flushing `__clear_cache`, libstdc++ told what
 newlib has, `<uchar.h>`) are done, **and step 2 has run on the console** (2026-12-06: `xsdk_test` 718 passed, 0 failed;
 `probe_large_file` 32 of 32). Step 3 (`remove_all` and sharing) is done on `hdd:` and on a console-formatted FAT32 stick;
-a FATX stick and exFAT are left. Steps 4 to 7 are not started. Section 4 says what has run and what is left.
+a FATX stick and exFAT are left. Step 6 (`std::stacktrace` names) is built and has run; steps 4, 5 and 7 are not
+started. Section 4 says what has run and what is left.
 
 ## 2. What is where
 
@@ -20,18 +21,11 @@ a FATX stick and exFAT are left. Steps 4 to 7 are not started. Section 4 says wh
 
 | Repository | Branch | State |
 |---|---|---|
-| `Olli1080/xsdk` (`tools/xsdk`) | `xbstore` | Everything is committed. **Pushed by the user through `683053d`** (the pointer's commit); only this page's own last correction is local: `git log --oneline origin/xbstore..HEAD` |
-| `Olli1080/xbox360_games` (parent) | `main` | **Not pushed**: `git log --oneline origin/main..HEAD` (`df8a565` wsl-provision, `c64e1d2` agent docs, `265a46d` hand-off note, `b4f648f` the submodule pointer, and the note's correction) |
+| `Olli1080/xsdk` (`tools/xsdk`) | `xbstore` | Pushed through `9940145` (2026-12-07). What came after it, if anything: `git status` and `git log --oneline origin/xbstore..HEAD` |
+| `Olli1080/xbox360_games` (parent) | `main` | Pushed, its submodule pointer at `9940145`: `git log --oneline origin/main..HEAD` lists what is only local |
 
-The submodule pointer was moved in `b4f648f` (the user's decision) to the fork's `683053d`, one documentation commit behind
-the fork's tip; the code is the same. Because the fork is on GitHub up to that commit, `git submodule update --init` works
-once the parent is pushed too. **Push the parent after the fork**, never before.
-
-**The new PC gets from git only what is pushed** (or what is moved another way, such as `git bundle`). Nobody pushes
-without being asked. The xsdk commits of this work, oldest first: `28ef67f` propose 79; `a416214` findings;
-`73536b4` step 1; `0acc062` scope agreed (decisions 1 to 9); `86c930c` step 2 spike; `170972a` build.sh split;
-`e577c92` and `8910a77` agent documentation; `574ae61` SCOPE.md split; `b83e5e8` HARDWARE.md split; `d60cfa7` **step 2**;
-`683053d` this hand-off; then the correction of the state above.
+**Push the parent after the fork**, never before, or the pointer names a commit GitHub does not have. Nobody pushes
+or moves the pointer without being asked.
 
 ### Only on the old machine (not in git)
 
@@ -101,9 +95,17 @@ this checkout to the console is the `console-test-cycle` skill and `tools/publis
   and how it is made, each in a process of its own, a state file `hdd:/probe_thread_local.state` between them; a crash
   ends one process and the next start marks it "crashed". Last run: 96 of 96, no crash, no hang. Start it again after a
   crash; it carries on.
-- **`xsdk_test`: 776 passed, 0 failed** (`xsdk_test-776-passed-0-failed.log`), before the rwlock, `pthread_once` and key
-  order changes and before the `async` and `thread_local` checks went into it. **It has not run since.** Run it once
-  before any commit that calls milestone 79's library work done.
+- **`xsdk_test`: 786 passed, 0 failed**, last on 2026-12-07 with the race check's time limit
+  (`xsdk_test-786-passed-0-failed-with-timed-race-check.log`). Its network checks need `tools/net_echo.py` running on
+  the PC before it starts; without it they fail after 20 s each.
+- **`probe_cpp_files`** (`tests/probe_cpp_files.cpp`): `std::fstream`, `fs::file_size`, `seekg` and `resize_file` on a
+  3 GiB file, and `remove_all` over a tree with a file open. It found F26 (record forms see the low word) and F27
+  (`remove_all` never returned), both fixed.
+- **The step 2 checks, each broken on purpose once** (`tests/library_break.cpp`, `tests/breaks/library_*.patch`): one
+  test of six processes. All five broken builds fail their own check and only that one, the unchanged one passes 24 of
+  24 (`library_breaks-4-all-five-caught.log`). `library_noflush` runs last: it is no sure failure (one run passed all
+  24), and in the two runs where its check did fail the title stopped after its last check, so the console needs a
+  restart. The cause of the stop is not established.
 - **The on-screen status** (`tests/status_screen.c`): `xsdk_test`, `library_check` and `probe_cpp_files` draw their
   group, a bar, the counts and the failures at 720p, so a title that waits doesn't look hung. The owner saw it; size,
   placement and colours are theirs to say. `status_run` runs the checks on a thread of its own and the title's main
@@ -112,15 +114,13 @@ this checkout to the console is the `console-test-cycle` skill and `tools/publis
   `xsdk_test` runs `clocks` to `audio` that way; the checks before and the GPU checks after run on the main thread.
 
 **Left for the console:** a FATX stick (the console now formats USB as FAT32, so it needs an older stick or a formatter
-that the owner runs; none exists in the tools), exFAT with milestone 77's driver loaded, a file another title or the
-dashboard holds open, `remove_all` with a file still open in the tree and `std::fstream` and `fs::file_size` past 2 GiB (both are
-`probe_cpp_files`, test id `cpp_files`, written and published, **not yet run**), the five optional `breaks/xsdk_test_library_*.xex` (each should fail only its own check; `library_noflush` is no sure failure).
+that the owner runs; none exists in the tools), exFAT with milestone 77's driver loaded, and a file another title or the
+dashboard holds open.
 
-**Before `TODO.md`, `docs/GUIDE.md` and `docs/PARITY.md` change** ("Mutexes holding their critical section",
-"`__builtin___clear_cache`...do nothing"): 79's "Done when" asks for every item to work on the console. Step 2's items now
-do; those documents still say what they said before, and change with the step that closes each item. Everything that links
-libxsdk must be rebuilt (ABI break accepted): samples, `xsdk_test`, and the ports (curl-xenon, mbedtls-xenon, imgui-xenon,
-SDL3 and the rest, in their own repositories); the linker refuses an old object (`EF_PPC_XSDK_ABI2`).
+`TODO.md`, `docs/GUIDE.md` and `docs/PARITY.md` say what steps 2 and 3 closed; the rest of their entries change with the
+step that closes each. Everything that links libxsdk must be rebuilt (ABI break accepted): samples, `xsdk_test`, and
+the ports (curl-xenon, mbedtls-xenon, imgui-xenon, SDL3 and the rest, in their own repositories); the linker refuses an
+old object (`EF_PPC_XSDK_ABI2`).
 
 ## 5. The new PC changes these
 
@@ -139,7 +139,7 @@ SDL3 and the rest, in their own repositories); the linker refuses an old object 
 | 1. The inventory | **Done on the PC**: 71 cases, 61 compile, 59 link (`results/2026-12-06-milestone-79-step-1/`) |
 | 2. The rebuild | **Done, and run on the console** (2026-12-06): [results/2026-12-06-milestone-79-step-2/](../results/2026-12-06-milestone-79-step-2/); inventory now 66 compile, 64 link; 59 titles build; five break patches build. Console: F3, F4, F5, F10, F17, F20 have their console state in [79-findings.md](scope/79-findings.md); F21 (multibyte) and F22 (`fgetpos`) were found there and fixed |
 | 3. `remove_all` and `FILE_SHARE_DELETE` | **Done on `hdd:` and a FAT32 stick**: [results/2026-12-06-milestone-79-step-3-probe/](../results/2026-12-06-milestone-79-step-3-probe/); a FATX stick and exFAT left (section 4) |
-| Library checks (`<shared_mutex>`, timed mutexes, `std::async`, `<barrier>`, `<latch>`, `<semaphore>`, pool resources, `<charconv>`, execution policies, `<print>`, time zones) | **`library_check` 68 of 68 on the console** (2026-12-07); the plan's "done when" also lists `xsdk_test` and `probe_cpp_files` on the console |
+| Library checks (`<shared_mutex>`, timed mutexes, `std::async`, `<barrier>`, `<latch>`, `<semaphore>`, pool resources, `<charconv>`, execution policies, `<print>`, time zones) | **`library_check` 68 of 68, `xsdk_test` 786 of 0 and `probe_cpp_files` (`remove_all` with a file open, 3 GiB through `fstream`, `resize_file`) on the console** (2026-12-07, after the `unlinkat` and `truncate` fixes, F26 and F27); the five step 2 breaks each fail their check; left: a FATX stick, exFAT |
 | 4. The rest of `std::filesystem` | Not started (`space`, `resize_file` past 4 GiB, permissions, links as `ENOTSUP`, `TMPDIR` on `hdd:` per title ID) |
 | 5. Time zones | Not started (`current_zone()` through a synthetic `readlink("/etc/localtime")` and a rule table) |
 | 6. `XSDK_STACKTRACE=off\|elf` | **Built and run on the console** (2026-12-07, F19): `-lstdc++exp` in Makefile and `cmake/xsdk.cmake`; `off` gives addresses, `elf` (`src/stacktrace_elf.c`, a weak hook in `path.c`) gives function, file and line from the `.elf` beside the `.xex`; the CMake side is untried. The first name takes 0.76 s and keeps 2.6 MB of heap (a small title's 11.7 MB ELF), later ones under 0.1 ms |
@@ -161,11 +161,11 @@ beyond "C" and "C.UTF-8", parallel execution policies, `uselocale` and `strerror
   object that reads `st_size` at offset 16 reads the *high* word under a 64-bit `off_t`, hence the linker's refusal.
 - **`stat` past 2 GiB (F17):** the SDK's `stat` wrapped `st_size` silently under a 32-bit `off_t`, and an interim
   fix was found unsafe (it breaks `exists`, `access` and `remove_all` on big files). The 64-bit `off_t` removes the wrap:
-  on the console `probe_large_file` has `stat` and `fstat` give 3 GiB. `fs::file_size` and the XbStore client's
-  `files::size_of` past 2 GiB have not run.
+  on the console `probe_large_file` has `stat` and `fstat` give 3 GiB, and `probe_cpp_files` has `fs::file_size` right
+  past 2 GiB. The XbStore client's `files::size_of` past 2 GiB has not run.
 - **Multibyte and `fgetpos`:** `tools/toolchain/build.sh` has `--enable-newlib-mb` and `newlib-xsdk.patch` has the
   `fgetpos.c` and `fsetpos.c` hunks (F21, F22). **`tools/wsl-provision.sh` builds the toolchain from the *committed*
-  xsdk**, so while those edits are uncommitted a reprovision puts newlib back; commit in `tools/xsdk` first.
+  xsdk**: a toolchain edit that is not committed in `tools/xsdk` is gone after a reprovision.
 - **The console's own USB format:** the console formats USB as FAT32 with a hidden `Content` folder and a
   `name.txt` (UTF-16 big-endian, the device name); `usb0:` lists it as `\Device\Mass0\`.
 - **Clock:** the old laptop's WSL showed 43 minutes while the wall clock showed several hours after sleep: log times in
@@ -191,9 +191,9 @@ index; its 218 sections are in 19 topic files under `docs/hardware/`. Both are c
 `Agent/` is the agent documentation tree (start at `Agent/summary.md`); `Agent/project_state/current-work.md` follows this
 file. CLAUDE.md no longer reserves GCC's patch and rebuild for the user: milestone 79 lifts it, nothing else does.
 
-## 8. If the user says "go on" before the console result
+## 8. What is open to build
 
-The work that does not need a console result: step 6's
-Makefile and `cmake/xsdk.cmake` change (`-lstdc++exp`), the `readlink` rule table of step 5, and reading F-numbers
-that are still open. Each of them needs the user's go first: AGENTS.md says to agree scope before building. Do not touch
-`tools/xsdk` in the parent as a submodule pointer, and do not run `build.sh` while another toolchain rebuild is running.
+Steps 4 (the rest of `std::filesystem`), 5 (time zones: the `readlink` rule table) and 7 (serial execution policies),
+and the record-form question of F26 (patch GCC and rebuild, or fix each place; `TODO.md`). Each needs the user's go
+first: AGENTS.md says to agree scope before building. Do not move the `tools/xsdk` pointer in the parent unasked, and do
+not run `build.sh` while another toolchain rebuild is running.
