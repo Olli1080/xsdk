@@ -119,10 +119,9 @@ this checkout to the console is the `console-test-cycle` skill and `tools/publis
 as FAT32 and there is no older one, and exFAT, which does not work on this console. **Left for the console:** a file
 another title or the dashboard holds open.
 
-`TODO.md`, `docs/GUIDE.md` and `docs/PARITY.md` say what steps 2 and 3 closed; the rest of their entries change with the
-step that closes each. Everything that links libxsdk must be rebuilt (ABI break accepted): samples, `xsdk_test`, and
-the ports (curl-xenon, mbedtls-xenon, imgui-xenon, SDL3 and the rest, in their own repositories); the linker refuses an
-old object (`EF_PPC_XSDK_ABI2`).
+`TODO.md`, `docs/GUIDE.md` and `docs/PARITY.md` say what steps 2 to 6 closed. Everything that links libxsdk must be
+rebuilt (ABI break accepted): samples, `xsdk_test`, and the ports (curl-xenon, mbedtls-xenon, imgui-xenon, SDL3 and
+the rest, in their own repositories); the linker refuses an old object (`EF_PPC_XSDK_ABI2`).
 
 ## 5. The new PC changes these
 
