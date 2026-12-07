@@ -16,6 +16,7 @@
 #include <utime.h>
 
 #include "file_private.h"
+#include "system_private.h"
 #include "time_private.h"
 #include "xsdk/kernel.h"
 #include "xsdk/log.h"
@@ -591,12 +592,13 @@ int chmod(const char *path, mode_t mode)
 	return fchmodat(AT_FDCWD, path, mode, 0);
 }
 
-// The kernel's file calls have no links of either kind.
+// The kernel's file calls have no links of either kind: ENOTSUP, which std::filesystem passes on as
+// errc::not_supported.
 int link(const char *existing, const char *path)
 {
 	(void)existing;
 	(void)path;
-	errno = ENOSYS;
+	errno = ENOTSUP;
 	return -1;
 }
 
@@ -604,15 +606,22 @@ int symlink(const char *target, const char *path)
 {
 	(void)target;
 	(void)path;
-	errno = ENOSYS;
+	errno = ENOTSUP;
 	return -1;
 }
 
-// No file is a symbolic link.
+// No file is a symbolic link. /etc/localtime, which is no file either, answers as one all the same:
+// std::chrono::current_zone reads the zone's name from where it points (gcc:libstdc++-v3/src/c++20/tzdb.cc,
+// current_zone), and gives UTC without it.
 ssize_t readlink(const char *path, char *buffer, size_t size_bytes)
 {
-	(void)buffer;
-	(void)size_bytes;
+	if (strcmp(path, "/etc/localtime") == 0) {
+		char target[XSDK_PATH_BYTES];
+		const int length = snprintf(target, sizeof(target), "/usr/share/zoneinfo/%s", xsdk_system_zone_name());
+		const size_t count = (size_t)length < size_bytes ? (size_t)length : size_bytes;
+		memcpy(buffer, target, count);
+		return (ssize_t)count;
+	}
 	struct stat info;
 	if (stat(path, &info) != 0)
 		return -1;

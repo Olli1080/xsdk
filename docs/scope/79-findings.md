@@ -50,8 +50,9 @@ POSIX `TZ` `<EST>5:00<EDT>4:00,M3.2.0/2:00:00,M11.1.0/2:00:00` for newlib, so `T
 - **Consequence:** the mapping has to go by the rule (bias, standard and daylight abbreviations, the two change
   rules), to a small table of one representative IANA zone per distinct rule, and a fixed `Etc/GMT±n` where none
   matches. That's a table of a few dozen entries; which zones the console's dashboard offers isn't known here.
-- **Not known:** what a German console writes for its abbreviations ("CET" and "CEST", or the dashboard's own).
-  One console probe settles it, with the console set to Berlin.
+- **Known since 2026-12-07:** a console set to Berlin writes "WEST" and "WEDT", neither IANA's "CET" and "CEST" nor
+  Windows' zone name, with bias -60 and the European change days
+  (results/2026-12-07-milestone-79-library-checks/time-zone-unset-and-berlin.log).
 - **Edit:** decision 5 and step 5 in 79-cpp-library.md are changed to say this.
 
 ## F2. `current_zone()` falls back to UTC without saying so

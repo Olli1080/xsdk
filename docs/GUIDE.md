@@ -396,7 +396,12 @@ and one that's open can be removed or renamed as on a POSIX system, since xsdk o
 made `remove_all` loop; `unlink` moves it into `.xsdk_trash/` at the root of its drive, still marked, so the name is
 at once gone from its folder, as on a POSIX system (2026-12-07, docs/scope/79-findings.md, F27; the empty folder stays). A handle another title or the dashboard holds without delete
 sharing still stops a removal with 0xC0000043. Files past 2 GiB work (64-bit `off_t`; `ftell`, which returns a `long`,
-refuses them with `EOVERFLOW`; `ftello` doesn't). Permissions can't change, and there are no links. The log, `xsdk_log_write` from any
+refuses them with `EOVERFLOW`; `ftello` doesn't). The only permission is the owner's write bit, which FATX drops, so
+taking it away fails with `EPERM` there. There are no links: `link` and `symlink` fail with `ENOTSUP`.
+`std::filesystem::temp_directory_path` and `getenv("TMPDIR")` give `hdd:/.xsdk_tmp/<title ID>`, made when asked for;
+what a title leaves in it stays. `std::chrono::current_zone()` is the console's zone, matched by its offsets and the
+days its clocks change to one IANA name (src/zone.c), or a fixed `Etc/GMT` zone where none keeps that rule; xsdk answers
+`readlink("/etc/localtime")` for it. The log, `xsdk_log_write` from any
 thread, is `<title>.log` in `game:\`; `stdout` and `stderr` go there too. With a `net_log.txt` beside the `.xex` each
 line also goes to a PC running `tools/net_log.py`, and with a `dbgprint.txt`, or after `xsdk_log_set_dbgprint(true)`,
 to `DbgPrint` (docs/GETTING_STARTED.md, "Reading the log").
@@ -654,8 +659,8 @@ and 2026-10-31:
   `clock_gettime`, `clock_getres`, `gettimeofday`, `nanosleep`, `sleep`; `sysconf`, `getpagesize`, `getentropy`,
   `uname`, `getpid`, `kill`, `raise`, `signal`, `abort`, `exit`, `atexit`; the sockets above, `getaddrinfo`,
   `getifaddrs`, `inet_pton` and `inet_ntop`; C++23's threads, atomics, exceptions, `chrono`, `filesystem` and `format` (docs/PARITY.md).
-- **Refuses at run time:** file-backed/shared/fixed mappings and `PROT_EXEC`, `ENOTSUP`; `pthread_cancel`, `link` and
-  `symlink`, `ENOSYS`; `fcntl` on a file, `ENOSYS`; `chmod` without the owner's write bit on FATX, which keeps no
+- **Refuses at run time:** file-backed/shared/fixed mappings and `PROT_EXEC`, `ENOTSUP`; `link` and `symlink`,
+  `ENOTSUP`; `pthread_cancel` and `fcntl` on a file, `ENOSYS`; `chmod` without the owner's write bit on FATX, which keeps no
   read-only attribute, `EPERM`.
 - **Doesn't link:** processes, `fork`, `vfork`, `execve`, `wait`, `waitpid`;
   `dlopen`; `dup`, `dup2`, `pipe`, `socketpair`; `readv`, `writev`, `lstat`, `fstatat`, `faccessat`,

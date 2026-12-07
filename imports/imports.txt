@@ -156,6 +156,7 @@ xam.xex       0x1A6  XamLoaderSetLaunchData
 xam.xex       0x1A7  XamLoaderGetLaunchDataSize
 xam.xex       0x1A8  XamLoaderGetLaunchData
 xam.xex       0x1A9  XamLoaderTerminateTitle
+xam.xex       0x1CF  XamGetCurrentTitleId
 xam.xex       0x1FB  XamGetOverlappedResult
 xam.xex       0x20A  XamUserGetXUID
 xam.xex       0x20E  XamUserGetName

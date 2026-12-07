@@ -226,7 +226,10 @@ stick in and no disc or memory unit (results/2026-10-20-milestone-54/):
   newlib and to XAM (`step3_xsdk_test_eastern.log`, 546 of 546); the break giving the offsets the wrong sign failed
   that check alone
   (`step3_xsdk_test_tz_sign_eastern.log`, beside `ftruncate`'s, from before its fix). `XGetLanguage` gave 1 and
-  `XamGetLocaleEx(111, 43)` 36, the US in XAM's locales, while the settings' own country read 103.
+  `XamGetLocaleEx(111, 43)` 36, the US in XAM's locales, while the settings' own country read 103. With Berlin set
+  (2026-12-07, milestone 79) it answered 1, standard time: bias -60; "WEST", bias 0, from month 10, week 5, Sunday,
+  3:00; "WEDT", bias -60, from month 3, week 5, Sunday, 2:00
+  (`results/2026-12-07-milestone-79-library-checks/time-zone-unset-and-berlin.log`).
 - **The title-terminate notification's routine runs on a thread of the console's,** hardware thread 3, not one the
   title made, when the title is ended from outside (`probe_terminate_registered_late.txt`):
   - every thread of the title is frozen: none counted in 1 ms, and a mutex a frozen thread held stayed held through

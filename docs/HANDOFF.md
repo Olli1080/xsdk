@@ -12,8 +12,8 @@ xsdk is the user's Xbox 360 SDK (fork `Olli1080/xsdk`, branch `xbstore`, a submo
 second ABI: 64-bit `off_t`, a mutex that holds its critical section, a flushing `__clear_cache`, libstdc++ told what
 newlib has, `<uchar.h>`) are done, **and step 2 has run on the console** (2026-12-06: `xsdk_test` 718 passed, 0 failed;
 `probe_large_file` 32 of 32). Step 3 (`remove_all` and sharing) is done on `hdd:` and on a console-formatted FAT32 stick;
-a FATX stick and exFAT are left. Step 6 (`std::stacktrace` names) is built and has run; steps 4 and 5 are open, and
-step 7 needs no code. Section 4 says what has run and what is left.
+a FATX stick and exFAT are left. Steps 4 (the rest of `std::filesystem`, but for exFAT past 4 GiB) and 6 (`std::stacktrace` names) are built and have
+run; step 5 has run for Berlin and for no zone, and step 7 needs no code. Section 4 says what has run and what is left.
 
 ## 2. What is where
 
@@ -95,9 +95,8 @@ this checkout to the console is the `console-test-cycle` skill and `tools/publis
   and how it is made, each in a process of its own, a state file `hdd:/probe_thread_local.state` between them; a crash
   ends one process and the next start marks it "crashed". Last run: 96 of 96, no crash, no hang. Start it again after a
   crash; it carries on.
-- **`xsdk_test`: 787 passed, 0 failed**, last on 2026-12-07 with the record-form fix (F26)
-  (`xsdk_test-787-passed-0-failed-record-form-fix.log`). The first run after it had one late flip on a first frame
-  (`...-1-failed-record-form-fix-one-late-flip.log`), which the next did not repeat. Its network checks need `tools/net_echo.py` running on
+- **`xsdk_test`: 791 passed, 0 failed**, last on 2026-12-07 with step 4's four checks
+  (`xsdk_test-791-passed-0-failed-step-4.log`). Its network checks need `tools/net_echo.py` running on
   the PC before it starts; without it they fail after 20 s each.
 - **`probe_cpp_files`** (`tests/probe_cpp_files.cpp`): `std::fstream`, `fs::file_size`, `seekg` and `resize_file` on a
   3 GiB file, and `remove_all` over a tree with a file open. It found F26 (record forms see the low word) and F27
@@ -141,9 +140,9 @@ old object (`EF_PPC_XSDK_ABI2`).
 | 1. The inventory | **Done on the PC**: 71 cases, 61 compile, 59 link (`results/2026-12-06-milestone-79-step-1/`) |
 | 2. The rebuild | **Done, and run on the console** (2026-12-06): [results/2026-12-06-milestone-79-step-2/](../results/2026-12-06-milestone-79-step-2/); inventory now 66 compile, 64 link; 59 titles build; five break patches build. Console: F3, F4, F5, F10, F17, F20 have their console state in [79-findings.md](scope/79-findings.md); F21 (multibyte) and F22 (`fgetpos`) were found there and fixed |
 | 3. `remove_all` and `FILE_SHARE_DELETE` | **Done on `hdd:` and a FAT32 stick**: [results/2026-12-06-milestone-79-step-3-probe/](../results/2026-12-06-milestone-79-step-3-probe/); a FATX stick and exFAT left (section 4) |
-| Library checks (`<shared_mutex>`, timed mutexes, `std::async`, `<barrier>`, `<latch>`, `<semaphore>`, pool resources, `<charconv>`, execution policies, `<print>`, time zones) | **`library_check` 68 of 68, `xsdk_test` 787 of 0 and `probe_cpp_files` (`remove_all` with a file open, 3 GiB through `fstream`, `resize_file`) on the console** (2026-12-07, after the `unlinkat` and `truncate` fixes, F26 and F27); the five step 2 breaks each fail their check; left: a FATX stick, exFAT |
-| 4. The rest of `std::filesystem` | Not started (`space`, `resize_file` past 4 GiB, permissions, links as `ENOTSUP`, `TMPDIR` on `hdd:` per title ID) |
-| 5. Time zones | Not started (`current_zone()` through a synthetic `readlink("/etc/localtime")` and a rule table) |
+| Library checks (`<shared_mutex>`, timed mutexes, `std::async`, `<barrier>`, `<latch>`, `<semaphore>`, pool resources, `<charconv>`, execution policies, `<print>`, time zones) | **`library_check` 68 of 68, `xsdk_test` 791 of 0 and `probe_cpp_files` (`remove_all` with a file open, 3 GiB through `fstream`, `resize_file`) on the console** (2026-12-07, after the `unlinkat` and `truncate` fixes, F26 and F27); the five step 2 breaks each fail their check; left: a FATX stick, exFAT |
+| 4. The rest of `std::filesystem` | **Built and run on the console** (2026-12-07): links give `ENOTSUP`, the write bit is the one permission (`EPERM` on FATX), `temp_directory_path` is `hdd:/.xsdk_tmp/<title ID>`; `space` and `last_write_time` came with step 2. Left: past 4 GiB on exFAT |
+| 5. Time zones | **Run on the console** (2026-12-07): `current_zone()` is `Europe/Berlin` with Berlin set and `Etc/UTC` with none, from a table of 45 (`src/zone.c`). Left: the three zone checks and their break (`library_breaks`, `xsdk_test`); US Eastern not rerun |
 | 6. `XSDK_STACKTRACE=off\|elf` | **Built and run on the console** (2026-12-07, F19): `-lstdc++exp` in Makefile and `cmake/xsdk.cmake`; `off` gives addresses, `elf` (`src/stacktrace_elf.c`, a weak hook in `path.c`) gives function, file and line from the `.elf` beside the `.xex`; the CMake side is untried. The first name takes 0.76 s and keeps 2.6 MB of heap (a small title's 11.7 MB ELF), later ones under 0.1 ms |
 | 7. Serial execution policies | Nothing to build: libstdc++ runs them serially without TBB, and `library_check`'s `execution::par` check passes (oneTBB is a later milestone of its own) |
 
@@ -195,6 +194,6 @@ file. CLAUDE.md no longer reserves GCC's patch and rebuild for the user: milesto
 
 ## 8. What is open to build
 
-Steps 4 (the rest of `std::filesystem`) and 5 (time zones: the `readlink` rule table). Each needs the user's go
+Nothing of the milestone's steps. Anything new needs the user's go
 first: AGENTS.md says to agree scope before building. Do not move the `tools/xsdk` pointer in the parent unasked, and do
 not run `build.sh` while another toolchain rebuild is running.

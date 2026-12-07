@@ -50,3 +50,26 @@ prints one line per permutation and "N permutations: a ok, b failed, c crashed".
 
 Why `noflush` stops the title is not established. It runs code that was written and not flushed, and the stop came only
 in the runs where that check failed.
+
+## Step 4: links, permissions and the temporary folder
+
+Four checks more in tests/test_cpp_library.cpp, and a seventh break process, `library_filesystem`, which undoes
+all three at once.
+
+| Log | What it shows |
+|---|---|
+| `library_breaks-6-step-4-all-seven-as-wanted.log` | Unchanged build 29 of 29: `create_symlink` and `create_hard_link` give 134 (`ENOTSUP`), `read_symlink` of a file 22 (`EINVAL`), the write bit can't be dropped (`EPERM`), the temporary folder is `hdd:/.xsdk_tmp/58534456`. Each broken build fails its own checks, `library_filesystem` its three. That run's table marks it "more failed with it", which was the table's own mistake, fixed since |
+| `xsdk_test-780-passed-11-failed-step-4-no-net-echo.log` | `xsdk_test` with the four checks passing (folder `5853444B`): 780 passed, 11 failed, all `net:` and `getifaddrs` checks that ran before `tools/net_echo.py` was started |
+| `xsdk_test-791-passed-0-failed-step-4.log` | The next run, with the echo running from the start: 791 passed, 0 failed |
+
+## Step 5: the console's time zone
+
+The XbStore client, built once with this SDK, put the console's zone on its tests screen and sent it along with a
+request to the test server. The log is those request lines. `std` and `dst` are the name, the extra bias and the change
+as month.week.weekday-hour; `zone` is `current_zone()`'s name, offset and time, then newlib's time.
+
+| Log | What it shows |
+|---|---|
+| `time-zone-unset-and-berlin.log` | No zone set: XAM answers 0 with zeros, `current_zone()` is `Etc/UTC`. Berlin set: answers 1 (standard time), bias -60, "WEST" from month 10, week 5, 3:00 and "WEDT", -60, from month 3, week 5, 2:00; `current_zone()` is `Europe/Berlin` at +01:00, and its time is newlib's and the console's |
+
+The three zone checks of tests/test_cpp_library.cpp and the `library_zones` break have not run on the console.

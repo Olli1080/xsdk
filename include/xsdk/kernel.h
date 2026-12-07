@@ -852,6 +852,8 @@ uint32_t XamContentGetDeviceState(uint32_t device_id, XAM_OVERLAPPED *overlapped
 // xam_enum.cc:30-84).
 uint32_t XamEnumerate(HANDLE enumerator, uint32_t flags, void *buffer, uint32_t buffer_bytes, uint32_t *items,
 	XAM_OVERLAPPED *overlapped);
+// The running title's ID, the one in its .xex (xenia:src/xenia/kernel/xam/xam_info.cc, XamGetCurrentTitleId).
+uint32_t XamGetCurrentTitleId(void);
 // A number in XAM's list of locales, a country each: 35 Britain, 36 the US
 // (xenia:src/xenia/kernel/xam/xam_locale.cc:110-119). XamGetLocale asks for countries up to 111 and locales up to 43
 // (xam_locale.cc:203-225).

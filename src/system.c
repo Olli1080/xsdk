@@ -1,18 +1,23 @@
 #include "xsdk/system.h"
 
+#include <errno.h>
+#include <reent.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <sys/utsname.h>
 #include <time.h>
 
 #include "system_private.h"
 #include "xsdk/kernel.h"
 #include "xsdk/log.h"
+#include "zone_private.h"
 
-// The console's settings: its time zone, made newlib's at start-up, its language and its country; and uname.
+// The console's settings: its time zone, made newlib's at start-up, its language and its country; uname; and the
+// title's temporary folder.
 
 enum {
 	// newlib's shortest zone name, and room for its longest (newlib:newlib/libc/time/tzset_r.c:12-13).
@@ -27,11 +32,12 @@ enum {
 	MAX_LOCALE = 43,
 };
 
-// Whether a date makes a POSIX rule, Mmonth.week.day/time: one that recurs, which counts as POSIX's rules do.
-static bool date_fits(const SYSTEMTIME *date)
+// The IANA name of the console's zone, UTC's until XAM gives another.
+static char zone_name[XSDK_ZONE_NAME_BYTES] = "Etc/UTC";
+
+const char *xsdk_system_zone_name(void)
 {
-	return date->year == 0 && date->month >= 1 && date->month <= 12 && date->day >= 1 && date->day <= 5 &&
-		date->day_of_week <= 6 && date->hour <= 23 && date->minute <= 59 && date->second <= 59;
+	return zone_name;
 }
 
 // Writes a zone as TZ has it, <name>offset: the name's capitals and digits, as "Eastern Standard Time" gives EST, or
@@ -81,7 +87,7 @@ void xsdk_system_set_time_zone(void)
 	int length = append_zone(tz, sizeof(tz), info->standard_name, standard_west);
 	const SYSTEMTIME *const start = &info->daylight_date;
 	const SYSTEMTIME *const end = &info->standard_date;
-	if (date_fits(start) && date_fits(end)) {
+	if (xsdk_zone_date_fits(start) && xsdk_zone_date_fits(end)) {
 		length += append_zone(tz + length, sizeof(tz) - length, info->daylight_name, daylight_west);
 		length += append_rule(tz + length, sizeof(tz) - length, start);
 		(void)append_rule(tz + length, sizeof(tz) - length, end);
@@ -97,6 +103,41 @@ void xsdk_system_set_time_zone(void)
 		return;
 	}
 	tzset();
+	if (!xsdk_zone_name(info, zone_name))
+		xsdk_log_write("time zone: no zone in the table keeps %s; current_zone gives %s", tz, zone_name);
+}
+
+// The console has no /tmp: a path from "/" is a device path (path.c). hdd:, as game: may be a disc.
+static const char TEMP_PARENT[] = "hdd:/.xsdk_tmp";
+static char temp_folder[sizeof(TEMP_PARENT) + 9];
+
+void xsdk_system_set_temp_folder(void)
+{
+	(void)snprintf(temp_folder, sizeof(temp_folder), "%s/%08X", TEMP_PARENT, (unsigned)XamGetCurrentTitleId());
+	if (setenv("TMPDIR", temp_folder, 0) != 0)
+		xsdk_log_write("temporary folder: setenv(TMPDIR, %s) failed", temp_folder);
+}
+
+static void make_folder(const char *path)
+{
+	struct stat info;
+	if (stat(path, &info) != 0 && errno == ENOENT)
+		(void)mkdir(path, 0777);
+}
+
+// In newlib's place. std::filesystem::temp_directory_path and newlib's tempnam ask here for TMPDIR, and want the
+// folder to be there (gcc:libstdc++-v3/src/c++17/fs_ops.cc, temp_directory_path); making it on that question leaves
+// the drive alone for a title that never asks. A TMPDIR the title set is the title's to make.
+char *getenv(const char *name)
+{
+	char *const value = _getenv_r(_REENT, name);
+	if (value && strcmp(name, "TMPDIR") == 0 && strcmp(value, temp_folder) == 0) {
+		const int saved_errno = errno;
+		make_folder(TEMP_PARENT);
+		make_folder(temp_folder);
+		errno = saved_errno;
+	}
+	return value;
 }
 
 uint32_t xsdk_system_language(void)

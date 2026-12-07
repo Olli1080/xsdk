@@ -1,5 +1,6 @@
 #include <unistd.h>
 
+#include <algorithm>
 #include <cerrno>
 #include <cstdio>
 #include <cstdlib>
@@ -15,8 +16,8 @@
 #include "xsdk/xam.h"
 
 // The "each broken on purpose once" check of milestone 79 step 2 (docs/scope/79-cpp-library.md, Verification), without
-// xsdk_test's 700 other checks: library_break_0.xex is the checks as they are, and library_break_1.xex to _5.xex are
-// the same checks built with one of tests/breaks/library_*.patch each, which should fail the check named for it. Each
+// xsdk_test's 700 other checks: library_break_0.xex is the checks as they are, and library_break_1.xex to _7.xex are
+// the same checks built with one of tests/breaks/library_*.patch each, which should fail the checks named for it. Each
 // runs test_cpp_library() in a process of its own, writes a line to a state file, and starts the next, as
 // probe_thread_local does; the last one logs the table and goes back to the XbStore client.
 
@@ -28,7 +29,7 @@ const char STATE_PATH[] = "hdd:/library_break.state";
 
 struct Variant {
 	const char *name;
-	// A part of the name of the check that has to fail; none for the checks as they are.
+	// Parts of the names of the checks that have to fail, a line each; none for the checks as they are.
 	const char *check;
 };
 
@@ -41,6 +42,14 @@ const Variant VARIANTS[] = {
 	{ "library_timespec_get_zero", "std::timespec_get gives TIME_UTC and a time after 2020" },
 	{ "library_uchar_nolow", "mbrtoc16 gives U+1F600 as D83D, then DE00 with (size_t)-3" },
 	{ "library_record_forms", "a long long is tested whole, at 2^31 and at plus and minus 2^32" },
+	{ "library_filesystem",
+		"links are refused with ENOTSUP\n"
+		"permissions keeps the write bit\n"
+		"temp_directory_path makes its folder when asked" },
+	{ "library_zones",
+		"every zone of xsdk's table keeps its rule\n"
+		"xsdk names Berlin\n"
+		"current_zone is the zone /etc/localtime names" },
 };
 constexpr unsigned VARIANT_COUNT = sizeof(VARIANTS) / sizeof(VARIANTS[0]);
 
@@ -63,7 +72,7 @@ bool parse_name(const std::string &image, size_t &digits_at, unsigned &number)
 	return true;
 }
 
-bool failed_the_check(const char *check)
+bool failed_the_check(const std::string &check)
 {
 	for (const std::string &name : failed_names) {
 		if (name.find(check) != std::string::npos)
@@ -72,11 +81,23 @@ bool failed_the_check(const char *check)
 	return false;
 }
 
+bool failed_each_check(const std::string &checks)
+{
+	size_t start = 0;
+	while (start < checks.size()) {
+		const size_t end = std::min(checks.find('\n', start), checks.size());
+		if (!failed_the_check(checks.substr(start, end - start)))
+			return false;
+		start = end + 1;
+	}
+	return true;
+}
+
 // "<number>|<passed>|<failed>|<the named check failed: 1, 0, or 2 for none named>|<its names, joined by ;>".
 void record(unsigned number)
 {
 	const char *const check = VARIANTS[number].check;
-	const int named = check ? (failed_the_check(check) ? 1 : 0) : 2;
+	const int named = check ? (failed_each_check(check) ? 1 : 0) : 2;
 	std::string names;
 	for (const std::string &name : failed_names)
 		names += (names.empty() ? "" : "; ") + name;
@@ -98,7 +119,7 @@ void summary(bool final)
 		xsdk_log_write("library_break: no state file, no table");
 		return;
 	}
-	xsdk_log_write("library_break: each variant of the step 2 checks, with the check broken on purpose in it");
+	xsdk_log_write("library_break: each variant of the library checks, with its checks broken on purpose");
 	char line[1024];
 	unsigned wrong = 0;
 	while (std::fgets(line, sizeof line, state)) {
@@ -110,9 +131,12 @@ void summary(bool final)
 			continue;
 		const bool as_wanted = number == 0 ? failed == 0 : named == 1;
 		wrong += as_wanted ? 0 : 1;
+		const char *const checks = VARIANTS[number].check;
+		const unsigned wanted =
+			checks ? 1 + static_cast<unsigned>(std::count(checks, checks + std::strlen(checks), '\n')) : 0;
 		xsdk_log_write("library_break: %u %-26s %d passed, %u failed: %s%s", number, VARIANTS[number].name, passed,
-			failed, as_wanted ? (number == 0 ? "none, as wanted" : "its check failed, as wanted") : "NOT AS WANTED",
-			(number != 0 && failed > 1) ? " (more failed with it)" : "");
+			failed, as_wanted ? (number == 0 ? "none, as wanted" : "its checks failed, as wanted") : "NOT AS WANTED",
+			(number != 0 && failed > wanted) ? " (more failed with it)" : "");
 	}
 	std::fclose(state);
 	xsdk_log_write("library_break: %u of %u variants not as wanted", wrong, VARIANT_COUNT);
@@ -122,7 +146,7 @@ void summary(bool final)
 
 int run_checks(void *)
 {
-	status_group("milestone 79 step 2", 0, 0);
+	status_group("milestone 79", 0, 0);
 	test_cpp_library();
 	status_group(failed_names.empty() ? "done, none failed" : "done, with failures", 0, 0);
 	(void)xsdk_thread_sleep(1500);

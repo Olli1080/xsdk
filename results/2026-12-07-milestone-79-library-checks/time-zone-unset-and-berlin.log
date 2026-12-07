@@ -1,0 +1,3 @@
+GET /tests/index.ini?answer=0&bias=0&std=,0,0.0.0-0h&dst=,0,0.0.0-0h&zone=Etc/UTC_UTC+00:00_17:35_newlib_17:35
+GET /tests/index.ini?answer=1&bias=-60&std=WEST,0,10.5.0-3h&dst=WEDT,-60,3.5.0-2h&zone=Europe/Berlin_UTC+01:00_18:36_newlib_18:36
+GET /tests/index.ini?answer=1&bias=-60&std=WEST,0,10.5.0-3h&dst=WEDT,-60,3.5.0-2h&zone=Europe/Berlin_UTC+01:00_18:37_newlib_18:37

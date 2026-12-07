@@ -1,0 +1,22 @@
+--- a/src/zone.c
++++ b/src/zone.c
+@@ -56,7 +56,7 @@
+ 	{ "America/St_Johns", -210, -150, US_RULE },
+ 	{ "Atlantic/Azores", -60, 0, EU_RULE(0) },
+ 	{ "Europe/London", 0, 60, EU_RULE(1) },
+-	{ "Europe/Berlin", 60, 120, EU_RULE(2) },
++	{ "Europe/Berlin", 60, 180, EU_RULE(2) }, // broken on purpose
+ 	{ "Europe/Athens", 120, 180, EU_RULE(3) },
+ 	{ "Australia/Adelaide", 570, 630, AUSTRALIA_RULE },
+ 	{ "Australia/Sydney", 600, 660, AUSTRALIA_RULE },
+--- a/src/path.c
++++ b/src/path.c
+@@ -615,7 +615,7 @@
+ // current_zone), and gives UTC without it.
+ ssize_t readlink(const char *path, char *buffer, size_t size_bytes)
+ {
+-	if (strcmp(path, "/etc/localtime") == 0) {
++	if (strcmp(path, "/etc/localtime-broken-on-purpose") == 0) {
+ 		char target[XSDK_PATH_BYTES];
+ 		const int length = snprintf(target, sizeof(target), "/usr/share/zoneinfo/%s", xsdk_system_zone_name());
+ 		const size_t count = (size_t)length < size_bytes ? (size_t)length : size_bytes;

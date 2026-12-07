@@ -115,12 +115,19 @@ or broken:
      `ENOTSUP`, and the throwing forms throw `filesystem_error`, as the standard allows a file system without them;
    - `temp_directory_path`: xsdk sets `TMPDIR` at start-up to a folder on `hdd:` named by the title ID, made on first
      use (decision 4).
+   Built and run on the console on 2026-12-07 (results/2026-12-07-milestone-79-library-checks/): the folder is `hdd:/.xsdk_tmp/<title ID>`, made by xsdk's `getenv`
+   when `TMPDIR` is asked for (src/system.c). `read_symlink` of a file gives `EINVAL`, not `ENOTSUP`: libstdc++ answers
+   that itself for what is no link, as a Linux does, without calling `readlink` (gcc:libstdc++-v3/src/c++17/fs_ops.cc).
+   `resize_file`, `file_size` and `copy_file` past 4 GiB on exFAT are still to be checked.
 5. **Time zones:** libstdc++ already embeds the IANA data (tzdata 2026b, by its default configure; docs/scope/
    79-findings.md, F2), so `locate_zone`, `zoned_time` and `utc_clock`'s leap seconds work with no file on the
    console. `current_zone()` is the open part: libstdc++ reads `readlink("/etc/localtime")` and gives UTC where that
    fails, so xsdk's `readlink` answers `/usr/share/zoneinfo/<name>` for it. XAM's `GetTimeZoneInformation`
    (milestone 54) gives abbreviations ("EST", "EDT"), not Windows zone names, so the name comes from the rule: a table
    of one IANA zone per distinct pair of bias and change rules, a fixed `Etc/GMT±n` where none matches (decision 5; F1).
+   Built on 2026-12-07 (src/zone.c, 45 zones, each held against tzdata on the PC and by a check). On the console the
+   same day, `current_zone()` gave `Europe/Berlin` with Berlin set and `Etc/UTC` with none, at newlib's time. Not run
+   with US Eastern, whose values milestone 54 read; the checks and their break have not run on the console.
 6. **Names, files and lines in `std::stacktrace`, as a build option** (`XSDK_STACKTRACE`, decision 6): first
    `-lstdc++exp` in the Makefile and `cmake/xsdk.cmake`, and a console run of what `current()` and `description()` return
    as they are (F19). Then `off` (the default) leaves a title as it is today: addresses and an empty `description()`, with

@@ -1,6 +1,7 @@
 #include <malloc.h>
 #include <pthread.h>
 #include <sys/statvfs.h>
+#include <unistd.h>
 
 #include <atomic>
 #include <chrono>
@@ -19,6 +20,7 @@
 #include <thread>
 #include <vector>
 
+#include "../src/zone_private.h"
 #include "tests.h"
 #include "xsdk/jit.h"
 #include "xsdk/log.h"
@@ -363,6 +365,205 @@ void filesystem_sees_the_sysroot_headers()
 	fs::remove_all(directory, error);
 }
 
+// Step 4: no links, the owner's write bit as the only permission, and a temporary folder. The permission check takes
+// the test directory to be on FATX, which keeps no read-only attribute, as test_files.c's chmod check does.
+void filesystem_without_links_or_permissions()
+{
+	const fs::path directory = make_directory();
+	if (directory.empty())
+		return;
+	const fs::path file = directory / "plain.txt";
+	std::ofstream(file) << "x";
+
+	std::error_code symbolic;
+	fs::create_symlink(file, directory / "symbolic", symbolic);
+	std::error_code hard;
+	fs::create_hard_link(file, directory / "hard", hard);
+	bool thrown = false;
+	try {
+		fs::create_symlink(file, directory / "symbolic");
+	} catch (const fs::filesystem_error &error) {
+		thrown = error.code() == std::errc::not_supported;
+	}
+	std::error_code read;
+	(void)fs::read_symlink(file, read);
+	std::error_code counted;
+	const uintmax_t links = fs::hard_link_count(file, counted);
+	xsdk_log_write("library: create_symlink %d, create_hard_link %d, read_symlink %d, thrown %d, links %llu",
+		symbolic.value(), hard.value(), read.value(), thrown, static_cast<unsigned long long>(links));
+	check("library: links are refused with ENOTSUP, a file has one and reads as none",
+		symbolic == std::errc::not_supported && hard == std::errc::not_supported && thrown &&
+			read == std::errc::invalid_argument && !counted && links == 1);
+
+	std::error_code removed;
+	fs::permissions(file, fs::perms::owner_write, fs::perm_options::remove, removed);
+	std::error_code added;
+	fs::permissions(file, fs::perms::owner_write, fs::perm_options::add, added);
+	std::error_code error;
+	const fs::perms after = fs::status(file, error).permissions();
+	xsdk_log_write("library: permissions: write bit removed %d, added %d, mode %o", removed.value(), added.value(),
+		static_cast<unsigned>(after));
+	check("library: permissions keeps the write bit and refuses to drop it with EPERM",
+		removed == std::errc::operation_not_permitted && !added && !error &&
+			(after & fs::perms::owner_write) != fs::perms::none);
+	fs::remove_all(directory, error);
+}
+
+// xsdk_test's title ID, and those of library_check and library_break (Makefile).
+bool is_a_test_title(const std::string &name)
+{
+	return name == "5853444B" || name == "58534455" || name == "58534456";
+}
+
+void temp_directory_is_the_titles_own()
+{
+	std::error_code error;
+	const fs::path first = fs::temp_directory_path(error);
+	xsdk_log_write("library: temp_directory_path %s: %s", first.c_str(), error.message().c_str());
+	check("library: temp_directory_path is hdd:'s folder named by the title ID",
+		!error && first.parent_path() == "hdd:/.xsdk_tmp" && is_a_test_title(first.filename().string()));
+	// Gone, it is made again by the next question.
+	std::error_code gone;
+	if (!first.empty())
+		fs::remove_all(first, gone);
+	const fs::path second = fs::temp_directory_path(error);
+	std::string read;
+	if (!error) {
+		std::ofstream(second / "temp.txt") << "kept";
+		std::ifstream(second / "temp.txt") >> read;
+		fs::remove(second / "temp.txt", gone);
+	}
+	check("library: temp_directory_path makes its folder when asked, and takes a file",
+		!first.empty() && !error && second == first && read == "kept");
+}
+
+// Step 5: the zone table against libstdc++'s own data, the names it gives, and current_zone on this console.
+
+// When a rule's change comes in a year, the clocks standing minutes_east of UTC just before it.
+std::chrono::sys_seconds change_at(const XsdkZoneChange &change, std::chrono::year year, int minutes_east)
+{
+	using namespace std::chrono;
+	const month month_of_change{ change.month };
+	const weekday day{ change.day };
+	const sys_days date = change.week == 5 ? sys_days{ year / month_of_change / day[last] }
+										   : sys_days{ year / month_of_change / day[change.week] };
+	return sys_seconds{ date } + hours{ change.hour } - minutes{ minutes_east };
+}
+
+bool keeps_the_rule(const std::chrono::time_zone &zone, const XsdkZoneRule &rule)
+{
+	using namespace std::chrono;
+	const auto offset = [&zone](sys_seconds at) { return zone.get_info(at).offset; };
+	const seconds standard = minutes{ rule.standard_east };
+	const seconds daylight = minutes{ rule.daylight_east };
+	const year checked{ 2027 };
+	if (rule.start.month == 0)
+		return offset(sys_days{ checked / January / 15 }) == standard &&
+			offset(sys_days{ checked / July / 15 }) == standard;
+	const sys_seconds start = change_at(rule.start, checked, rule.standard_east);
+	const sys_seconds end = change_at(rule.end, checked, rule.daylight_east);
+	return offset(start - 1s) == standard && offset(start) == daylight && offset(end - 1s) == daylight &&
+		offset(end) == standard;
+}
+
+void zone_table_matches_the_data()
+{
+	size_t kept = 0;
+	for (size_t i = 0; i < xsdk_zone_rule_count; i++) {
+		const XsdkZoneRule &rule = xsdk_zone_rules[i];
+		try {
+			if (keeps_the_rule(*std::chrono::locate_zone(rule.name), rule))
+				kept++;
+			else
+				xsdk_log_write("library: %s doesn't keep its rule", rule.name);
+		} catch (const std::exception &error) {
+			xsdk_log_write("library: %s: %s", rule.name, error.what());
+		}
+	}
+	xsdk_log_write("library: %u of %u zones keep their rule", static_cast<unsigned>(kept),
+		static_cast<unsigned>(xsdk_zone_rule_count));
+	check("library: every zone of xsdk's table keeps its rule in libstdc++'s data", kept == xsdk_zone_rule_count);
+}
+
+// XAM's form of a zone, minutes west of UTC, with Sunday changes; month 0 for no daylight saving.
+TIME_ZONE_INFORMATION console_zone(
+	int bias, int start_month, int start_week, int start_hour, int end_month, int end_week, int end_hour)
+{
+	TIME_ZONE_INFORMATION info{};
+	info.bias = bias;
+	info.daylight_date.month = static_cast<uint16_t>(start_month);
+	info.daylight_date.day = static_cast<uint16_t>(start_week);
+	info.daylight_date.hour = static_cast<uint16_t>(start_hour);
+	info.standard_date.month = static_cast<uint16_t>(end_month);
+	info.standard_date.day = static_cast<uint16_t>(end_week);
+	info.standard_date.hour = static_cast<uint16_t>(end_hour);
+	info.daylight_bias = start_month ? -60 : 0;
+	return info;
+}
+
+bool named(const TIME_ZONE_INFORMATION &info, const char *expected)
+{
+	char name[XSDK_ZONE_NAME_BYTES];
+	(void)xsdk_zone_name(&info, name);
+	if (std::strcmp(name, expected) == 0)
+		return true;
+	xsdk_log_write("library: a zone named %s, not %s", name, expected);
+	return false;
+}
+
+void zones_are_named()
+{
+	// Berlin, US Eastern and the unset one are as the console gave them (docs/HARDWARE.md, "Drives, time zones and
+	// Xbox Home, milestone 54").
+	const bool berlin = named(console_zone(-60, 3, 5, 2, 10, 5, 3), "Europe/Berlin");
+	const bool eastern = named(console_zone(300, 3, 2, 2, 11, 1, 2), "America/New_York");
+	const bool unset = named(console_zone(0, 0, 0, 0, 0, 0, 0), "Etc/UTC");
+	// An hour east with the United States' changes is no zone's.
+	const bool unknown = named(console_zone(-60, 3, 2, 2, 11, 1, 2), "Etc/GMT-1");
+	check("library: xsdk names Berlin, US Eastern, an unset console and a rule no zone keeps",
+		berlin && eastern && unset && unknown);
+}
+
+// localtime's offset from UTC at an instant.
+std::chrono::seconds local_offset(std::chrono::sys_seconds at)
+{
+	using namespace std::chrono;
+	const std::time_t time = static_cast<std::time_t>(at.time_since_epoch().count());
+	std::tm local{};
+	localtime_r(&time, &local);
+	const sys_days date{ year{ local.tm_year + 1900 } / month{ static_cast<unsigned>(local.tm_mon + 1) } /
+		day{ static_cast<unsigned>(local.tm_mday) } };
+	return date + hours{ local.tm_hour } + minutes{ local.tm_min } + seconds{ local.tm_sec } - at;
+}
+
+void current_zone_is_the_consoles()
+{
+	using namespace std::chrono;
+	static const char PREFIX[] = "/usr/share/zoneinfo/";
+	char target[128] = {};
+	const ssize_t length = readlink("/etc/localtime", target, sizeof(target) - 1);
+	bool agrees = length > 0 && std::strncmp(target, PREFIX, sizeof(PREFIX) - 1) == 0;
+	try {
+		const time_zone *const zone = current_zone();
+		agrees = agrees && zone == locate_zone(target + sizeof(PREFIX) - 1);
+		const sys_seconds now = floor<seconds>(system_clock::now());
+		const year this_year = year_month_day{ floor<days>(now) }.year();
+		for (const sys_seconds at : { now, sys_seconds{ sys_days{ this_year / January / 15 } },
+				 sys_seconds{ sys_days{ this_year / July / 15 } } }) {
+			const seconds from_zone = zone->get_info(at).offset;
+			const seconds from_localtime = local_offset(at);
+			xsdk_log_write("library: current_zone %.*s, %lld s east; localtime %lld s",
+				static_cast<int>(zone->name().size()), zone->name().data(), static_cast<long long>(from_zone.count()),
+				static_cast<long long>(from_localtime.count()));
+			agrees = agrees && from_zone == from_localtime;
+		}
+	} catch (const std::exception &error) {
+		xsdk_log_write("library: current_zone: %s", error.what());
+		agrees = false;
+	}
+	check("library: current_zone is the zone /etc/localtime names, at localtime's offsets", agrees);
+}
+
 } // namespace
 
 extern "C" void test_cpp_library(void)
@@ -375,4 +576,9 @@ extern "C" void test_cpp_library(void)
 	clear_cache_flushes();
 	uchar_converts();
 	filesystem_sees_the_sysroot_headers();
+	filesystem_without_links_or_permissions();
+	temp_directory_is_the_titles_own();
+	zone_table_matches_the_data();
+	zones_are_named();
+	current_zone_is_the_consoles();
 }

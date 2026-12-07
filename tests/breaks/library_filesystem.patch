@@ -1,0 +1,43 @@
+--- a/src/path.c
++++ b/src/path.c
+@@ -597,7 +597,7 @@
+ {
+ 	(void)existing;
+ 	(void)path;
+-	errno = ENOTSUP;
++	errno = ENOSYS; // broken on purpose
+ 	return -1;
+ }
+ 
+@@ -605,7 +605,7 @@
+ {
+ 	(void)target;
+ 	(void)path;
+-	errno = ENOTSUP;
++	errno = ENOSYS; // broken on purpose
+ 	return -1;
+ }
+ 
+--- a/src/file.c
++++ b/src/file.c
+@@ -228,7 +228,8 @@
+ 	// The console's FATX keeps the hidden attribute alone, taking the read-only one and dropping it (docs/HARDWARE.md,
+ 	// "FATX keeps no read-only attribute"), so a mode without the owner's write bit can't be kept there.
+ 	const bool read_only = attributes & FILE_ATTRIBUTE_READONLY;
+-	if (read_only == !(mode & S_IWUSR))
++	// Broken on purpose: a mode the drive dropped is reported as kept.
++	if (read_only == !(mode & S_IWUSR) || mode)
+ 		return 0;
+ 	errno = EPERM;
+ 	return -1;
+--- a/src/system.c
++++ b/src/system.c
+@@ -130,7 +130,7 @@
+ 	if (value && strcmp(name, "TMPDIR") == 0 && strcmp(value, temp_folder) == 0) {
+ 		const int saved_errno = errno;
+ 		make_folder(TEMP_PARENT);
+-		make_folder(temp_folder);
++		// Broken on purpose: the title's own folder is not made.
+ 		errno = saved_errno;
+ 	}
+ 	return value;

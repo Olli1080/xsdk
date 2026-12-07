@@ -46,9 +46,9 @@
 # - depth_clamp_off: XsdkRaster's depth_clamp kept but clip_disable never set; fails "depth clamp: on, a rectangle
 #   across the near plane draws beyond it too", "depth clamp: on, a rectangle across the far plane draws past it too"
 #   and "depth clamp: kept on by a clip plane set after it" alone.
-# Milestone 79 step 2's, each failing the check named for it in tests/test_cpp_library.cpp. All but library_noflush are
-# built into library_break (tests/library_break.cpp), the step 2 checks alone, and tools/publish-tests.ps1 runs them as
-# one test of six processes:
+# Milestone 79's, each failing the check named for it in tests/test_cpp_library.cpp. All but library_noflush are
+# built into library_break (tests/library_break.cpp), the library checks alone, and tools/publish-tests.ps1 runs them as
+# one test of eight processes:
 # - library_mutex_leak: a mutex's first use leaks a block, as it did before; fails "library: 10,000 std::mutex locked and
 #   let go leave the heap whole" alone.
 # - library_mutex_race: no thread claims a mutex's set-up; fails "library: six threads racing a mutex's first use count
@@ -59,6 +59,12 @@
 #   with (size_t)-3" alone.
 # - library_record_forms: one test of a long long reads a record form's CR0, as GCC compiled it before the toolchain's
 #   fix; fails "library: a long long is tested whole, at 2^31 and at plus and minus 2^32".
+# - library_filesystem, step 4's three: link and symlink fail with ENOSYS, a mode the drive dropped counts as kept, and
+#   getenv leaves the temporary folder unmade; fails "library: links are refused with ENOTSUP...", "library: permissions
+#   keeps the write bit..." and "library: temp_directory_path makes its folder when asked...".
+# - library_zones, step 5's three: Berlin's row of the zone table has the wrong daylight offset, and readlink knows no
+#   /etc/localtime; fails "library: every zone of xsdk's table keeps its rule...", "library: xsdk names Berlin..." and
+#   "library: current_zone is the zone /etc/localtime names...".
 # - library_noflush, built into xsdk_test: __builtin___clear_cache does nothing in the test. On the console the rewritten
 #   code may still run (milestone 55), so it is no sure failure there, and when its check did fail the title crashed;
 #   the toolchain's build.sh checks the compiled sequence.
@@ -77,7 +83,7 @@ build_break()
 }
 for name in noflush nowait msaa_sample0 msaa_onesample msaa_tiles64 msaa_bands2 atoc_noenable atoc_offsets0 \
 	pwrite_position tz_sign hdd_device letterbox_row0 ftruncate_nozeros fsync_socket statvfs_sector language_zero \
-	letterbox_720 letterbox_kept usb_mass1 write_gap depth_clamp_off library_mutex_leak library_mutex_race 	library_timespec_get_zero library_uchar_nolow library_record_forms library_noflush; do
+	letterbox_720 letterbox_kept usb_mass1 write_gap depth_clamp_off library_mutex_leak library_mutex_race 	library_timespec_get_zero library_uchar_nolow library_record_forms library_filesystem library_zones library_noflush; do
 	case "$name" in
 	library_noflush) build_break "$name" xsdk_test ;;
 	library_*) build_break "$name" library_break ;;

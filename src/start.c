@@ -78,6 +78,7 @@ void xsdk_start(void)
 	xsdk_reent_init();
 	(void)xsdk_log_open();
 	xsdk_system_set_time_zone();
+	xsdk_system_set_temp_folder();
 	__register_frame_info(__eh_frame_start, eh_frame_object);
 
 	for (void (**function)(void) = __preinit_array_start; function < __preinit_array_end; function++)
