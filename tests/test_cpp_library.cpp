@@ -178,6 +178,61 @@ void names_libstdcxx_has_now()
 	check("library: std::quick_exit and std::at_quick_exit link", quick != nullptr && at_quick != nullptr);
 }
 
+[[gnu::noinline]] long long take(const volatile long long *from)
+{
+	return *from;
+}
+
+[[gnu::noinline]] void count_one(int *count)
+{
+	(*count)++;
+}
+
+// A record form sets CR0 from the low 32 bits on the console, so the toolchain's GCC makes none on a 64-bit value
+// (docs/scope/79-findings.md, F26). Each of these keeps a long long over a call and tests it, which it used to compile
+// to `mr.` and a branch.
+[[gnu::noinline]] long long count_if_negative(const volatile long long *from, int *count)
+{
+	const long long value = take(from);
+	if (value < 0)
+		count_one(count);
+	return value;
+}
+
+[[gnu::noinline]] long long count_if_positive(const volatile long long *from, int *count)
+{
+	const long long value = take(from);
+	if (value > 0)
+		count_one(count);
+	return value;
+}
+
+[[gnu::noinline]] long long count_if_not_zero(const volatile long long *from, int *count)
+{
+	const long long value = take(from);
+	if (value != 0)
+		count_one(count);
+	return value;
+}
+
+void long_longs_are_tested_whole()
+{
+	// 2^31 and a bit, whose low word looks negative, and plus and minus 2^32, whose low word is zero.
+	static const volatile long long values[] = { 0x90000000LL, 0x100000000LL, -0x100000000LL };
+	int negative = 0;
+	int positive = 0;
+	int not_zero = 0;
+	for (const volatile long long &value : values) {
+		(void)count_if_negative(&value, &negative);
+		(void)count_if_positive(&value, &positive);
+		(void)count_if_not_zero(&value, &not_zero);
+	}
+	xsdk_log_write(
+		"library: of three long longs %d are negative, %d positive, %d not zero", negative, positive, not_zero);
+	check("library: a long long is tested whole, at 2^31 and at plus and minus 2^32",
+		negative == 1 && positive == 2 && not_zero == 3);
+}
+
 void clear_cache_flushes()
 {
 	void *pool;
@@ -316,6 +371,7 @@ extern "C" void test_cpp_library(void)
 	zeroed_memory_is_a_mutex();
 	first_use_is_raced();
 	names_libstdcxx_has_now();
+	long_longs_are_tested_whole();
 	clear_cache_flushes();
 	uchar_converts();
 	filesystem_sees_the_sysroot_headers();

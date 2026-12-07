@@ -523,13 +523,7 @@ int rename(const char *old_path, const char *new_path)
 
 int truncate(const char *path, off_t length_bytes)
 {
-	// Not `length_bytes < 0`, nor a shift or an unsigned compare that GCC turns back into it: it compiles that to
-	// `mr. r30,r4; blt`, and a record form's CR0 covers only the register's low word on the console, so 2.25 GiB
-	// (0x90000000) looked negative and fs::resize_file failed with EINVAL past 2 GiB (docs/scope/79-findings.md, F26).
-	// The sign bit comes out of an asm, where GCC can't see what it is.
-	uint32_t negative;
-	__asm__("srdi %0,%1,63" : "=r"(negative) : "r"(length_bytes));
-	if (negative) {
+	if (length_bytes < 0) {
 		errno = EINVAL;
 		return -1;
 	}

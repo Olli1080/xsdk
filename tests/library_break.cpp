@@ -32,14 +32,15 @@ struct Variant {
 	const char *check;
 };
 
-// library_noflush is last: it runs code the console may not have been told about, which can end the title.
+// library_noflush.patch is not among them: it runs code the console may not have been told about, and when its check
+// failed the title crashed at its end. tests/breaks/build.sh builds it into an xsdk_test of its own.
 const Variant VARIANTS[] = {
 	{ "as they are", nullptr },
 	{ "library_mutex_leak", "10,000 std::mutex locked and let go leave the heap whole" },
 	{ "library_mutex_race", "six threads racing a mutex's first use count whole" },
 	{ "library_timespec_get_zero", "std::timespec_get gives TIME_UTC and a time after 2020" },
 	{ "library_uchar_nolow", "mbrtoc16 gives U+1F600 as D83D, then DE00 with (size_t)-3" },
-	{ "library_noflush", "a range across two lines flushed with __builtin___clear_cache returns 42" },
+	{ "library_record_forms", "a long long is tested whole, at 2^31 and at plus and minus 2^32" },
 };
 constexpr unsigned VARIANT_COUNT = sizeof(VARIANTS) / sizeof(VARIANTS[0]);
 

@@ -1,0 +1,15 @@
+--- a/tests/test_cpp_library.cpp
++++ b/tests/test_cpp_library.cpp
+@@ -202,7 +202,11 @@ void names_libstdcxx_has_now()
+ [[gnu::noinline]] long long count_if_positive(const volatile long long *from, int *count)
+ {
+ 	const long long value = take(from);
+-	if (value > 0)
++	// Broken on purpose: what a record form says, which is the sign of the low word.
++	long long copy;
++	uint32_t condition;
++	__asm__("mr. %0,%1\n\tmfcr %2" : "=r"(copy), "=r"(condition) : "r"(value) : "cr0");
++	if (condition & 0x40000000u)
+ 		count_one(count);
+ 	return value;
+ }

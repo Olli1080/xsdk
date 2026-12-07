@@ -229,4 +229,15 @@ step "check: __builtin___clear_cache flushes the instruction cache"
 printf 'void flush(char *a, char *b) { __builtin___clear_cache(a, b); }\n' >flush.c
 "$TARGET-gcc" -O2 -S -o - flush.c | grep -q "__clear_cache"
 "$TARGET-objdump" -d "$PREFIX/lib/gcc/$TARGET/"*/libgcc.a 2>/dev/null | awk '/<__clear_cache>:/,/blr/' | grep -q icbi
+# A record form sets CR0 from the low 32 bits on the console, so none may test a 64-bit value (gcc-xsdk.patch,
+# docs/scope/79-findings.md, F26): a long long kept over a call and tested, and a 32-bit value zero-extended and tested.
+step "check: no record form on a 64-bit value"
+printf '%s\n' 'extern long long seek(void);' 'extern int error(void);' 'extern void use(unsigned long long);' \
+	'long long kept(int *out) { long long at = seek(); if (at < 0) *out = error(); return at; }' \
+	'int wide(unsigned v) { unsigned long long w = v; if (w) use(w); return w != 0; }' >record.c
+"$TARGET-gcc" -O2 -S -o record.s record.c
+if grep -P '\t(mr|rldicl)\. ' record.s; then
+	echo "a 64-bit value is tested through a record form" >&2
+	exit 1
+fi
 step "done: $PREFIX/bin/$TARGET-gcc"
