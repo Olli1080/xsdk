@@ -13,7 +13,7 @@ second ABI: 64-bit `off_t`, a mutex that holds its critical section, a flushing 
 newlib has, `<uchar.h>`) are done, **and step 2 has run on the console** (2026-12-06: `xsdk_test` 718 passed, 0 failed;
 `probe_large_file` 32 of 32). Step 3 (`remove_all` and sharing) is done on `hdd:` and on a console-formatted FAT32 stick;
 a FATX stick and exFAT are left. Steps 4 (the rest of `std::filesystem`, but for exFAT past 4 GiB) and 6 (`std::stacktrace` names) are built and have
-run; step 5 has run for Berlin and for no zone, and step 7 needs no code. Section 4 says what has run and what is left.
+run, as has step 5; step 7 needs no code. Section 4 says what has run and what is left.
 
 ## 2. What is where
 
@@ -142,8 +142,8 @@ old object (`EF_PPC_XSDK_ABI2`).
 | 3. `remove_all` and `FILE_SHARE_DELETE` | **Done on `hdd:` and a FAT32 stick**: [results/2026-12-06-milestone-79-step-3-probe/](../results/2026-12-06-milestone-79-step-3-probe/); a FATX stick and exFAT left (section 4) |
 | Library checks (`<shared_mutex>`, timed mutexes, `std::async`, `<barrier>`, `<latch>`, `<semaphore>`, pool resources, `<charconv>`, execution policies, `<print>`, time zones) | **`library_check` 68 of 68, `xsdk_test` 791 of 0 and `probe_cpp_files` (`remove_all` with a file open, 3 GiB through `fstream`, `resize_file`) on the console** (2026-12-07, after the `unlinkat` and `truncate` fixes, F26 and F27); the five step 2 breaks each fail their check; left: a FATX stick, exFAT |
 | 4. The rest of `std::filesystem` | **Built and run on the console** (2026-12-07): links give `ENOTSUP`, the write bit is the one permission (`EPERM` on FATX), `temp_directory_path` is `hdd:/.xsdk_tmp/<title ID>`; `space` and `last_write_time` came with step 2. Left: past 4 GiB on exFAT |
-| 5. Time zones | **Run on the console** (2026-12-07): `current_zone()` is `Europe/Berlin` with Berlin set and `Etc/UTC` with none, from a table of 45 (`src/zone.c`). Left: the three zone checks and their break (`library_breaks`, `xsdk_test`); US Eastern not rerun |
-| 6. `XSDK_STACKTRACE=off\|elf` | **Built and run on the console** (2026-12-07, F19): `-lstdc++exp` in Makefile and `cmake/xsdk.cmake`; `off` gives addresses, `elf` (`src/stacktrace_elf.c`, a weak hook in `path.c`) gives function, file and line from the `.elf` beside the `.xex`; the CMake side is untried. The first name takes 0.76 s and keeps 2.6 MB of heap (a small title's 11.7 MB ELF), later ones under 0.1 ms |
+| 5. Time zones | **Run on the console** (2026-12-07): `current_zone()` is `Europe/Berlin` with Berlin set and `Etc/UTC` with none, from a table of 45 (`src/zone.c`). Its three checks pass and their break fails them (`library_breaks`, 0 of 8 not as wanted); `xsdk_test` not rerun with them, US Eastern not rerun |
+| 6. `XSDK_STACKTRACE=off\|elf` | **Built and run on the console** (2026-12-07, F19): `-lstdc++exp` in Makefile and `cmake/xsdk.cmake`; `off` gives addresses, `elf` (`src/stacktrace_elf.c`, a weak hook in `path.c`) gives function, file and line from the `.elf` beside the `.xex`; and the same through CMake (`make cmake_stacktrace`, `tests/cmake_stacktrace/`). The first name takes 0.76 s and keeps 2.6 MB of heap (a small title's 11.7 MB ELF), later ones under 0.1 ms |
 | 7. Serial execution policies | Nothing to build: libstdc++ runs them serially without TBB, and `library_check`'s `execution::par` check passes (oneTBB is a later milestone of its own) |
 
 The nine decisions of 2026-12-06 are in [79-cpp-library.md](scope/79-cpp-library.md), "Decisions". Left out on purpose:

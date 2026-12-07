@@ -26,9 +26,9 @@ linker checks; execution policies serial; `TMPDIR` on `hdd:` per title ID; `curr
 | 2. The toolchain rebuild | **Done, and run on the console** (`d60cfa7`, `results/2026-12-06-milestone-79-step-2/`): 66 compile, 64 link, 59 titles build with `-Werror`, five break patches build; console 2026-12-06: `xsdk_test` 718 passed, 0 failed, `probe_large_file` 32 of 32 |
 | 3. `remove_all` and sharing | **Done on `hdd:` and a console-formatted FAT32 stick**, with a file held open too (F27). A FATX stick and exFAT (needs milestone 77's driver) are left |
 | Library checks | Console 2026-12-07: `library_check` 68 of 68, `xsdk_test` 791 of 0, the five step 2 breaks each fail their check; record forms fixed in the compiler (F26) |
-| 6. `XSDK_STACKTRACE=off\|elf` | Built and run on the console (F19); the CMake side is untried |
+| 6. `XSDK_STACKTRACE=off\|elf` | Built and run on the console (F19), through CMake too (`make cmake_stacktrace`) |
 | 4. The rest of `std::filesystem` | Built and run on the console (links `ENOTSUP`, permissions, `TMPDIR`); past 4 GiB on exFAT left |
-| 5. Time zones | Run on the console for Berlin and no zone (`src/zone.c`); its checks and break not yet. 7 (serial policies) needs no code |
+| 5. Time zones | Run on the console (`src/zone.c`), its checks and break too. 7 (serial policies) needs no code |
 
 ## What an agent should do about it
 

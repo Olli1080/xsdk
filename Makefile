@@ -106,7 +106,7 @@ PROBE_BYTEREV_OBJECTS := $(BUILD)/tests/probe_byterev.o $(BUILD)/tests/probe_byt
 UNROLL_O2_FLAGS := -munroll-only-small-loops -fno-rename-registers
 UNROLL_LOOPS_OBJECTS := $(BUILD)/tests/unroll_loops_o2.o $(BUILD)/tests/unroll_loops_unrolled.o
 
-.PHONY: all clean cmake_check cmake_check_break samples sample_breaks occlusion_tries tiles_probe loop_break_probes \
+.PHONY: all clean cmake_check cmake_check_break cmake_stacktrace samplessample_breaks occlusion_tries tiles_probe loop_break_probes \
 	instancing_probes cpu_probes xam_probes hiz_pass_probes msaa_probes skin_probe drive_probes system_probes launch_probes 	store_probes
 # Keep the ELFs and objects that pattern rules build on the way to a .xex.
 .SECONDARY:
@@ -137,6 +137,11 @@ cmake_check_break: $(BUILD)/libxsdk.a $(BUILD)/host/libxsc.so
 	$(call cmake_configure,tests/cmake,$(BUILD)/cmake_check_brk) \
 		-DXSDK_GLSLANG=$(CURDIR)/xenos-toolchain/tools/glslang/bin/glslang.exe
 	cmake --build $(BUILD)/cmake_check_brk
+
+# probe_stacktrace through CMake with XSDK_STACKTRACE=elf: its .xex and the .elf it reads, in $(BUILD)/cmake_stacktrace.
+cmake_stacktrace: $(BUILD)/libxsdk.a
+	$(call cmake_configure,tests/cmake_stacktrace,$(BUILD)/cmake_stacktrace) -DXSDK_STACKTRACE=elf
+	cmake --build $(BUILD)/cmake_stacktrace
 
 # The samples, each a CMake project built as a title's is, into build/samples/<sample>/<sample>.xex; sdl3 is built when
 # SDL3_DIR names SDL-xenon's build. sample_breaks builds each one broken on purpose, into build/samples/<sample>_brk.

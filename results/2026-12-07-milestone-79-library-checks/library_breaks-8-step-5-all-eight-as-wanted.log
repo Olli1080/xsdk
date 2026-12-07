@@ -1,0 +1,68 @@
+[18:47:56.143] log: game:\library_break_7.log
+[18:47:56.144] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\library_breaks\library_break_7.xex
+[18:47:56.144] log: also over UDP to 192.168.1.196:7371
+[18:47:56.144] time zone: no zone in the table keeps <WEST>-1:00<WEDT>-2:00,M3.5.0/2:00:00,M10.5.0/3:00:00; current_zone gives Etc/GMT-1
+[18:47:56.144] library_break: variant 7 of 7, library_zones
+[18:47:56.184] display: 1280x720 scaled to the 1920x1080 output
+[18:47:56.219] display: the line counter reached 720 after 29502 us
+[18:47:56.225] library: heap in use 14280 -> 14280 after 10000 std::mutex
+[18:47:56.225] PASS: library: 10,000 std::mutex locked and let go leave the heap whole
+[18:47:56.225] PASS: library: zeroed memory is a mutex that locks twice, and unlocks twice
+[18:47:56.226] PASS: library: PTHREAD_MUTEX_INITIALIZER is all zeros
+[18:48:15.065] PASS: library: six threads racing a mutex's first use count whole
+[18:48:15.072] PASS: library: std::aligned_alloc gives a 256-byte aligned block
+[18:48:15.073] PASS: library: std::timespec_get gives TIME_UTC and a time after 2020
+[18:48:15.073] PASS: library: std::timespec_get refuses another base
+[18:48:15.073] PASS: library: std::quick_exit and std::at_quick_exit link
+[18:48:15.073] library: of three long longs 1 are negative, 2 positive, 3 not zero
+[18:48:15.073] PASS: library: a long long is tested whole, at 2^31 and at plus and minus 2^32
+[18:48:15.074] PASS: library: code flushed with __builtin___clear_cache returns 42
+[18:48:15.074] PASS: library: rewritten code flushed with __builtin___clear_cache returns 99
+[18:48:15.074] PASS: library: a range across two lines flushed with __builtin___clear_cache returns 42
+[18:48:15.075] PASS: library: the C.UTF-8 locale is there
+[18:48:15.075] PASS: library: c32rtomb writes U+20AC as E2 82 AC
+[18:48:15.075] PASS: library: mbrtoc32 reads E2 82 AC as U+20AC
+[18:48:15.076] PASS: library: mbrtoc16 gives U+1F600 as D83D, then DE00 with (size_t)-3
+[18:48:15.077] PASS: library: c16rtomb writes D83D DE00 as the four bytes of U+1F600
+[18:48:15.078] PASS: library: mbrtoc8 gives U+20AC as E2, then 82 and AC with (size_t)-3
+[18:48:15.078] PASS: library: c8rtomb holds E2 82 until AC, then writes the three bytes
+[18:48:15.079] PASS: library: c16rtomb refuses a lone low surrogate
+[18:48:15.079] PASS: library: c32rtomb refuses a code point past U+10FFFF
+[18:48:15.080] open: NtCreateFile(game:\xsdk_lib_test) failed: 0xC0000034
+[18:48:15.082] PASS: library: a test directory
+[18:48:15.085] PASS: library: last_write_time sets a time
+[18:48:15.085] PASS: library: last_write_time reads it back within 2 s
+[18:48:15.086] library: fs::space available 414645321728 bytes, statvfs 414645321728
+[18:48:15.086] PASS: library: fs::space has what statvfs has
+[18:48:15.088] open: NtCreateFile(game:\xsdk_lib_test) failed: 0xC0000034
+[18:48:15.094] library: create_symlink 134, create_hard_link 134, read_symlink 22, thrown 1, links 1
+[18:48:15.094] PASS: library: links are refused with ENOTSUP, a file has one and reads as none
+[18:48:15.095] library: permissions: write bit removed 1, added 0, mode 666
+[18:48:15.095] PASS: library: permissions keeps the write bit and refuses to drop it with EPERM
+[18:48:15.097] library: temp_directory_path hdd:/.xsdk_tmp/58534456: Success
+[18:48:15.097] PASS: library: temp_directory_path is hdd:'s folder named by the title ID
+[18:48:15.102] PASS: library: temp_directory_path makes its folder when asked, and takes a file
+[18:48:15.130] library: Europe/Berlin doesn't keep its rule
+[18:48:15.130] library: 44 of 45 zones keep their rule
+[18:48:15.131] FAIL: library: every zone of xsdk's table keeps its rule in libstdc++'s data
+[18:48:15.131] library: a zone named Etc/GMT-1, not Europe/Berlin
+[18:48:15.131] FAIL: library: xsdk names Berlin, US Eastern, an unset console and a rule no zone keeps
+[18:48:15.132] open: NtCreateFile(\etc\timezone) failed: 0xC000003A
+[18:48:15.132] open: NtCreateFile(\var\db\zoneinfo) failed: 0xC000003A
+[18:48:15.132] open: NtCreateFile(\etc\sysconfig\clock) failed: 0xC000003A
+[18:48:15.132] library: current_zone Etc/UTC, 0 s east; localtime 3600 s
+[18:48:15.132] library: current_zone Etc/UTC, 0 s east; localtime 3600 s
+[18:48:15.133] library: current_zone Etc/UTC, 0 s east; localtime 7200 s
+[18:48:15.133] FAIL: library: current_zone is the zone /etc/localtime names, at localtime's offsets
+[18:48:16.762] library_break: 29 passed, 3 failed
+[18:48:16.770] library_break: each variant of the library checks, with its checks broken on purpose
+[18:48:16.770] library_break: 0 as they are                32 passed, 0 failed: none, as wanted
+[18:48:16.770] library_break: 1 library_mutex_leak         31 passed, 1 failed: its checks failed, as wanted
+[18:48:16.770] library_break: 2 library_mutex_race         31 passed, 1 failed: its checks failed, as wanted
+[18:48:16.771] library_break: 3 library_timespec_get_zero  31 passed, 1 failed: its checks failed, as wanted
+[18:48:16.771] library_break: 4 library_uchar_nolow        31 passed, 1 failed: its checks failed, as wanted
+[18:48:16.771] library_break: 5 library_record_forms       31 passed, 1 failed: its checks failed, as wanted
+[18:48:16.772] library_break: 6 library_filesystem         29 passed, 3 failed: its checks failed, as wanted
+[18:48:16.772] library_break: 7 library_zones              29 passed, 3 failed: its checks failed, as wanted
+[18:48:16.772] library_break: 0 of 8 variants not as wanted
+[18:48:16.774] exit: status 0, launching launch:\xbstore.xex

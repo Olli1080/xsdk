@@ -127,7 +127,8 @@ or broken:
    of one IANA zone per distinct pair of bias and change rules, a fixed `Etc/GMT±n` where none matches (decision 5; F1).
    Built on 2026-12-07 (src/zone.c, 45 zones, each held against tzdata on the PC and by a check). On the console the
    same day, `current_zone()` gave `Europe/Berlin` with Berlin set and `Etc/UTC` with none, at newlib's time. Not run
-   with US Eastern, whose values milestone 54 read; the checks and their break have not run on the console.
+   with US Eastern, whose values milestone 54 read. The three checks passed with Berlin set, 45 of 45 zones keeping
+   their rule, and their break failed all three.
 6. **Names, files and lines in `std::stacktrace`, as a build option** (`XSDK_STACKTRACE`, decision 6): first
    `-lstdc++exp` in the Makefile and `cmake/xsdk.cmake`, and a console run of what `current()` and `description()` return
    as they are (F19). Then `off` (the default) leaves a title as it is today: addresses and an empty `description()`, with

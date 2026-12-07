@@ -673,3 +673,10 @@ and 2026-10-31:
 A port supplies what it needs of the last list itself, on the calls above, or leaves it out; one that supplied a call
 xsdk has since gained drops its own, or the link finds the name twice. Shared libraries don't exist: everything links
 into the one `.xex` (cmake/xsdk.cmake builds static libraries).
+
+`std::stacktrace::current()` gives addresses, and `description()`, `source_file()` and `source_line()` are empty.
+Built with `XSDK_STACKTRACE=elf` (`make XSDK_STACKTRACE=elf`, or `-DXSDK_STACKTRACE=elf` to CMake), they read the
+title's `.elf`, which has to sit beside the `.xex` under the same name: `xsdk_add_xex` puts it there. File and line
+need the title built with `-g`. The first name takes 0.5 to 0.8 s and keeps 2.6 MB of heap for an 11.7 MB `.elf`, later
+ones under 0.1 ms
+(results/2026-12-07-milestone-79-library-checks/stacktrace-3-first-name-time-and-heap.log).

@@ -71,5 +71,11 @@ as month.week.weekday-hour; `zone` is `current_zone()`'s name, offset and time, 
 | Log | What it shows |
 |---|---|
 | `time-zone-unset-and-berlin.log` | No zone set: XAM answers 0 with zeros, `current_zone()` is `Etc/UTC`. Berlin set: answers 1 (standard time), bias -60, "WEST" from month 10, week 5, 3:00 and "WEDT", -60, from month 3, week 5, 2:00; `current_zone()` is `Europe/Berlin` at +01:00, and its time is newlib's and the console's |
+| `library_breaks-7-step-5-zone-checks-32-of-32.log` | Unchanged build, Berlin set: 32 of 32. All 45 zones of the table keep their rule in libstdc++'s data, and `current_zone()` has `localtime`'s offsets, +1 h and +2 h |
+| `library_breaks-8-step-5-all-eight-as-wanted.log` | The `library_zones` break fails its three checks (Berlin becomes `Etc/GMT-1`, `current_zone()` UTC), and its table has 0 of 8 variants not as wanted |
 
-The three zone checks of tests/test_cpp_library.cpp and the `library_zones` break have not run on the console.
+## Step 6 through CMake
+
+| Log | What it shows |
+|---|---|
+| `stacktrace-4-built-by-cmake.log` | `make cmake_stacktrace` (tests/cmake_stacktrace, `-DXSDK_STACKTRACE=elf`): every frame of the title has function, file and line, in `main` and in a `std::thread`; the kernel's frame below has none. The first name took 544 ms and left 2.6 MB on the heap |
