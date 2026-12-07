@@ -73,6 +73,15 @@ where the evidence is; docs/HARDWARE.md is cited by section.
 - **Evidence:** "Sleeps, write speeds, and a set-up that wouldn't run from a cached stream"; "SDL's drivers and the
   fixed clocks on the console"; "Fence waits, and drawing after a resolve, milestone 34".
 
+## Threads that don't run in parallel
+
+- **Looks like:** more threads make nothing faster: two busy ones each get about half as far as one alone would, six
+  about a fifth.
+- **Do:** place the threads that should run beside each other, with `xsdk_thread_create_on`, `xsdk_thread_move` or
+  `xsdk_thread_place`. `pthread_create`, `std::thread` and `xsdk_thread_create` start one on its creator's hardware
+  thread, so all of a title's share the main thread's until placed. docs/GUIDE.md, "Threads and where they run".
+- **Evidence:** "Threads on all six hardware threads, milestone 26".
+
 ## Open files and removing or renaming them
 
 - **Looks like:** removing or renaming a file or folder another handle holds open fails, `EBUSY` from the kernel's
@@ -80,12 +89,20 @@ where the evidence is; docs/HARDWARE.md is cited by section.
   dashboard's, or a raw `NtCreateFile` with `FILE_SHARE_READ | FILE_SHARE_WRITE`). A file xsdk opens is shared for
   read, write and delete, so an xsdk title can remove or rename what it has open, and `std::filesystem::remove_all`
   works on nested folders (milestone 79 step 3). Xenia allows all of it whatever the share flags are.
+
+  A delete that does go through leaves the name: the file stays in its folder, listed and openable, until its last
+  handle closes, so a loop that lists a folder and deletes what it finds never ends. xsdk's `unlink` and `unlinkat`
+  move such a file into `.xsdk_trash/` at the root of its drive, where it goes at the last close.
 - **Do:** open with `FILE_SHARE_DELETE` on every handle that may meet a removal, and let both sides share it: the
   delete needs it on the existing handle and on the one that deletes. Otherwise close a file or folder before removing or
-  renaming it.
+  renaming it. A title that deletes with `NtSetInformationFile` itself has to close the file's handles, or move the file
+  away, before the name is gone. `.xsdk_trash/` stays once made, and after a crash or a reset so does what was in it;
+  nothing cleans them up. A move that fails is logged and leaves the file where it was.
 - **Evidence:** results/2026-12-06-milestone-79-step-3-probe/ (the `remove_open` rows on `hdd:` and `usb0:`: a second
   open without delete sharing 0xC0000043; with it, delete and rename go through while both handles are open);
-  "The log, read while it's open, milestone 27"; tests/test_remove_open.c.
+  "The log, read while it's open, milestone 27"; tests/test_remove_open.c. For the name that stays,
+  docs/scope/79-findings.md, F27, and results/2026-12-07-milestone-79-library-checks/ (`cpp_files-1`: 128,000
+  `unlinkat` calls on one file in 5 s; `cpp_files-3`: `remove_all` returns).
 
 ## Absolute POSIX paths
 
@@ -125,6 +142,17 @@ where the evidence is; docs/HARDWARE.md is cited by section.
 - **Looks like:** a 64-bit value comes back with its high word zeroed, about once a millisecond.
 - **Do:** nothing, built with xsdk's GCC, which keeps LR to 32-bit values; assembly mustn't park data in LR.
 - **Evidence:** "The console keeps only LR's low word across an interrupt".
+
+## Record forms on 64-bit values
+
+- **Looks like:** a test of a 64-bit value goes wrong from 2^31 up: a `long long` of 0x90000000 counts as negative and
+  one of 0x100000000 as zero, so `truncate` refused a length of 2.25 GiB with `EINVAL`.
+- **Do:** nothing, built with xsdk's GCC since milestone 79's record-form fix. Rebuild whatever was built before it,
+  libraries and ports included: the ABI didn't change, so the linker takes an old object without a word. Assembly mustn't
+  branch on the CR0 of a record form (`mr.`, `or.`, `add.`, `rldicl.` and the rest) for a 64-bit value, as it comes from
+  the low 32 bits; compare with `cmpdi` or `cmpldi`.
+- **Evidence:** docs/scope/79-findings.md, F26; results/2026-12-07-milestone-79-library-checks/ (`cpp_files-2`: `or.`
+  measured; `library_breaks-5`: the check fails with a record form put back by hand); tests/test_cpp_library.cpp.
 
 ## Stack overflows
 
