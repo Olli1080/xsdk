@@ -1,0 +1,155 @@
+==== 20261207-012341-192.168.1.108.log
+[01:23:41.338] log: game:\probe_thread_local.log
+[01:23:41.339] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:23:41.339] log: also over UDP to 192.168.1.196:7371
+[01:23:41.339] probe_thread_local: [90/96] nothing before / a local std::string, no thread_local / eight threads at once x25
+[01:23:41.339] probe_thread_local: threads done 200 of 200, wrong 0, destructors run 0 of 0
+[01:23:41.339] probe_thread_local: [90/96] ok
+[01:23:41.384] display: 1280x720 scaled to the 1920x1080 output
+[01:23:41.416] display: the line counter reached 720 after 26134 us
+[01:23:41.759] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012341-192.168.1.108-1.log
+[01:23:41.966] log: game:\probe_thread_local.log
+[01:23:41.966] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:23:41.966] log: also over UDP to 192.168.1.196:7371
+[01:23:41.966] probe_thread_local: [91/96] nothing before / thread_local int / eight threads at once x25
+[01:23:41.966] probe_thread_local: threads done 200 of 200, wrong 0, destructors run 0 of 0
+[01:23:41.966] probe_thread_local: [91/96] ok
+[01:23:42.019] display: 1280x720 scaled to the 1920x1080 output
+[01:23:42.049] display: the line counter reached 720 after 25459 us
+[01:23:42.392] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012342-192.168.1.108.log
+[01:23:42.606] log: game:\probe_thread_local.log
+[01:23:42.606] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:23:42.606] log: also over UDP to 192.168.1.196:7371
+[01:23:42.606] probe_thread_local: [92/96] nothing before / thread_local std::string / eight threads at once x25
+==== 20261207-012403-192.168.1.108.log
+[01:24:03.247] log: game:\probe_thread_local.log
+[01:24:03.247] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:24:03.247] log: also over UDP to 192.168.1.196:7371
+[01:24:03.247] probe_thread_local: [92] didn't finish, a crash or a hang: nothing before / thread_local std::string / eight threads at once x25
+[01:24:03.247] probe_thread_local: [93/96] nothing before / namespace-scope thread_local std::string / eight threads at once x25
+==== 20261207-012425-192.168.1.108.log
+[01:24:25.530] log: game:\probe_thread_local.log
+[01:24:25.530] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:24:25.530] log: also over UDP to 192.168.1.196:7371
+[01:24:25.530] probe_thread_local: [93] didn't finish, a crash or a hang: nothing before / namespace-scope thread_local std::string / eight threads at once x25
+[01:24:25.530] probe_thread_local: [94/96] nothing before / thread_local with a destructor / eight threads at once x25
+==== 20261207-012447-192.168.1.108.log
+[01:24:47.285] log: game:\probe_thread_local.log
+[01:24:47.285] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:24:47.285] log: also over UDP to 192.168.1.196:7371
+[01:24:47.285] probe_thread_local: [94] didn't finish, a crash or a hang: nothing before / thread_local with a destructor / eight threads at once x25
+[01:24:47.285] probe_thread_local: [95/96] nothing before / std::call_once on one flag / eight threads at once x25
+[01:24:47.285] probe_thread_local: threads done 200 of 200, wrong 0, destructors run 0 of 0
+[01:24:47.290] probe_thread_local: [95/96] ok
+[01:24:47.337] display: 1280x720 scaled to the 1920x1080 output
+[01:24:47.365] display: the line counter reached 720 after 23124 us
+[01:24:47.759] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012447-192.168.1.108-1.log
+[01:24:47.969] log: game:\probe_thread_local.log
+[01:24:47.969] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:24:47.969] log: also over UDP to 192.168.1.196:7371
+[01:24:47.969] probe_thread_local: [96/96] a pthread key with a destructor made / a pthread key with a destructor / eight threads at once x25
+[01:24:47.969] probe_thread_local: threads done 200 of 200, wrong 0, destructors run 200 of 200
+[01:24:47.969] probe_thread_local: [96/96] ok
+[01:24:48.016] display: 1280x720 scaled to the 1920x1080 output
+[01:24:48.049] display: the line counter reached 720 after 27457 us
+[01:25:00.291] probe_thread_local: [ 1] ok      nothing before / nothing / std::thread, joined
+[01:25:00.298] probe_thread_local: [ 2] ok      nothing before / thread_local int / std::thread, joined
+[01:25:00.299] probe_thread_local: [ 3] ok      nothing before / thread_local std::string / std::thread, joined
+[01:25:00.299] probe_thread_local: [ 4] ok      nothing before / thread_local std::vector / std::thread, joined
+[01:25:00.299] probe_thread_local: [ 5] ok      nothing before / thread_local with a destructor / std::thread, joined
+[01:25:00.299] probe_thread_local: [ 6] ok      nothing before / namespace-scope thread_local std::string / std::thread, joined
+[01:25:00.300] probe_thread_local: [ 7] ok      nothing before / two thread_locals / std::thread, joined
+[01:25:00.300] probe_thread_local: [ 8] ok      nothing before / a local std::string, no thread_local / std::thread, joined
+[01:25:00.300] probe_thread_local: [ 9] ok      nothing before / std::call_once on one flag / std::thread, joined
+[01:25:00.300] probe_thread_local: [10] FAILED  nothing before / a pthread key with a destructor / std::thread, joined
+[01:25:00.301] probe_thread_local: [11] ok      an exception thrown and caught on the main thread / thread_local int / std::thread, joined
+[01:25:00.301] probe_thread_local: [12] ok      an exception thrown and caught on the main thread / thread_local std::string / std::thread, joined
+[01:25:00.301] probe_thread_local: [13] ok      an exception thrown and caught on the main thread / thread_local with a destructor / std::thread, joined
+[01:25:00.302] probe_thread_local: [14] ok      an exception thrown and caught on the main thread / namespace-scope thread_local std::string / std::thread, joined
+[01:25:00.302] probe_thread_local: [15] ok      an exception thrown and caught in a thread / thread_local int / std::thread, joined
+[01:25:00.303] probe_thread_local: [16] ok      an exception thrown and caught in a thread / thread_local std::string / std::thread, joined
+[01:25:00.303] probe_thread_local: [17] ok      an exception thrown and caught in a thread / thread_local with a destructor / std::thread, joined
+[01:25:00.304] probe_thread_local: [18] ok      an exception thrown and caught in a thread / namespace-scope thread_local std::string / std::thread, joined
+[01:25:00.304] probe_thread_local: [19] ok      100 threads made and joined / thread_local int / std::thread, joined
+[01:25:00.305] probe_thread_local: [20] ok      100 threads made and joined / thread_local std::string / std::thread, joined
+[01:25:00.306] probe_thread_local: [21] ok      100 threads made and joined / thread_local with a destructor / std::thread, joined
+[01:25:00.307] probe_thread_local: [22] ok      100 threads made and joined / namespace-scope thread_local std::string / std::thread, joined
+[01:25:00.307] probe_thread_local: [23] ok      every thread-local slot taken and given back / thread_local int / std::thread, joined
+[01:25:00.308] probe_thread_local: [24] ok      every thread-local slot taken and given back / thread_local std::string / std::thread, joined
+[01:25:00.308] probe_thread_local: [25] ok      every thread-local slot taken and given back / thread_local with a destructor / std::thread, joined
+[01:25:00.309] probe_thread_local: [26] ok      every thread-local slot taken and given back / namespace-scope thread_local std::string / std::thread, joined
+[01:25:00.309] probe_thread_local: [27] ok      mallinfo called / thread_local int / std::thread, joined
+[01:25:00.310] probe_thread_local: [28] ok      mallinfo called / thread_local std::string / std::thread, joined
+[01:25:00.310] probe_thread_local: [29] ok      mallinfo called / thread_local with a destructor / std::thread, joined
+[01:25:00.311] probe_thread_local: [30] ok      mallinfo called / namespace-scope thread_local std::string / std::thread, joined
+[01:25:00.312] probe_thread_local: [31] ok      a thread_local int used in two threads / thread_local int / std::thread, joined
+[01:25:00.312] probe_thread_local: [32] ok      a thread_local int used in two threads / thread_local std::string / std::thread, joined
+[01:25:00.313] probe_thread_local: [33] ok      a thread_local int used in two threads / thread_local with a destructor / std::thread, joined
+[01:25:00.314] probe_thread_local: [34] ok      a thread_local int used in two threads / namespace-scope thread_local std::string / std::thread, joined
+[01:25:00.314] probe_thread_local: [35] ok      a thread_local std::string used on the main thread / thread_local int / std::thread, joined
+[01:25:00.315] probe_thread_local: [36] ok      a thread_local std::string used on the main thread / thread_local std::string / std::thread, joined
+[01:25:00.315] probe_thread_local: [37] ok      a thread_local std::string used on the main thread / thread_local with a destructor / std::thread, joined
+[01:25:00.316] probe_thread_local: [38] ok      a thread_local std::string used on the main thread / namespace-scope thread_local std::string / std::thread, joined
+[01:25:00.316] probe_thread_local: [39] ok      a thread ended by pthread_exit with a key destructor / thread_local int / std::thread, joined
+[01:25:00.316] probe_thread_local: [40] ok      a thread ended by pthread_exit with a key destructor / thread_local std::string / std::thread, joined
+[01:25:00.317] probe_thread_local: [41] ok      a thread ended by pthread_exit with a key destructor / thread_local with a destructor / std::thread, joined
+[01:25:00.318] probe_thread_local: [42] ok      a thread ended by pthread_exit with a key destructor / namespace-scope thread_local std::string / std::thread, joined
+[01:25:00.318] probe_thread_local: [43] ok      locks locked and unlocked / thread_local int / std::thread, joined
+[01:25:00.319] probe_thread_local: [44] ok      locks locked and unlocked / thread_local std::string / std::thread, joined
+[01:25:00.320] probe_thread_local: [45] ok      locks locked and unlocked / thread_local with a destructor / std::thread, joined
+[01:25:00.320] probe_thread_local: [46] ok      locks locked and unlocked / namespace-scope thread_local std::string / std::thread, joined
+[01:25:00.321] probe_thread_local: [47] ok      2000 blocks allocated and freed / thread_local int / std::thread, joined
+[01:25:00.321] probe_thread_local: [48] ok      2000 blocks allocated and freed / thread_local std::string / std::thread, joined
+[01:25:00.322] probe_thread_local: [49] ok      2000 blocks allocated and freed / thread_local with a destructor / std::thread, joined
+[01:25:00.322] probe_thread_local: [50] ok      2000 blocks allocated and freed / namespace-scope thread_local std::string / std::thread, joined
+[01:25:00.323] probe_thread_local: [51] ok      the status screen opened and closed / thread_local int / std::thread, joined
+[01:25:00.324] probe_thread_local: [52] ok      the status screen opened and closed / thread_local std::string / std::thread, joined
+[01:25:00.324] probe_thread_local: [53] ok      the status screen opened and closed / thread_local with a destructor / std::thread, joined
+[01:25:00.325] probe_thread_local: [54] ok      the status screen opened and closed / namespace-scope thread_local std::string / std::thread, joined
+[01:25:00.326] probe_thread_local: [55] ok      the status screen open / thread_local int / std::thread, joined
+[01:25:00.326] probe_thread_local: [56] ok      the status screen open / thread_local std::string / std::thread, joined
+[01:25:00.327] probe_thread_local: [57] ok      the status screen open / thread_local with a destructor / std::thread, joined
+[01:25:00.327] probe_thread_local: [58] ok      the status screen open / namespace-scope thread_local std::string / std::thread, joined
+[01:25:00.328] probe_thread_local: [59] ok      the steps library_check runs before it / thread_local int / std::thread, joined
+[01:25:00.328] probe_thread_local: [60] ok      the steps library_check runs before it / thread_local std::string / std::thread, joined
+[01:25:00.329] probe_thread_local: [61] ok      the steps library_check runs before it / thread_local with a destructor / std::thread, joined
+[01:25:00.329] probe_thread_local: [62] ok      the steps library_check runs before it / namespace-scope thread_local std::string / std::thread, joined
+[01:25:00.330] probe_thread_local: [63] ok      a pthread key with a destructor made / thread_local int / std::thread, joined
+[01:25:00.331] probe_thread_local: [64] ok      a pthread key with a destructor made / thread_local std::string / std::thread, joined
+[01:25:00.331] probe_thread_local: [65] ok      a pthread key with a destructor made / thread_local with a destructor / std::thread, joined
+[01:25:00.332] probe_thread_local: [66] ok      a pthread key with a destructor made / namespace-scope thread_local std::string / std::thread, joined
+[01:25:00.333] probe_thread_local: [67] ok      nothing before / thread_local std::string / std::thread, detached
+[01:25:00.334] probe_thread_local: [68] ok      nothing before / thread_local with a destructor / std::thread, detached
+[01:25:00.334] probe_thread_local: [69] ok      nothing before / thread_local std::string / std::async
+[01:25:00.335] probe_thread_local: [70] ok      nothing before / thread_local with a destructor / std::async
+[01:25:00.335] probe_thread_local: [71] ok      nothing before / thread_local std::string / pthread_create
+[01:25:00.336] probe_thread_local: [72] ok      nothing before / thread_local with a destructor / pthread_create
+[01:25:00.336] probe_thread_local: [73] ok      nothing before / thread_local std::string / std::jthread
+[01:25:00.337] probe_thread_local: [74] ok      nothing before / thread_local with a destructor / std::jthread
+[01:25:00.337] probe_thread_local: [75] CRASHED nothing before / thread_local std::string / two threads at once
+[01:25:00.338] probe_thread_local: [76] ok      nothing before / thread_local with a destructor / two threads at once
+[01:25:00.339] probe_thread_local: [77] CRASHED nothing before / thread_local std::string / eight threads at once
+[01:25:00.339] probe_thread_local: [78] CRASHED nothing before / thread_local with a destructor / eight threads at once
+[01:25:00.340] probe_thread_local: [79] ok      nothing before / thread_local std::string / twenty threads in a row
+[01:25:00.341] probe_thread_local: [80] ok      nothing before / thread_local with a destructor / twenty threads in a row
+[01:25:00.341] probe_thread_local: [81] ok      nothing before / nothing / two threads at once x25
+[01:25:00.342] probe_thread_local: [82] ok      nothing before / a local std::string, no thread_local / two threads at once x25
+[01:25:00.342] probe_thread_local: [83] ok      nothing before / thread_local int / two threads at once x25
+[01:25:00.343] probe_thread_local: [84] CRASHED nothing before / thread_local std::string / two threads at once x25
+[01:25:00.343] probe_thread_local: [85] CRASHED nothing before / namespace-scope thread_local std::string / two threads at once x25
+[01:25:00.344] probe_thread_local: [86] CRASHED nothing before / thread_local with a destructor / two threads at once x25
+[01:25:00.344] probe_thread_local: [87] ok      nothing before / std::call_once on one flag / two threads at once x25
+[01:25:00.345] probe_thread_local: [88] ok      a pthread key with a destructor made / a pthread key with a destructor / two threads at once x25
+[01:25:00.346] probe_thread_local: [89] ok      nothing before / nothing / eight threads at once x25
+[01:25:00.346] probe_thread_local: [90] ok      nothing before / a local std::string, no thread_local / eight threads at once x25
+[01:25:00.347] probe_thread_local: [91] ok      nothing before / thread_local int / eight threads at once x25
+[01:25:00.348] probe_thread_local: [92] CRASHED nothing before / thread_local std::string / eight threads at once x25
+[01:25:00.348] probe_thread_local: [93] CRASHED nothing before / namespace-scope thread_local std::string / eight threads at once x25
+[01:25:00.349] probe_thread_local: [94] CRASHED nothing before / thread_local with a destructor / eight threads at once x25
+[01:25:00.349] probe_thread_local: [95] ok      nothing before / std::call_once on one flag / eight threads at once x25
+[01:25:00.350] probe_thread_local: [96] ok      a pthread key with a destructor made / a pthread key with a destructor / eight threads at once x25
+[01:25:00.350] probe_thread_local: 96 permutations: 86 ok, 1 failed, 9 crashed
+[01:25:00.352] exit: status 0, launching launch:\xbstore.xex

@@ -1,0 +1,59 @@
+[00:34:41.213] log: game:\library_check.log
+[00:34:41.213] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\library\library_check.xex
+[00:34:41.213] log: also over UDP to 192.168.1.196:7371
+[00:34:41.213] library_check: the C++ library checks of milestone 79
+[00:34:43.195] PASS: library: two readers hold a shared_mutex at once
+[00:34:43.204] PASS: library: a writer holds a shared_mutex alone, readers never beside it
+[00:34:43.204] PASS: library: shared_mutex try_lock fails while a reader holds it
+[00:34:43.256] library: timed_mutex::try_lock_for(50 ms) gave 0 after 51.55 ms
+[00:34:43.262] PASS: library: timed_mutex::try_lock_for times out within 2 ms before and 10 ms after its limit
+[00:34:43.288] library: timed_mutex::try_lock_until(+30 ms) gave 0 after 31.47 ms
+[00:34:43.288] PASS: library: timed_mutex::try_lock_until times out within 2 ms before and 10 ms after its limit
+[00:34:43.321] PASS: library: timed_mutex::try_lock_for takes the lock a release inside its limit leaves
+[00:34:43.365] PASS: library: recursive_timed_mutex holds across two locks and frees after two unlocks
+[00:34:43.366] PASS: library: a barrier of six threads holds each phase until all arrive, and completes it once
+[00:34:43.366] PASS: library: a latch of six opens once all have counted down
+[00:34:43.396] PASS: library: counting_semaphore::try_acquire_for times out when empty, near its limit
+[00:34:43.397] PASS: library: counting_semaphore::release(6) lets six threads through, and no more
+[00:34:43.400] PASS: library: binary_semaphore passes 1,000 rounds between two threads
+[00:34:43.413] PASS: library: osyncstream's lines from six threads never interleave
+[00:34:43.414] library: heap in use 14152 -> 14264 around a synchronized_pool_resource
+[00:34:43.414] PASS: library: six threads draw from a synchronized_pool_resource, each sum right
+[00:34:43.414] FAIL: library: a synchronized_pool_resource gives its heap back when it goes
+[00:34:43.415] library: random_device gave 1000 distinct values in 1,000 draws
+[00:34:43.416] PASS: library: 1,000 random_device draws are not all equal
+[00:34:43.416] PASS: library: 1,000 random_device draws hold at least 900 distinct values
+[00:34:43.433] library: charconv round trips wrong: 0 doubles, 0 floats of 10,000
+[00:34:43.433] PASS: library: to_chars then from_chars gives back 10,000 doubles exactly
+[00:34:43.433] PASS: library: to_chars then from_chars gives back 10,000 floats exactly
+[00:34:43.433] PASS: library: to_chars gives the shortest form: 0.1, 100, 1e+21, 5e-324 and 1.5
+[00:34:43.434] PASS: library: to_chars of 0.1f is "0.1"
+[00:34:43.434] PASS: library: a long double round-trips through to_chars and from_chars
+[00:34:43.436] PASS: library: 2,000 integers round-trip through to_chars and from_chars in bases 2 to 36
+[00:34:43.436] PASS: library: from_chars gives result_out_of_range and invalid_argument where the standard has them
+[00:34:43.437] PASS: library: sort, reduce, for_each and transform_reduce under execution::par give the right answers
+[00:34:43.437] PASS: library: optional, variant and any hold and give back what they were given
+[00:34:43.437] PASS: library: span's subspan is the two values in the middle
+[00:34:43.437] PASS: library: expected carries a value and an error through and_then
+[00:34:43.438] PASS: library: flat_map keeps its keys sorted and finds them
+[00:34:43.438] PASS: library: bit's popcount, countl_zero, byteswap, bit_cast and rotl are right
+[00:34:43.438] PASS: library: ranges' iota, filter, transform and to<vector> give ten squares
+[00:34:43.438] PASS: library: std::generator yields the first ten Fibonacci numbers, which sum to 88
+[00:34:43.439] PASS: library: move_only_function calls a lambda that owns a unique_ptr
+[00:34:43.439] PASS: library: out_ptr hands a C function's pointer to a unique_ptr
+[00:34:43.439] PASS: library: ispanstream reads two integers from a span
+[00:34:43.439] PASS: library: atomic_ref and atomic<shared_ptr> store and load
+[00:34:43.440] PASS: library: source_location names its line and its function
+[00:34:43.442] PASS: library: uncaught_exceptions is 1 in a destructor while one unwinds
+[00:34:43.443] PASS: library: new gives an over-aligned type 256 bytes and an aligned_val_t of 512 its alignment
+[00:34:43.445] PASS: library: the special maths functions beta, riemann_zeta, legendre and comp_ellint_1 are right
+[00:34:43.446] PASS: library: format prints a vector as a range
+[00:34:43.446] open: NtCreateFile(game:\xsdk_stdlib_test) failed: 0xC0000034
+[00:34:43.447] PASS: library: a test directory
+[00:34:43.448] PASS: library: std::print and println write to a FILE*
+[00:34:43.449] PASS: library: the calendar knows 2024-02-29 is a Thursday, and 2026-02-29 isn't a date
+[00:34:43.474] PASS: library: Europe/Berlin is +2 h in summer and +1 h in winter
+[00:34:43.475] PASS: library: a zoned_time shows 12:00 UTC in July as 14:00 in Berlin
+[00:34:43.475] PASS: library: utc_clock counts the leap second at the end of 2016: that day lasts 86,401 s
+[00:34:43.475] library_check: 46 passed, 1 failed
+[00:34:43.476] exit: status 0, launching launch:\xbstore.xex

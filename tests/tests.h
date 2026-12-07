@@ -91,6 +91,8 @@ void test_cpp_chrono(void);
 void test_cpp_filesystem(void);
 // What milestone 79's second ABI changed: the mutex, off_t, libstdc++'s names, __clear_cache, <cuchar>.
 void test_cpp_library(void);
+// Milestone 79's library features that need the platform: threads, charconv, random_device, time zones and more.
+void test_cpp_stdlib(void);
 void test_cpp_format(void);
 
 // The command processor (milestone 4).

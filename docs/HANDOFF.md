@@ -87,10 +87,31 @@ without being asked. The xsdk commits of this work, oldest first: `28ef67f` prop
   5 of 5; `launch_from_store` started from the XbStore client's Start button returns to the client.
 - **exFAT stick, no driver loaded:** `\Device\Mass0\` opens with 0xC000014F (`STATUS_UNRECOGNIZED_VOLUME`), mapped to `EIO`.
 
+**Run on the owner's RGH console (2026-12-07), through the XbStore client's tests screen (R3, then A):** logs in
+[results/2026-12-07-milestone-79-library-checks/](../results/2026-12-07-milestone-79-library-checks/); how a test goes from
+this checkout to the console is the `console-test-cycle` skill and `tools/publish-tests.ps1`.
+
+- **`library_check`** (`tests/library_check.cpp`, `tests/test_cpp_stdlib.cpp`; about a minute): 68 passed, 0 failed.
+  Shared and timed mutexes, barrier, latch and semaphores, `osyncstream`, a pool resource, each primitive leaving the
+  heap whole, `random_device`, `charconv`, execution policies, header-only features, `print`, time zones and the
+  leap second, and the new step "async, futures and call_once" and "thread_local objects in threads that end together".
+  Its history is findings F23 (a `shared_mutex` leaked 112 bytes), F24 (`std::async` hung) and F25 (crashes of
+  `thread_local` objects with destructors in threads that end together).
+- **`probe_thread_local`** (`tests/probe_thread_local.cpp`): 96 permutations of what ran before, what a thread does
+  and how it is made, each in a process of its own, a state file `hdd:/probe_thread_local.state` between them; a crash
+  ends one process and the next start marks it "crashed". Last run: 96 of 96, no crash, no hang. Start it again after a
+  crash; it carries on.
+- **`xsdk_test`: 776 passed, 0 failed** (`xsdk_test-776-passed-0-failed.log`), before the rwlock, `pthread_once` and key
+  order changes and before the `async` and `thread_local` checks went into it. **It has not run since.** Run it once
+  before any commit that calls milestone 79's library work done.
+- **The on-screen status** (`tests/status_screen.c`): `xsdk_test`, `library_check` and `probe_cpp_files` draw their
+  group, a bar, the counts and the failures at 720p, so a title that waits doesn't look hung. The owner saw it; size,
+  placement and colours are theirs to say.
+
 **Left for the console:** a FATX stick (the console now formats USB as FAT32, so it needs an older stick or a formatter
 that the owner runs; none exists in the tools), exFAT with milestone 77's driver loaded, a file another title or the
-dashboard holds open, `remove_all` with a file still open in the tree, `std::fstream` and `fs::file_size` past 2 GiB, the
-five optional `breaks/xsdk_test_library_*.xex` (each should fail only its own check; `library_noflush` is no sure failure).
+dashboard holds open, `remove_all` with a file still open in the tree and `std::fstream` and `fs::file_size` past 2 GiB (both are
+`probe_cpp_files`, test id `cpp_files`, written and published, **not yet run**), the five optional `breaks/xsdk_test_library_*.xex` (each should fail only its own check; `library_noflush` is no sure failure).
 
 **Before `TODO.md`, `docs/GUIDE.md` and `docs/PARITY.md` change** ("Mutexes holding their critical section",
 "`__builtin___clear_cache`...do nothing"): 79's "Done when" asks for every item to work on the console. Step 2's items now
@@ -115,6 +136,7 @@ SDL3 and the rest, in their own repositories); the linker refuses an old object 
 | 1. The inventory | **Done on the PC**: 71 cases, 61 compile, 59 link (`results/2026-12-06-milestone-79-step-1/`) |
 | 2. The rebuild | **Done, and run on the console** (2026-12-06): [results/2026-12-06-milestone-79-step-2/](../results/2026-12-06-milestone-79-step-2/); inventory now 66 compile, 64 link; 59 titles build; five break patches build. Console: F3, F4, F5, F10, F17, F20 have their console state in [79-findings.md](scope/79-findings.md); F21 (multibyte) and F22 (`fgetpos`) were found there and fixed |
 | 3. `remove_all` and `FILE_SHARE_DELETE` | **Done on `hdd:` and a FAT32 stick**: [results/2026-12-06-milestone-79-step-3-probe/](../results/2026-12-06-milestone-79-step-3-probe/); a FATX stick and exFAT left (section 4) |
+| Library checks (`<shared_mutex>`, timed mutexes, `std::async`, `<barrier>`, `<latch>`, `<semaphore>`, pool resources, `<charconv>`, execution policies, `<print>`, time zones) | **`library_check` 68 of 68 on the console** (2026-12-07); the plan's "done when" also lists `xsdk_test` and `probe_cpp_files` on the console |
 | 4. The rest of `std::filesystem` | Not started (`space`, `resize_file` past 4 GiB, permissions, links as `ENOTSUP`, `TMPDIR` on `hdd:` per title ID) |
 | 5. Time zones | Not started (`current_zone()` through a synthetic `readlink("/etc/localtime")` and a rule table) |
 | 6. `XSDK_STACKTRACE=off\|elf` | Not started; first `-lstdc++exp` and a console run of `current()` and `description()` (F19) |
@@ -148,6 +170,13 @@ beyond "C" and "C.UTF-8", parallel execution policies, `uselocale` and `strerror
 - **`std::mutex`** has no destructor with a static initializer; before this milestone each locked mutex leaked 28
   bytes. After it, a zeroed 32-byte `pthread_mutex_t` is an unlocked mutex and the critical section is set up on first
   use, race-free through a three-state word (`src/pthread.c`).
+- **Three `pthread.c` bugs the C++ library found (F23 to F25):** the rwlock allocated what a `shared_mutex` never frees
+  (now it holds its state, 128 bytes); `pthread_once` held one lock for all onces, which hung `std::async` (now a state per
+  once); key destructors ran oldest first, which broke emulated `thread_local` (now newest first). A test that shows the
+  last one needs two threads ending together, as one thread hides it.
+- **`probe_thread_local` is the model for a crash that depends on state:** one permutation per process, a state file, and
+  the next start marks the crash. Add to its tables (`SETUPS`, `ACTIONS`, `permutations()`); the numbers of the first 96
+  stay as they are.
 - **Xenia** cannot judge most of this: it ignores share access, its `icbi` is a no-op, it has no real
   `statvfs`. Console results beat Xenia results (CLAUDE.md lists the known differences).
 

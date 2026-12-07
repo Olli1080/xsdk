@@ -1,0 +1,1091 @@
+==== 20261207-012815-192.168.1.108.log
+[01:28:15.627] log: game:\probe_thread_local.log
+[01:28:15.628] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:15.628] log: also over UDP to 192.168.1.196:7371
+[01:28:15.628] open: NtCreateFile(\Device\Harddisk0\Partition1\probe_thread_local.state) failed: 0xC0000034
+[01:28:15.628] probe_thread_local: 96 permutations, each in a process of its own
+[01:28:15.628] probe_thread_local: [1/96] nothing before / nothing / std::thread, joined
+[01:28:15.628] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:15.633] probe_thread_local: [1/96] ok
+[01:28:15.677] display: 1280x720 scaled to the 1920x1080 output
+[01:28:15.714] display: the line counter reached 720 after 31688 us
+[01:28:15.939] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012816-192.168.1.108.log
+[01:28:16.142] log: game:\probe_thread_local.log
+[01:28:16.142] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:16.142] log: also over UDP to 192.168.1.196:7371
+[01:28:16.142] probe_thread_local: [2/96] nothing before / thread_local int / std::thread, joined
+[01:28:16.142] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:16.142] probe_thread_local: [2/96] ok
+[01:28:16.189] display: 1280x720 scaled to the 1920x1080 output
+[01:28:16.214] display: the line counter reached 720 after 19679 us
+[01:28:16.439] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012816-192.168.1.108-1.log
+[01:28:16.652] log: game:\probe_thread_local.log
+[01:28:16.652] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:16.652] log: also over UDP to 192.168.1.196:7371
+[01:28:16.652] probe_thread_local: [3/96] nothing before / thread_local std::string / std::thread, joined
+[01:28:16.652] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:16.652] probe_thread_local: [3/96] ok
+[01:28:16.706] display: 1280x720 scaled to the 1920x1080 output
+[01:28:16.731] display: the line counter reached 720 after 19338 us
+[01:28:16.957] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012817-192.168.1.108.log
+[01:28:17.175] log: game:\probe_thread_local.log
+[01:28:17.175] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:17.175] log: also over UDP to 192.168.1.196:7371
+[01:28:17.175] probe_thread_local: [4/96] nothing before / thread_local std::vector / std::thread, joined
+[01:28:17.175] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:17.175] probe_thread_local: [4/96] ok
+[01:28:17.222] display: 1280x720 scaled to the 1920x1080 output
+[01:28:17.247] display: the line counter reached 720 after 20016 us
+[01:28:17.474] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012817-192.168.1.108-1.log
+[01:28:17.689] log: game:\probe_thread_local.log
+[01:28:17.689] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:17.689] log: also over UDP to 192.168.1.196:7371
+[01:28:17.689] probe_thread_local: [5/96] nothing before / thread_local with a destructor / std::thread, joined
+[01:28:17.689] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:17.689] probe_thread_local: [5/96] ok
+[01:28:17.739] display: 1280x720 scaled to the 1920x1080 output
+[01:28:17.764] display: the line counter reached 720 after 19681 us
+[01:28:17.989] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012818-192.168.1.108.log
+[01:28:18.219] log: game:\probe_thread_local.log
+[01:28:18.219] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:18.219] log: also over UDP to 192.168.1.196:7371
+[01:28:18.219] probe_thread_local: [6/96] nothing before / namespace-scope thread_local std::string / std::thread, joined
+[01:28:18.219] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:18.219] probe_thread_local: [6/96] ok
+[01:28:18.260] display: 1280x720 scaled to the 1920x1080 output
+[01:28:18.298] display: the line counter reached 720 after 32006 us
+[01:28:18.524] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012818-192.168.1.108-1.log
+[01:28:18.737] log: game:\probe_thread_local.log
+[01:28:18.737] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:18.737] log: also over UDP to 192.168.1.196:7371
+[01:28:18.737] probe_thread_local: [7/96] nothing before / two thread_locals / std::thread, joined
+[01:28:18.737] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:18.737] probe_thread_local: [7/96] ok
+[01:28:18.789] display: 1280x720 scaled to the 1920x1080 output
+[01:28:18.814] display: the line counter reached 720 after 19677 us
+[01:28:19.039] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012819-192.168.1.108.log
+[01:28:19.264] log: game:\probe_thread_local.log
+[01:28:19.264] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:19.264] log: also over UDP to 192.168.1.196:7371
+[01:28:19.264] probe_thread_local: [8/96] nothing before / a local std::string, no thread_local / std::thread, joined
+[01:28:19.264] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:19.264] probe_thread_local: [8/96] ok
+[01:28:19.307] display: 1280x720 scaled to the 1920x1080 output
+[01:28:19.331] display: the line counter reached 720 after 18353 us
+[01:28:19.557] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012819-192.168.1.108-1.log
+[01:28:19.780] log: game:\probe_thread_local.log
+[01:28:19.780] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:19.780] log: also over UDP to 192.168.1.196:7371
+[01:28:19.780] probe_thread_local: [9/96] nothing before / std::call_once on one flag / std::thread, joined
+[01:28:19.780] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:19.780] probe_thread_local: [9/96] ok
+[01:28:19.824] display: 1280x720 scaled to the 1920x1080 output
+[01:28:19.847] display: the line counter reached 720 after 18021 us
+[01:28:20.074] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012820-192.168.1.108.log
+[01:28:20.294] log: game:\probe_thread_local.log
+[01:28:20.294] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:20.294] log: also over UDP to 192.168.1.196:7371
+[01:28:20.294] probe_thread_local: [10/96] nothing before / a pthread key with a destructor / std::thread, joined
+[01:28:21.457] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 1
+[01:28:21.457] probe_thread_local: [10/96] FAILED
+[01:28:21.517] display: 1280x720 scaled to the 1920x1080 output
+[01:28:21.547] display: the line counter reached 720 after 25013 us
+[01:28:21.790] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012822-192.168.1.108.log
+[01:28:22.016] log: game:\probe_thread_local.log
+[01:28:22.016] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:22.016] log: also over UDP to 192.168.1.196:7371
+[01:28:22.016] probe_thread_local: [11/96] an exception thrown and caught on the main thread / thread_local int / std::thread, joined
+[01:28:22.016] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:22.016] probe_thread_local: [11/96] ok
+[01:28:22.059] display: 1280x720 scaled to the 1920x1080 output
+[01:28:22.081] display: the line counter reached 720 after 16355 us
+[01:28:22.323] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012822-192.168.1.108-1.log
+[01:28:22.546] log: game:\probe_thread_local.log
+[01:28:22.546] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:22.546] log: also over UDP to 192.168.1.196:7371
+[01:28:22.546] probe_thread_local: [12/96] an exception thrown and caught on the main thread / thread_local std::string / std::thread, joined
+[01:28:22.546] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:22.546] probe_thread_local: [12/96] ok
+[01:28:22.591] display: 1280x720 scaled to the 1920x1080 output
+[01:28:22.614] display: the line counter reached 720 after 17685 us
+[01:28:22.857] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012823-192.168.1.108.log
+[01:28:23.072] log: game:\probe_thread_local.log
+[01:28:23.072] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:23.073] log: also over UDP to 192.168.1.196:7371
+[01:28:23.073] probe_thread_local: [13/96] an exception thrown and caught on the main thread / thread_local with a destructor / std::thread, joined
+[01:28:23.073] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:23.073] probe_thread_local: [13/96] ok
+[01:28:23.126] display: 1280x720 scaled to the 1920x1080 output
+[01:28:23.147] display: the line counter reached 720 after 16010 us
+[01:28:23.390] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012823-192.168.1.108-1.log
+[01:28:23.607] log: game:\probe_thread_local.log
+[01:28:23.607] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:23.607] log: also over UDP to 192.168.1.196:7371
+[01:28:23.607] probe_thread_local: [14/96] an exception thrown and caught on the main thread / namespace-scope thread_local std::string / std::thread, joined
+[01:28:23.607] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:23.607] probe_thread_local: [14/96] ok
+[01:28:23.660] display: 1280x720 scaled to the 1920x1080 output
+[01:28:23.697] display: the line counter reached 720 after 32023 us
+[01:28:23.940] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012824-192.168.1.108.log
+[01:28:24.159] log: game:\probe_thread_local.log
+[01:28:24.159] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:24.159] log: also over UDP to 192.168.1.196:7371
+[01:28:24.159] probe_thread_local: [15/96] an exception thrown and caught in a thread / thread_local int / std::thread, joined
+[01:28:24.159] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:24.159] probe_thread_local: [15/96] ok
+[01:28:24.210] display: 1280x720 scaled to the 1920x1080 output
+[01:28:24.247] display: the line counter reached 720 after 32021 us
+[01:28:24.490] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012824-192.168.1.108-1.log
+[01:28:24.710] log: game:\probe_thread_local.log
+[01:28:24.710] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:24.710] log: also over UDP to 192.168.1.196:7371
+[01:28:24.710] probe_thread_local: [16/96] an exception thrown and caught in a thread / thread_local std::string / std::thread, joined
+[01:28:24.710] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:24.710] probe_thread_local: [16/96] ok
+[01:28:24.760] display: 1280x720 scaled to the 1920x1080 output
+[01:28:24.797] display: the line counter reached 720 after 32014 us
+[01:28:25.040] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012825-192.168.1.108.log
+[01:28:25.262] log: game:\probe_thread_local.log
+[01:28:25.263] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:25.263] log: also over UDP to 192.168.1.196:7371
+[01:28:25.263] probe_thread_local: [17/96] an exception thrown and caught in a thread / thread_local with a destructor / std::thread, joined
+[01:28:25.263] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:25.263] probe_thread_local: [17/96] ok
+[01:28:25.310] display: 1280x720 scaled to the 1920x1080 output
+[01:28:25.347] display: the line counter reached 720 after 32019 us
+[01:28:25.590] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012825-192.168.1.108-1.log
+[01:28:25.810] log: game:\probe_thread_local.log
+[01:28:25.810] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:25.810] log: also over UDP to 192.168.1.196:7371
+[01:28:25.810] probe_thread_local: [18/96] an exception thrown and caught in a thread / namespace-scope thread_local std::string / std::thread, joined
+[01:28:25.810] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:25.810] probe_thread_local: [18/96] ok
+[01:28:25.860] display: 1280x720 scaled to the 1920x1080 output
+[01:28:25.897] display: the line counter reached 720 after 32018 us
+[01:28:26.140] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012826-192.168.1.108.log
+[01:28:26.371] log: game:\probe_thread_local.log
+[01:28:26.372] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:26.372] log: also over UDP to 192.168.1.196:7371
+[01:28:26.372] probe_thread_local: [19/96] 100 threads made and joined / thread_local int / std::thread, joined
+[01:28:26.372] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:26.372] probe_thread_local: [19/96] ok
+[01:28:26.415] display: 1280x720 scaled to the 1920x1080 output
+[01:28:26.447] display: the line counter reached 720 after 27000 us
+[01:28:26.690] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012826-192.168.1.108-1.log
+[01:28:26.918] log: game:\probe_thread_local.log
+[01:28:26.918] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:26.918] log: also over UDP to 192.168.1.196:7371
+[01:28:26.918] probe_thread_local: [20/96] 100 threads made and joined / thread_local std::string / std::thread, joined
+[01:28:26.918] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:26.918] probe_thread_local: [20/96] ok
+[01:28:26.967] display: 1280x720 scaled to the 1920x1080 output
+[01:28:26.997] display: the line counter reached 720 after 25008 us
+[01:28:27.240] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012827-192.168.1.108.log
+[01:28:27.460] log: game:\probe_thread_local.log
+[01:28:27.460] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:27.460] log: also over UDP to 192.168.1.196:7371
+[01:28:27.460] probe_thread_local: [21/96] 100 threads made and joined / thread_local with a destructor / std::thread, joined
+[01:28:27.460] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:27.460] probe_thread_local: [21/96] ok
+[01:28:27.517] display: 1280x720 scaled to the 1920x1080 output
+[01:28:27.547] display: the line counter reached 720 after 25001 us
+[01:28:27.790] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012828-192.168.1.108.log
+[01:28:28.008] log: game:\probe_thread_local.log
+[01:28:28.008] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:28.008] log: also over UDP to 192.168.1.196:7371
+[01:28:28.008] probe_thread_local: [22/96] 100 threads made and joined / namespace-scope thread_local std::string / std::thread, joined
+[01:28:28.008] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:28.008] probe_thread_local: [22/96] ok
+[01:28:28.066] display: 1280x720 scaled to the 1920x1080 output
+[01:28:28.097] display: the line counter reached 720 after 25998 us
+[01:28:28.340] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012828-192.168.1.108-1.log
+[01:28:28.561] log: game:\probe_thread_local.log
+[01:28:28.561] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:28.561] log: also over UDP to 192.168.1.196:7371
+[01:28:28.561] probe_thread_local: [23/96] every thread-local slot taken and given back / thread_local int / std::thread, joined
+[01:28:28.561] probe_thread_local: 61 thread-local slots were free
+[01:28:28.561] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:28.561] probe_thread_local: [23/96] ok
+[01:28:28.612] display: 1280x720 scaled to the 1920x1080 output
+[01:28:28.647] display: the line counter reached 720 after 30000 us
+[01:28:28.890] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012829-192.168.1.108.log
+[01:28:29.111] log: game:\probe_thread_local.log
+[01:28:29.111] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:29.111] log: also over UDP to 192.168.1.196:7371
+[01:28:29.112] probe_thread_local: [24/96] every thread-local slot taken and given back / thread_local std::string / std::thread, joined
+[01:28:29.112] probe_thread_local: 61 thread-local slots were free
+[01:28:29.112] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:29.112] probe_thread_local: [24/96] ok
+[01:28:29.162] display: 1280x720 scaled to the 1920x1080 output
+[01:28:29.197] display: the line counter reached 720 after 30007 us
+[01:28:29.440] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012829-192.168.1.108-1.log
+[01:28:29.660] log: game:\probe_thread_local.log
+[01:28:29.660] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:29.660] log: also over UDP to 192.168.1.196:7371
+[01:28:29.660] probe_thread_local: [25/96] every thread-local slot taken and given back / thread_local with a destructor / std::thread, joined
+[01:28:29.660] probe_thread_local: 61 thread-local slots were free
+[01:28:29.660] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:29.660] probe_thread_local: [25/96] ok
+[01:28:29.712] display: 1280x720 scaled to the 1920x1080 output
+[01:28:29.747] display: the line counter reached 720 after 30004 us
+[01:28:29.990] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012830-192.168.1.108.log
+[01:28:30.219] log: game:\probe_thread_local.log
+[01:28:30.219] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:30.219] log: also over UDP to 192.168.1.196:7371
+[01:28:30.220] probe_thread_local: [26/96] every thread-local slot taken and given back / namespace-scope thread_local std::string / std::thread, joined
+[01:28:30.220] probe_thread_local: 61 thread-local slots were free
+[01:28:30.220] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:30.220] probe_thread_local: [26/96] ok
+[01:28:30.262] display: 1280x720 scaled to the 1920x1080 output
+[01:28:30.297] display: the line counter reached 720 after 30005 us
+[01:28:30.540] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012830-192.168.1.108-1.log
+[01:28:30.757] log: game:\probe_thread_local.log
+[01:28:30.757] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:30.757] log: also over UDP to 192.168.1.196:7371
+[01:28:30.757] probe_thread_local: [27/96] mallinfo called / thread_local int / std::thread, joined
+[01:28:30.757] probe_thread_local: heap in use 15576
+[01:28:30.757] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:30.757] probe_thread_local: [27/96] ok
+[01:28:30.812] display: 1280x720 scaled to the 1920x1080 output
+[01:28:30.847] display: the line counter reached 720 after 30006 us
+[01:28:31.090] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012831-192.168.1.108.log
+[01:28:31.312] log: game:\probe_thread_local.log
+[01:28:31.312] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:31.312] log: also over UDP to 192.168.1.196:7371
+[01:28:31.312] probe_thread_local: [28/96] mallinfo called / thread_local std::string / std::thread, joined
+[01:28:31.312] probe_thread_local: heap in use 15576
+[01:28:31.312] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:31.312] probe_thread_local: [28/96] ok
+[01:28:31.362] display: 1280x720 scaled to the 1920x1080 output
+[01:28:31.397] display: the line counter reached 720 after 30011 us
+[01:28:31.640] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012831-192.168.1.108-1.log
+[01:28:31.856] log: game:\probe_thread_local.log
+[01:28:31.856] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:31.856] log: also over UDP to 192.168.1.196:7371
+[01:28:31.856] probe_thread_local: [29/96] mallinfo called / thread_local with a destructor / std::thread, joined
+[01:28:31.856] probe_thread_local: heap in use 15576
+[01:28:31.856] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:31.856] probe_thread_local: [29/96] ok
+[01:28:31.912] display: 1280x720 scaled to the 1920x1080 output
+[01:28:31.947] display: the line counter reached 720 after 29995 us
+[01:28:32.189] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012832-192.168.1.108.log
+[01:28:32.431] log: game:\probe_thread_local.log
+[01:28:32.431] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:32.432] log: also over UDP to 192.168.1.196:7371
+[01:28:32.432] probe_thread_local: [30/96] mallinfo called / namespace-scope thread_local std::string / std::thread, joined
+[01:28:32.432] probe_thread_local: heap in use 15576
+[01:28:32.432] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:32.432] probe_thread_local: [30/96] ok
+[01:28:32.462] display: 1280x720 scaled to the 1920x1080 output
+[01:28:32.497] display: the line counter reached 720 after 30023 us
+[01:28:32.740] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012832-192.168.1.108-1.log
+[01:28:32.964] log: game:\probe_thread_local.log
+[01:28:32.964] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:32.964] log: also over UDP to 192.168.1.196:7371
+[01:28:32.964] probe_thread_local: [31/96] a thread_local int used in two threads / thread_local int / std::thread, joined
+[01:28:32.964] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:32.964] probe_thread_local: [31/96] ok
+[01:28:33.012] display: 1280x720 scaled to the 1920x1080 output
+[01:28:33.047] display: the line counter reached 720 after 30013 us
+[01:28:33.290] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012833-192.168.1.108.log
+[01:28:33.520] log: game:\probe_thread_local.log
+[01:28:33.520] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:33.520] log: also over UDP to 192.168.1.196:7371
+[01:28:33.520] probe_thread_local: [32/96] a thread_local int used in two threads / thread_local std::string / std::thread, joined
+[01:28:33.520] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:33.520] probe_thread_local: [32/96] ok
+[01:28:33.562] display: 1280x720 scaled to the 1920x1080 output
+[01:28:33.597] display: the line counter reached 720 after 30008 us
+[01:28:33.840] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012834-192.168.1.108.log
+[01:28:34.062] log: game:\probe_thread_local.log
+[01:28:34.062] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:34.062] log: also over UDP to 192.168.1.196:7371
+[01:28:34.062] probe_thread_local: [33/96] a thread_local int used in two threads / thread_local with a destructor / std::thread, joined
+[01:28:34.062] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:34.062] probe_thread_local: [33/96] ok
+[01:28:34.112] display: 1280x720 scaled to the 1920x1080 output
+[01:28:34.147] display: the line counter reached 720 after 29999 us
+[01:28:34.390] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012834-192.168.1.108-1.log
+[01:28:34.628] log: game:\probe_thread_local.log
+[01:28:34.628] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:34.628] log: also over UDP to 192.168.1.196:7371
+[01:28:34.628] probe_thread_local: [34/96] a thread_local int used in two threads / namespace-scope thread_local std::string / std::thread, joined
+[01:28:34.628] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:34.628] probe_thread_local: [34/96] ok
+[01:28:34.661] display: 1280x720 scaled to the 1920x1080 output
+[01:28:34.697] display: the line counter reached 720 after 30011 us
+[01:28:34.940] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012835-192.168.1.108.log
+[01:28:35.166] log: game:\probe_thread_local.log
+[01:28:35.166] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:35.167] log: also over UDP to 192.168.1.196:7371
+[01:28:35.167] probe_thread_local: [35/96] a thread_local std::string used on the main thread / thread_local int / std::thread, joined
+[01:28:35.167] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:35.167] probe_thread_local: [35/96] ok
+[01:28:35.211] display: 1280x720 scaled to the 1920x1080 output
+[01:28:35.247] display: the line counter reached 720 after 30011 us
+[01:28:35.489] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012835-192.168.1.108-1.log
+[01:28:35.705] log: game:\probe_thread_local.log
+[01:28:35.706] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:35.706] log: also over UDP to 192.168.1.196:7371
+[01:28:35.706] probe_thread_local: [36/96] a thread_local std::string used on the main thread / thread_local std::string / std::thread, joined
+[01:28:35.706] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:35.706] probe_thread_local: [36/96] ok
+[01:28:35.762] display: 1280x720 scaled to the 1920x1080 output
+[01:28:35.797] display: the line counter reached 720 after 30009 us
+[01:28:36.040] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012836-192.168.1.108.log
+[01:28:36.264] log: game:\probe_thread_local.log
+[01:28:36.264] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:36.264] log: also over UDP to 192.168.1.196:7371
+[01:28:36.264] probe_thread_local: [37/96] a thread_local std::string used on the main thread / thread_local with a destructor / std::thread, joined
+[01:28:36.264] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:36.264] probe_thread_local: [37/96] ok
+[01:28:36.312] display: 1280x720 scaled to the 1920x1080 output
+[01:28:36.347] display: the line counter reached 720 after 29999 us
+[01:28:36.589] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012836-192.168.1.108-1.log
+[01:28:36.813] log: game:\probe_thread_local.log
+[01:28:36.813] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:36.813] log: also over UDP to 192.168.1.196:7371
+[01:28:36.813] probe_thread_local: [38/96] a thread_local std::string used on the main thread / namespace-scope thread_local std::string / std::thread, joined
+[01:28:36.813] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:36.813] probe_thread_local: [38/96] ok
+[01:28:36.862] display: 1280x720 scaled to the 1920x1080 output
+[01:28:36.897] display: the line counter reached 720 after 30014 us
+[01:28:37.140] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012837-192.168.1.108.log
+[01:28:37.368] log: game:\probe_thread_local.log
+[01:28:37.368] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:37.368] log: also over UDP to 192.168.1.196:7371
+[01:28:37.368] probe_thread_local: [39/96] a thread ended by pthread_exit with a key destructor / thread_local int / std::thread, joined
+[01:28:37.368] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:37.368] probe_thread_local: [39/96] ok
+[01:28:37.412] display: 1280x720 scaled to the 1920x1080 output
+[01:28:37.447] display: the line counter reached 720 after 30002 us
+[01:28:37.690] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012837-192.168.1.108-1.log
+[01:28:37.910] log: game:\probe_thread_local.log
+[01:28:37.910] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:37.910] log: also over UDP to 192.168.1.196:7371
+[01:28:37.910] probe_thread_local: [40/96] a thread ended by pthread_exit with a key destructor / thread_local std::string / std::thread, joined
+[01:28:37.910] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:37.910] probe_thread_local: [40/96] ok
+[01:28:37.962] display: 1280x720 scaled to the 1920x1080 output
+[01:28:37.997] display: the line counter reached 720 after 30013 us
+[01:28:38.240] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012838-192.168.1.108.log
+[01:28:38.482] log: game:\probe_thread_local.log
+[01:28:38.482] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:38.482] log: also over UDP to 192.168.1.196:7371
+[01:28:38.482] probe_thread_local: [41/96] a thread ended by pthread_exit with a key destructor / thread_local with a destructor / std::thread, joined
+[01:28:38.482] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:38.482] probe_thread_local: [41/96] ok
+[01:28:38.512] display: 1280x720 scaled to the 1920x1080 output
+[01:28:38.547] display: the line counter reached 720 after 30010 us
+[01:28:38.790] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012839-192.168.1.108.log
+[01:28:39.022] log: game:\probe_thread_local.log
+[01:28:39.022] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:39.022] log: also over UDP to 192.168.1.196:7371
+[01:28:39.022] probe_thread_local: [42/96] a thread ended by pthread_exit with a key destructor / namespace-scope thread_local std::string / std::thread, joined
+[01:28:39.022] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:39.022] probe_thread_local: [42/96] ok
+[01:28:39.062] display: 1280x720 scaled to the 1920x1080 output
+[01:28:39.097] display: the line counter reached 720 after 30006 us
+[01:28:39.340] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012839-192.168.1.108-1.log
+[01:28:39.569] log: game:\probe_thread_local.log
+[01:28:39.569] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:39.569] log: also over UDP to 192.168.1.196:7371
+[01:28:39.569] probe_thread_local: [43/96] locks locked and unlocked / thread_local int / std::thread, joined
+[01:28:39.569] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:39.569] probe_thread_local: [43/96] ok
+[01:28:39.612] display: 1280x720 scaled to the 1920x1080 output
+[01:28:39.647] display: the line counter reached 720 after 30009 us
+[01:28:39.890] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012840-192.168.1.108.log
+[01:28:40.127] log: game:\probe_thread_local.log
+[01:28:40.127] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:40.127] log: also over UDP to 192.168.1.196:7371
+[01:28:40.127] probe_thread_local: [44/96] locks locked and unlocked / thread_local std::string / std::thread, joined
+[01:28:40.127] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:40.127] probe_thread_local: [44/96] ok
+[01:28:40.161] display: 1280x720 scaled to the 1920x1080 output
+[01:28:40.197] display: the line counter reached 720 after 30012 us
+[01:28:40.440] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012840-192.168.1.108-1.log
+[01:28:40.670] log: game:\probe_thread_local.log
+[01:28:40.670] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:40.670] log: also over UDP to 192.168.1.196:7371
+[01:28:40.670] probe_thread_local: [45/96] locks locked and unlocked / thread_local with a destructor / std::thread, joined
+[01:28:40.670] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:40.670] probe_thread_local: [45/96] ok
+[01:28:40.712] display: 1280x720 scaled to the 1920x1080 output
+[01:28:40.747] display: the line counter reached 720 after 30003 us
+[01:28:40.990] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012841-192.168.1.108.log
+[01:28:41.225] log: game:\probe_thread_local.log
+[01:28:41.225] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:41.225] log: also over UDP to 192.168.1.196:7371
+[01:28:41.225] probe_thread_local: [46/96] locks locked and unlocked / namespace-scope thread_local std::string / std::thread, joined
+[01:28:41.225] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:41.225] probe_thread_local: [46/96] ok
+[01:28:41.262] display: 1280x720 scaled to the 1920x1080 output
+[01:28:41.297] display: the line counter reached 720 after 30011 us
+[01:28:41.539] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012841-192.168.1.108-1.log
+[01:28:41.761] log: game:\probe_thread_local.log
+[01:28:41.761] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:41.761] log: also over UDP to 192.168.1.196:7371
+[01:28:41.761] probe_thread_local: [47/96] 2000 blocks allocated and freed / thread_local int / std::thread, joined
+[01:28:41.761] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:41.761] probe_thread_local: [47/96] ok
+[01:28:41.816] display: 1280x720 scaled to the 1920x1080 output
+[01:28:41.847] display: the line counter reached 720 after 25975 us
+[01:28:42.090] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012842-192.168.1.108.log
+[01:28:42.311] log: game:\probe_thread_local.log
+[01:28:42.311] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:42.311] log: also over UDP to 192.168.1.196:7371
+[01:28:42.311] probe_thread_local: [48/96] 2000 blocks allocated and freed / thread_local std::string / std::thread, joined
+[01:28:42.312] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:42.312] probe_thread_local: [48/96] ok
+[01:28:42.366] display: 1280x720 scaled to the 1920x1080 output
+[01:28:42.397] display: the line counter reached 720 after 25985 us
+[01:28:42.640] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012842-192.168.1.108-1.log
+[01:28:42.863] log: game:\probe_thread_local.log
+[01:28:42.863] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:42.863] log: also over UDP to 192.168.1.196:7371
+[01:28:42.863] probe_thread_local: [49/96] 2000 blocks allocated and freed / thread_local with a destructor / std::thread, joined
+[01:28:42.863] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:42.863] probe_thread_local: [49/96] ok
+[01:28:42.916] display: 1280x720 scaled to the 1920x1080 output
+[01:28:42.947] display: the line counter reached 720 after 25969 us
+[01:28:43.190] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012843-192.168.1.108.log
+[01:28:43.427] log: game:\probe_thread_local.log
+[01:28:43.427] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:43.427] log: also over UDP to 192.168.1.196:7371
+[01:28:43.427] probe_thread_local: [50/96] 2000 blocks allocated and freed / namespace-scope thread_local std::string / std::thread, joined
+[01:28:43.427] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:43.427] probe_thread_local: [50/96] ok
+[01:28:43.466] display: 1280x720 scaled to the 1920x1080 output
+[01:28:43.497] display: the line counter reached 720 after 25974 us
+[01:28:43.740] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012843-192.168.1.108-1.log
+[01:28:43.971] log: game:\probe_thread_local.log
+[01:28:43.972] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:43.972] log: also over UDP to 192.168.1.196:7371
+[01:28:43.972] probe_thread_local: [51/96] the status screen opened and closed / thread_local int / std::thread, joined
+[01:28:44.011] display: 1280x720 scaled to the 1920x1080 output
+[01:28:44.047] display: the line counter reached 720 after 31001 us
+[01:28:44.139] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:44.140] probe_thread_local: [51/96] ok
+[01:28:44.199] display: 1280x720 scaled to the 1920x1080 output
+[01:28:44.231] display: the line counter reached 720 after 26387 us
+[01:28:44.474] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012844-192.168.1.108.log
+[01:28:44.692] log: game:\probe_thread_local.log
+[01:28:44.692] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:44.693] log: also over UDP to 192.168.1.196:7371
+[01:28:44.693] probe_thread_local: [52/96] the status screen opened and closed / thread_local std::string / std::thread, joined
+[01:28:44.744] display: 1280x720 scaled to the 1920x1080 output
+[01:28:44.780] display: the line counter reached 720 after 30342 us
+[01:28:44.874] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:44.879] probe_thread_local: [52/96] ok
+[01:28:44.934] display: 1280x720 scaled to the 1920x1080 output
+[01:28:44.964] display: the line counter reached 720 after 23720 us
+[01:28:45.207] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012845-192.168.1.108.log
+[01:28:45.417] log: game:\probe_thread_local.log
+[01:28:45.417] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:45.417] log: also over UDP to 192.168.1.196:7371
+[01:28:45.417] probe_thread_local: [53/96] the status screen opened and closed / thread_local with a destructor / std::thread, joined
+[01:28:45.471] display: 1280x720 scaled to the 1920x1080 output
+[01:28:45.497] display: the line counter reached 720 after 20994 us
+[01:28:45.589] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:45.590] probe_thread_local: [53/96] ok
+[01:28:45.650] display: 1280x720 scaled to the 1920x1080 output
+[01:28:45.680] display: the line counter reached 720 after 25377 us
+[01:28:45.924] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012846-192.168.1.108.log
+[01:28:46.170] log: game:\probe_thread_local.log
+[01:28:46.170] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:46.170] log: also over UDP to 192.168.1.196:7371
+[01:28:46.170] probe_thread_local: [54/96] the status screen opened and closed / namespace-scope thread_local std::string / std::thread, joined
+[01:28:46.210] display: 1280x720 scaled to the 1920x1080 output
+[01:28:46.247] display: the line counter reached 720 after 32011 us
+[01:28:46.339] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:46.345] probe_thread_local: [54/96] ok
+[01:28:46.399] display: 1280x720 scaled to the 1920x1080 output
+[01:28:46.430] display: the line counter reached 720 after 23102 us
+[01:28:46.674] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012846-192.168.1.108-1.log
+[01:28:46.904] log: game:\probe_thread_local.log
+[01:28:46.905] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:46.905] log: also over UDP to 192.168.1.196:7371
+[01:28:46.905] probe_thread_local: [55/96] the status screen open / thread_local int / std::thread, joined
+[01:28:46.943] display: 1280x720 scaled to the 1920x1080 output
+[01:28:46.981] display: the line counter reached 720 after 31335 us
+[01:28:47.072] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:47.072] probe_thread_local: [55/96] ok
+[01:28:47.133] display: 1280x720 scaled to the 1920x1080 output
+[01:28:47.164] display: the line counter reached 720 after 25717 us
+[01:28:47.407] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012847-192.168.1.108.log
+[01:28:47.634] log: game:\probe_thread_local.log
+[01:28:47.635] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:47.635] log: also over UDP to 192.168.1.196:7371
+[01:28:47.635] probe_thread_local: [56/96] the status screen open / thread_local std::string / std::thread, joined
+[01:28:47.678] display: 1280x720 scaled to the 1920x1080 output
+[01:28:47.714] display: the line counter reached 720 after 30678 us
+[01:28:47.806] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:47.806] probe_thread_local: [56/96] ok
+[01:28:47.867] display: 1280x720 scaled to the 1920x1080 output
+[01:28:47.897] display: the line counter reached 720 after 25048 us
+[01:28:48.139] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012848-192.168.1.108.log
+[01:28:48.365] log: game:\probe_thread_local.log
+[01:28:48.365] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:48.365] log: also over UDP to 192.168.1.196:7371
+[01:28:48.365] probe_thread_local: [57/96] the status screen open / thread_local with a destructor / std::thread, joined
+[01:28:48.404] display: 1280x720 scaled to the 1920x1080 output
+[01:28:48.431] display: the line counter reached 720 after 21337 us
+[01:28:48.524] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:48.529] probe_thread_local: [57/96] ok
+[01:28:48.585] display: 1280x720 scaled to the 1920x1080 output
+[01:28:48.614] display: the line counter reached 720 after 23726 us
+[01:28:48.857] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012849-192.168.1.108.log
+[01:28:49.080] log: game:\probe_thread_local.log
+[01:28:49.080] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:49.080] log: also over UDP to 192.168.1.196:7371
+[01:28:49.080] probe_thread_local: [58/96] the status screen open / namespace-scope thread_local std::string / std::thread, joined
+[01:28:49.127] display: 1280x720 scaled to the 1920x1080 output
+[01:28:49.164] display: the line counter reached 720 after 30668 us
+[01:28:49.256] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:49.261] probe_thread_local: [58/96] ok
+[01:28:49.316] display: 1280x720 scaled to the 1920x1080 output
+[01:28:49.347] display: the line counter reached 720 after 25051 us
+[01:28:49.589] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012849-192.168.1.108-1.log
+[01:28:49.815] log: game:\probe_thread_local.log
+[01:28:49.815] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:49.815] log: also over UDP to 192.168.1.196:7371
+[01:28:49.815] probe_thread_local: [59/96] the steps library_check runs before it / thread_local int / std::thread, joined
+[01:28:49.815] probe_thread_local: 61 thread-local slots were free
+[01:28:49.815] probe_thread_local: heap in use 15608
+[01:28:49.815] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:49.815] probe_thread_local: [59/96] ok
+[01:28:49.868] display: 1280x720 scaled to the 1920x1080 output
+[01:28:49.897] display: the line counter reached 720 after 24002 us
+[01:28:50.138] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012850-192.168.1.108.log
+[01:28:50.352] log: game:\probe_thread_local.log
+[01:28:50.352] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:50.352] log: also over UDP to 192.168.1.196:7371
+[01:28:50.352] probe_thread_local: [60/96] the steps library_check runs before it / thread_local std::string / std::thread, joined
+[01:28:50.352] probe_thread_local: 61 thread-local slots were free
+[01:28:50.352] probe_thread_local: heap in use 15608
+[01:28:50.352] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:50.352] probe_thread_local: [60/96] ok
+[01:28:50.401] display: 1280x720 scaled to the 1920x1080 output
+[01:28:50.430] display: the line counter reached 720 after 23331 us
+[01:28:50.674] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012850-192.168.1.108-1.log
+[01:28:50.901] log: game:\probe_thread_local.log
+[01:28:50.901] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:50.901] log: also over UDP to 192.168.1.196:7371
+[01:28:50.901] probe_thread_local: [61/96] the steps library_check runs before it / thread_local with a destructor / std::thread, joined
+[01:28:50.901] probe_thread_local: 61 thread-local slots were free
+[01:28:50.901] probe_thread_local: heap in use 15608
+[01:28:50.902] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:50.902] probe_thread_local: [61/96] ok
+[01:28:50.949] display: 1280x720 scaled to the 1920x1080 output
+[01:28:50.980] display: the line counter reached 720 after 25339 us
+[01:28:51.224] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012851-192.168.1.108.log
+[01:28:51.439] log: game:\probe_thread_local.log
+[01:28:51.439] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:51.439] log: also over UDP to 192.168.1.196:7371
+[01:28:51.439] probe_thread_local: [62/96] the steps library_check runs before it / namespace-scope thread_local std::string / std::thread, joined
+[01:28:51.439] probe_thread_local: 61 thread-local slots were free
+[01:28:51.439] probe_thread_local: heap in use 15608
+[01:28:51.440] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:51.444] probe_thread_local: [62/96] ok
+[01:28:51.499] display: 1280x720 scaled to the 1920x1080 output
+[01:28:51.530] display: the line counter reached 720 after 25339 us
+[01:28:51.774] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012851-192.168.1.108-1.log
+[01:28:51.997] log: game:\probe_thread_local.log
+[01:28:51.998] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:51.998] log: also over UDP to 192.168.1.196:7371
+[01:28:51.998] probe_thread_local: [63/96] a pthread key with a destructor made / thread_local int / std::thread, joined
+[01:28:51.998] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:51.998] probe_thread_local: [63/96] ok
+[01:28:52.045] display: 1280x720 scaled to the 1920x1080 output
+[01:28:52.080] display: the line counter reached 720 after 29338 us
+[01:28:52.324] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012852-192.168.1.108.log
+[01:28:52.564] log: game:\probe_thread_local.log
+[01:28:52.564] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:52.565] log: also over UDP to 192.168.1.196:7371
+[01:28:52.565] probe_thread_local: [64/96] a pthread key with a destructor made / thread_local std::string / std::thread, joined
+[01:28:52.565] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:52.565] probe_thread_local: [64/96] ok
+[01:28:52.595] display: 1280x720 scaled to the 1920x1080 output
+[01:28:52.630] display: the line counter reached 720 after 30346 us
+[01:28:52.874] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012853-192.168.1.108.log
+[01:28:53.099] log: game:\probe_thread_local.log
+[01:28:53.099] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:53.099] log: also over UDP to 192.168.1.196:7371
+[01:28:53.099] probe_thread_local: [65/96] a pthread key with a destructor made / thread_local with a destructor / std::thread, joined
+[01:28:53.099] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:53.099] probe_thread_local: [65/96] ok
+[01:28:53.144] display: 1280x720 scaled to the 1920x1080 output
+[01:28:53.180] display: the line counter reached 720 after 30338 us
+[01:28:53.423] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012853-192.168.1.108-1.log
+[01:28:53.638] log: game:\probe_thread_local.log
+[01:28:53.638] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:53.638] log: also over UDP to 192.168.1.196:7371
+[01:28:53.638] probe_thread_local: [66/96] a pthread key with a destructor made / namespace-scope thread_local std::string / std::thread, joined
+[01:28:53.638] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:53.638] probe_thread_local: [66/96] ok
+[01:28:53.694] display: 1280x720 scaled to the 1920x1080 output
+[01:28:53.730] display: the line counter reached 720 after 30337 us
+[01:28:53.973] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012854-192.168.1.108.log
+[01:28:54.203] log: game:\probe_thread_local.log
+[01:28:54.203] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:54.203] log: also over UDP to 192.168.1.196:7371
+[01:28:54.203] probe_thread_local: [67/96] nothing before / thread_local std::string / std::thread, detached
+[01:28:54.203] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:54.203] probe_thread_local: [67/96] ok
+[01:28:54.249] display: 1280x720 scaled to the 1920x1080 output
+[01:28:54.281] display: the line counter reached 720 after 25325 us
+[01:28:54.524] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012854-192.168.1.108-1.log
+[01:28:54.740] log: game:\probe_thread_local.log
+[01:28:54.740] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:54.740] log: also over UDP to 192.168.1.196:7371
+[01:28:54.740] probe_thread_local: [68/96] nothing before / thread_local with a destructor / std::thread, detached
+[01:28:54.740] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:54.740] probe_thread_local: [68/96] ok
+[01:28:54.800] display: 1280x720 scaled to the 1920x1080 output
+[01:28:54.831] display: the line counter reached 720 after 25338 us
+[01:28:55.074] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012855-192.168.1.108.log
+[01:28:55.288] log: game:\probe_thread_local.log
+[01:28:55.288] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:55.288] log: also over UDP to 192.168.1.196:7371
+[01:28:55.288] probe_thread_local: [69/96] nothing before / thread_local std::string / std::async
+[01:28:55.288] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:55.288] probe_thread_local: [69/96] ok
+[01:28:55.345] display: 1280x720 scaled to the 1920x1080 output
+[01:28:55.380] display: the line counter reached 720 after 30328 us
+[01:28:55.624] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012855-192.168.1.108-1.log
+[01:28:55.843] log: game:\probe_thread_local.log
+[01:28:55.843] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:55.843] log: also over UDP to 192.168.1.196:7371
+[01:28:55.843] probe_thread_local: [70/96] nothing before / thread_local with a destructor / std::async
+[01:28:55.843] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:55.843] probe_thread_local: [70/96] ok
+[01:28:55.895] display: 1280x720 scaled to the 1920x1080 output
+[01:28:55.930] display: the line counter reached 720 after 30331 us
+[01:28:56.173] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012856-192.168.1.108.log
+[01:28:56.400] log: game:\probe_thread_local.log
+[01:28:56.400] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:56.400] log: also over UDP to 192.168.1.196:7371
+[01:28:56.400] probe_thread_local: [71/96] nothing before / thread_local std::string / pthread_create
+[01:28:56.400] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:56.400] probe_thread_local: [71/96] ok
+[01:28:56.445] display: 1280x720 scaled to the 1920x1080 output
+[01:28:56.482] display: the line counter reached 720 after 30330 us
+[01:28:56.724] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012856-192.168.1.108-1.log
+[01:28:56.956] log: game:\probe_thread_local.log
+[01:28:56.957] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:56.957] log: also over UDP to 192.168.1.196:7371
+[01:28:56.957] probe_thread_local: [72/96] nothing before / thread_local with a destructor / pthread_create
+[01:28:56.957] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:56.957] probe_thread_local: [72/96] ok
+[01:28:56.993] display: 1280x720 scaled to the 1920x1080 output
+[01:28:57.030] display: the line counter reached 720 after 32344 us
+[01:28:57.273] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012857-192.168.1.108.log
+[01:28:57.511] log: game:\probe_thread_local.log
+[01:28:57.511] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:57.511] log: also over UDP to 192.168.1.196:7371
+[01:28:57.511] probe_thread_local: [73/96] nothing before / thread_local std::string / std::jthread
+[01:28:57.511] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 0 of 0
+[01:28:57.511] probe_thread_local: [73/96] ok
+[01:28:57.546] display: 1280x720 scaled to the 1920x1080 output
+[01:28:57.580] display: the line counter reached 720 after 29335 us
+[01:28:57.822] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012858-192.168.1.108.log
+[01:28:58.048] log: game:\probe_thread_local.log
+[01:28:58.048] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:58.048] log: also over UDP to 192.168.1.196:7371
+[01:28:58.048] probe_thread_local: [74/96] nothing before / thread_local with a destructor / std::jthread
+[01:28:58.048] probe_thread_local: threads done 1 of 1, wrong 0, destructors run 1 of 1
+[01:28:58.048] probe_thread_local: [74/96] ok
+[01:28:58.095] display: 1280x720 scaled to the 1920x1080 output
+[01:28:58.131] display: the line counter reached 720 after 30331 us
+[01:28:58.373] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012858-192.168.1.108-1.log
+[01:28:58.593] log: game:\probe_thread_local.log
+[01:28:58.593] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:58.593] log: also over UDP to 192.168.1.196:7371
+[01:28:58.593] probe_thread_local: [75/96] nothing before / thread_local std::string / two threads at once
+[01:28:58.593] probe_thread_local: threads done 2 of 2, wrong 0, destructors run 0 of 0
+[01:28:58.593] probe_thread_local: [75/96] ok
+[01:28:58.645] display: 1280x720 scaled to the 1920x1080 output
+[01:28:58.680] display: the line counter reached 720 after 30355 us
+[01:28:58.924] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012859-192.168.1.108.log
+[01:28:59.156] log: game:\probe_thread_local.log
+[01:28:59.156] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:59.156] log: also over UDP to 192.168.1.196:7371
+[01:28:59.156] probe_thread_local: [76/96] nothing before / thread_local with a destructor / two threads at once
+[01:28:59.156] probe_thread_local: threads done 2 of 2, wrong 0, destructors run 2 of 2
+[01:28:59.156] probe_thread_local: [76/96] ok
+[01:28:59.194] display: 1280x720 scaled to the 1920x1080 output
+[01:28:59.230] display: the line counter reached 720 after 30334 us
+[01:28:59.473] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012859-192.168.1.108-1.log
+[01:28:59.702] log: game:\probe_thread_local.log
+[01:28:59.702] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:28:59.702] log: also over UDP to 192.168.1.196:7371
+[01:28:59.702] probe_thread_local: [77/96] nothing before / thread_local std::string / eight threads at once
+[01:28:59.702] probe_thread_local: threads done 8 of 8, wrong 0, destructors run 0 of 0
+[01:28:59.702] probe_thread_local: [77/96] ok
+[01:28:59.745] display: 1280x720 scaled to the 1920x1080 output
+[01:28:59.780] display: the line counter reached 720 after 29345 us
+[01:29:00.024] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012900-192.168.1.108.log
+[01:29:00.253] log: game:\probe_thread_local.log
+[01:29:00.253] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:00.253] log: also over UDP to 192.168.1.196:7371
+[01:29:00.253] probe_thread_local: [78/96] nothing before / thread_local with a destructor / eight threads at once
+[01:29:00.253] probe_thread_local: threads done 8 of 8, wrong 0, destructors run 8 of 8
+[01:29:00.253] probe_thread_local: [78/96] ok
+[01:29:00.295] display: 1280x720 scaled to the 1920x1080 output
+[01:29:00.330] display: the line counter reached 720 after 29333 us
+[01:29:00.573] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012900-192.168.1.108-1.log
+[01:29:00.790] log: game:\probe_thread_local.log
+[01:29:00.790] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:00.790] log: also over UDP to 192.168.1.196:7371
+[01:29:00.790] probe_thread_local: [79/96] nothing before / thread_local std::string / twenty threads in a row
+[01:29:00.790] probe_thread_local: threads done 20 of 20, wrong 0, destructors run 0 of 0
+[01:29:00.790] probe_thread_local: [79/96] ok
+[01:29:00.846] display: 1280x720 scaled to the 1920x1080 output
+[01:29:00.881] display: the line counter reached 720 after 29352 us
+[01:29:01.123] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012901-192.168.1.108.log
+[01:29:01.350] log: game:\probe_thread_local.log
+[01:29:01.351] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:01.351] log: also over UDP to 192.168.1.196:7371
+[01:29:01.351] probe_thread_local: [80/96] nothing before / thread_local with a destructor / twenty threads in a row
+[01:29:01.351] probe_thread_local: threads done 20 of 20, wrong 0, destructors run 20 of 20
+[01:29:01.351] probe_thread_local: [80/96] ok
+[01:29:01.396] display: 1280x720 scaled to the 1920x1080 output
+[01:29:01.431] display: the line counter reached 720 after 29344 us
+[01:29:01.674] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012901-192.168.1.108-1.log
+[01:29:01.897] log: game:\probe_thread_local.log
+[01:29:01.897] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:01.897] log: also over UDP to 192.168.1.196:7371
+[01:29:01.898] probe_thread_local: [81/96] nothing before / nothing / two threads at once x25
+[01:29:01.898] probe_thread_local: threads done 50 of 50, wrong 0, destructors run 0 of 0
+[01:29:01.898] probe_thread_local: [81/96] ok
+[01:29:01.947] display: 1280x720 scaled to the 1920x1080 output
+[01:29:01.980] display: the line counter reached 720 after 27332 us
+[01:29:02.223] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012902-192.168.1.108.log
+[01:29:02.454] log: game:\probe_thread_local.log
+[01:29:02.454] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:02.454] log: also over UDP to 192.168.1.196:7371
+[01:29:02.454] probe_thread_local: [82/96] nothing before / a local std::string, no thread_local / two threads at once x25
+[01:29:02.454] probe_thread_local: threads done 50 of 50, wrong 0, destructors run 0 of 0
+[01:29:02.454] probe_thread_local: [82/96] ok
+[01:29:02.497] display: 1280x720 scaled to the 1920x1080 output
+[01:29:02.530] display: the line counter reached 720 after 27339 us
+[01:29:02.773] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012902-192.168.1.108-1.log
+[01:29:03.007] log: game:\probe_thread_local.log
+[01:29:03.007] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:03.007] log: also over UDP to 192.168.1.196:7371
+[01:29:03.007] probe_thread_local: [83/96] nothing before / thread_local int / two threads at once x25
+[01:29:03.007] probe_thread_local: threads done 50 of 50, wrong 0, destructors run 0 of 0
+[01:29:03.007] probe_thread_local: [83/96] ok
+[01:29:03.046] display: 1280x720 scaled to the 1920x1080 output
+[01:29:03.080] display: the line counter reached 720 after 28338 us
+[01:29:03.324] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012903-192.168.1.108.log
+[01:29:03.553] log: game:\probe_thread_local.log
+[01:29:03.553] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:03.553] log: also over UDP to 192.168.1.196:7371
+[01:29:03.553] probe_thread_local: [84/96] nothing before / thread_local std::string / two threads at once x25
+[01:29:03.553] probe_thread_local: threads done 50 of 50, wrong 0, destructors run 0 of 0
+[01:29:03.553] probe_thread_local: [84/96] ok
+[01:29:03.598] display: 1280x720 scaled to the 1920x1080 output
+[01:29:03.630] display: the line counter reached 720 after 27335 us
+[01:29:03.873] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012904-192.168.1.108.log
+[01:29:04.104] log: game:\probe_thread_local.log
+[01:29:04.104] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:04.104] log: also over UDP to 192.168.1.196:7371
+[01:29:04.104] probe_thread_local: [85/96] nothing before / namespace-scope thread_local std::string / two threads at once x25
+[01:29:04.104] probe_thread_local: threads done 50 of 50, wrong 0, destructors run 0 of 0
+[01:29:04.104] probe_thread_local: [85/96] ok
+[01:29:04.147] display: 1280x720 scaled to the 1920x1080 output
+[01:29:04.180] display: the line counter reached 720 after 27337 us
+[01:29:04.424] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012904-192.168.1.108-1.log
+[01:29:04.660] log: game:\probe_thread_local.log
+[01:29:04.660] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:04.660] log: also over UDP to 192.168.1.196:7371
+[01:29:04.660] probe_thread_local: [86/96] nothing before / thread_local with a destructor / two threads at once x25
+[01:29:04.660] probe_thread_local: threads done 50 of 50, wrong 0, destructors run 50 of 50
+[01:29:04.660] probe_thread_local: [86/96] ok
+[01:29:04.698] display: 1280x720 scaled to the 1920x1080 output
+[01:29:04.730] display: the line counter reached 720 after 26338 us
+[01:29:04.974] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012905-192.168.1.108.log
+[01:29:05.194] log: game:\probe_thread_local.log
+[01:29:05.194] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:05.194] log: also over UDP to 192.168.1.196:7371
+[01:29:05.194] probe_thread_local: [87/96] nothing before / std::call_once on one flag / two threads at once x25
+[01:29:05.194] probe_thread_local: threads done 50 of 50, wrong 0, destructors run 0 of 0
+[01:29:05.194] probe_thread_local: [87/96] ok
+[01:29:05.248] display: 1280x720 scaled to the 1920x1080 output
+[01:29:05.280] display: the line counter reached 720 after 27337 us
+[01:29:05.523] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012905-192.168.1.108-1.log
+[01:29:05.749] log: game:\probe_thread_local.log
+[01:29:05.749] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:05.749] log: also over UDP to 192.168.1.196:7371
+[01:29:05.749] probe_thread_local: [88/96] a pthread key with a destructor made / a pthread key with a destructor / two threads at once x25
+[01:29:05.749] probe_thread_local: threads done 50 of 50, wrong 0, destructors run 50 of 50
+[01:29:05.749] probe_thread_local: [88/96] ok
+[01:29:05.798] display: 1280x720 scaled to the 1920x1080 output
+[01:29:05.830] display: the line counter reached 720 after 27332 us
+[01:29:06.073] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012906-192.168.1.108.log
+[01:29:06.322] log: game:\probe_thread_local.log
+[01:29:06.322] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:06.322] log: also over UDP to 192.168.1.196:7371
+[01:29:06.322] probe_thread_local: [89/96] nothing before / nothing / eight threads at once x25
+[01:29:06.322] probe_thread_local: threads done 200 of 200, wrong 0, destructors run 0 of 0
+[01:29:06.322] probe_thread_local: [89/96] ok
+[01:29:06.373] display: 1280x720 scaled to the 1920x1080 output
+[01:29:06.397] display: the line counter reached 720 after 18992 us
+[01:29:06.640] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012906-192.168.1.108-1.log
+[01:29:06.867] log: game:\probe_thread_local.log
+[01:29:06.867] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:06.867] log: also over UDP to 192.168.1.196:7371
+[01:29:06.867] probe_thread_local: [90/96] nothing before / a local std::string, no thread_local / eight threads at once x25
+[01:29:06.867] probe_thread_local: threads done 200 of 200, wrong 0, destructors run 0 of 0
+[01:29:06.867] probe_thread_local: [90/96] ok
+[01:29:06.922] display: 1280x720 scaled to the 1920x1080 output
+[01:29:06.947] display: the line counter reached 720 after 18991 us
+[01:29:07.190] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012907-192.168.1.108.log
+[01:29:07.440] log: game:\probe_thread_local.log
+[01:29:07.440] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:07.440] log: also over UDP to 192.168.1.196:7371
+[01:29:07.440] probe_thread_local: [91/96] nothing before / thread_local int / eight threads at once x25
+[01:29:07.440] probe_thread_local: threads done 200 of 200, wrong 0, destructors run 0 of 0
+[01:29:07.440] probe_thread_local: [91/96] ok
+[01:29:07.489] display: 1280x720 scaled to the 1920x1080 output
+[01:29:07.514] display: the line counter reached 720 after 19650 us
+[01:29:07.757] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012907-192.168.1.108-1.log
+[01:29:07.986] log: game:\probe_thread_local.log
+[01:29:07.987] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:07.987] log: also over UDP to 192.168.1.196:7371
+[01:29:07.987] probe_thread_local: [92/96] nothing before / thread_local std::string / eight threads at once x25
+[01:29:07.987] probe_thread_local: threads done 200 of 200, wrong 0, destructors run 0 of 0
+[01:29:07.987] probe_thread_local: [92/96] ok
+[01:29:08.039] display: 1280x720 scaled to the 1920x1080 output
+[01:29:08.063] display: the line counter reached 720 after 18668 us
+[01:29:08.307] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012908-192.168.1.108.log
+[01:29:08.546] log: game:\probe_thread_local.log
+[01:29:08.547] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:08.547] log: also over UDP to 192.168.1.196:7371
+[01:29:08.547] probe_thread_local: [93/96] nothing before / namespace-scope thread_local std::string / eight threads at once x25
+[01:29:08.547] probe_thread_local: threads done 200 of 200, wrong 0, destructors run 0 of 0
+[01:29:08.547] probe_thread_local: [93/96] ok
+[01:29:08.590] display: 1280x720 scaled to the 1920x1080 output
+[01:29:08.614] display: the line counter reached 720 after 18660 us
+[01:29:08.857] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012909-192.168.1.108.log
+[01:29:09.089] log: game:\probe_thread_local.log
+[01:29:09.090] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:09.090] log: also over UDP to 192.168.1.196:7371
+[01:29:09.090] probe_thread_local: [94/96] nothing before / thread_local with a destructor / eight threads at once x25
+[01:29:09.090] probe_thread_local: threads done 200 of 200, wrong 0, destructors run 200 of 200
+[01:29:09.090] probe_thread_local: [94/96] ok
+[01:29:09.140] display: 1280x720 scaled to the 1920x1080 output
+[01:29:09.165] display: the line counter reached 720 after 17662 us
+[01:29:09.408] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012909-192.168.1.108-1.log
+[01:29:09.637] log: game:\probe_thread_local.log
+[01:29:09.637] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:09.637] log: also over UDP to 192.168.1.196:7371
+[01:29:09.637] probe_thread_local: [95/96] nothing before / std::call_once on one flag / eight threads at once x25
+[01:29:09.638] probe_thread_local: threads done 200 of 200, wrong 0, destructors run 0 of 0
+[01:29:09.638] probe_thread_local: [95/96] ok
+[01:29:09.688] display: 1280x720 scaled to the 1920x1080 output
+[01:29:09.714] display: the line counter reached 720 after 20644 us
+[01:29:09.957] exit: status 0, launching game:\probe_thread_local.xex
+==== 20261207-012910-192.168.1.108.log
+[01:29:10.190] log: game:\probe_thread_local.log
+[01:29:10.190] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\thread_local\probe_thread_local.xex
+[01:29:10.190] log: also over UDP to 192.168.1.196:7371
+[01:29:10.190] probe_thread_local: [96/96] a pthread key with a destructor made / a pthread key with a destructor / eight threads at once x25
+[01:29:10.190] probe_thread_local: threads done 200 of 200, wrong 0, destructors run 200 of 200
+[01:29:10.190] probe_thread_local: [96/96] ok
+[01:29:10.239] display: 1280x720 scaled to the 1920x1080 output
+[01:29:10.264] display: the line counter reached 720 after 19651 us
+[01:29:22.357] probe_thread_local: [ 1] ok      nothing before / nothing / std::thread, joined
+[01:29:22.364] probe_thread_local: [ 2] ok      nothing before / thread_local int / std::thread, joined
+[01:29:22.364] probe_thread_local: [ 3] ok      nothing before / thread_local std::string / std::thread, joined
+[01:29:22.364] probe_thread_local: [ 4] ok      nothing before / thread_local std::vector / std::thread, joined
+[01:29:22.365] probe_thread_local: [ 5] ok      nothing before / thread_local with a destructor / std::thread, joined
+[01:29:22.365] probe_thread_local: [ 6] ok      nothing before / namespace-scope thread_local std::string / std::thread, joined
+[01:29:22.365] probe_thread_local: [ 7] ok      nothing before / two thread_locals / std::thread, joined
+[01:29:22.365] probe_thread_local: [ 8] ok      nothing before / a local std::string, no thread_local / std::thread, joined
+[01:29:22.366] probe_thread_local: [ 9] ok      nothing before / std::call_once on one flag / std::thread, joined
+[01:29:22.366] probe_thread_local: [10] FAILED  nothing before / a pthread key with a destructor / std::thread, joined
+[01:29:22.366] probe_thread_local: [11] ok      an exception thrown and caught on the main thread / thread_local int / std::thread, joined
+[01:29:22.366] probe_thread_local: [12] ok      an exception thrown and caught on the main thread / thread_local std::string / std::thread, joined
+[01:29:22.367] probe_thread_local: [13] ok      an exception thrown and caught on the main thread / thread_local with a destructor / std::thread, joined
+[01:29:22.367] probe_thread_local: [14] ok      an exception thrown and caught on the main thread / namespace-scope thread_local std::string / std::thread, joined
+[01:29:22.368] probe_thread_local: [15] ok      an exception thrown and caught in a thread / thread_local int / std::thread, joined
+[01:29:22.368] probe_thread_local: [16] ok      an exception thrown and caught in a thread / thread_local std::string / std::thread, joined
+[01:29:22.369] probe_thread_local: [17] ok      an exception thrown and caught in a thread / thread_local with a destructor / std::thread, joined
+[01:29:22.369] probe_thread_local: [18] ok      an exception thrown and caught in a thread / namespace-scope thread_local std::string / std::thread, joined
+[01:29:22.370] probe_thread_local: [19] ok      100 threads made and joined / thread_local int / std::thread, joined
+[01:29:22.370] probe_thread_local: [20] ok      100 threads made and joined / thread_local std::string / std::thread, joined
+[01:29:22.371] probe_thread_local: [21] ok      100 threads made and joined / thread_local with a destructor / std::thread, joined
+[01:29:22.371] probe_thread_local: [22] ok      100 threads made and joined / namespace-scope thread_local std::string / std::thread, joined
+[01:29:22.372] probe_thread_local: [23] ok      every thread-local slot taken and given back / thread_local int / std::thread, joined
+[01:29:22.373] probe_thread_local: [24] ok      every thread-local slot taken and given back / thread_local std::string / std::thread, joined
+[01:29:22.374] probe_thread_local: [25] ok      every thread-local slot taken and given back / thread_local with a destructor / std::thread, joined
+[01:29:22.374] probe_thread_local: [26] ok      every thread-local slot taken and given back / namespace-scope thread_local std::string / std::thread, joined
+[01:29:22.375] probe_thread_local: [27] ok      mallinfo called / thread_local int / std::thread, joined
+[01:29:22.375] probe_thread_local: [28] ok      mallinfo called / thread_local std::string / std::thread, joined
+[01:29:22.376] probe_thread_local: [29] ok      mallinfo called / thread_local with a destructor / std::thread, joined
+[01:29:22.376] probe_thread_local: [30] ok      mallinfo called / namespace-scope thread_local std::string / std::thread, joined
+[01:29:22.377] probe_thread_local: [31] ok      a thread_local int used in two threads / thread_local int / std::thread, joined
+[01:29:22.377] probe_thread_local: [32] ok      a thread_local int used in two threads / thread_local std::string / std::thread, joined
+[01:29:22.378] probe_thread_local: [33] ok      a thread_local int used in two threads / thread_local with a destructor / std::thread, joined
+[01:29:22.379] probe_thread_local: [34] ok      a thread_local int used in two threads / namespace-scope thread_local std::string / std::thread, joined
+[01:29:22.380] probe_thread_local: [35] ok      a thread_local std::string used on the main thread / thread_local int / std::thread, joined
+[01:29:22.380] probe_thread_local: [36] ok      a thread_local std::string used on the main thread / thread_local std::string / std::thread, joined
+[01:29:22.381] probe_thread_local: [37] ok      a thread_local std::string used on the main thread / thread_local with a destructor / std::thread, joined
+[01:29:22.382] probe_thread_local: [38] ok      a thread_local std::string used on the main thread / namespace-scope thread_local std::string / std::thread, joined
+[01:29:22.382] probe_thread_local: [39] ok      a thread ended by pthread_exit with a key destructor / thread_local int / std::thread, joined
+[01:29:22.382] probe_thread_local: [40] ok      a thread ended by pthread_exit with a key destructor / thread_local std::string / std::thread, joined
+[01:29:22.383] probe_thread_local: [41] ok      a thread ended by pthread_exit with a key destructor / thread_local with a destructor / std::thread, joined
+[01:29:22.384] probe_thread_local: [42] ok      a thread ended by pthread_exit with a key destructor / namespace-scope thread_local std::string / std::thread, joined
+[01:29:22.384] probe_thread_local: [43] ok      locks locked and unlocked / thread_local int / std::thread, joined
+[01:29:22.385] probe_thread_local: [44] ok      locks locked and unlocked / thread_local std::string / std::thread, joined
+[01:29:22.385] probe_thread_local: [45] ok      locks locked and unlocked / thread_local with a destructor / std::thread, joined
+[01:29:22.386] probe_thread_local: [46] ok      locks locked and unlocked / namespace-scope thread_local std::string / std::thread, joined
+[01:29:22.387] probe_thread_local: [47] ok      2000 blocks allocated and freed / thread_local int / std::thread, joined
+[01:29:22.388] probe_thread_local: [48] ok      2000 blocks allocated and freed / thread_local std::string / std::thread, joined
+[01:29:22.388] probe_thread_local: [49] ok      2000 blocks allocated and freed / thread_local with a destructor / std::thread, joined
+[01:29:22.389] probe_thread_local: [50] ok      2000 blocks allocated and freed / namespace-scope thread_local std::string / std::thread, joined
+[01:29:22.389] probe_thread_local: [51] ok      the status screen opened and closed / thread_local int / std::thread, joined
+[01:29:22.390] probe_thread_local: [52] ok      the status screen opened and closed / thread_local std::string / std::thread, joined
+[01:29:22.390] probe_thread_local: [53] ok      the status screen opened and closed / thread_local with a destructor / std::thread, joined
+[01:29:22.391] probe_thread_local: [54] ok      the status screen opened and closed / namespace-scope thread_local std::string / std::thread, joined
+[01:29:22.391] probe_thread_local: [55] ok      the status screen open / thread_local int / std::thread, joined
+[01:29:22.392] probe_thread_local: [56] ok      the status screen open / thread_local std::string / std::thread, joined
+[01:29:22.393] probe_thread_local: [57] ok      the status screen open / thread_local with a destructor / std::thread, joined
+[01:29:22.393] probe_thread_local: [58] ok      the status screen open / namespace-scope thread_local std::string / std::thread, joined
+[01:29:22.394] probe_thread_local: [59] ok      the steps library_check runs before it / thread_local int / std::thread, joined
+[01:29:22.395] probe_thread_local: [60] ok      the steps library_check runs before it / thread_local std::string / std::thread, joined
+[01:29:22.395] probe_thread_local: [61] ok      the steps library_check runs before it / thread_local with a destructor / std::thread, joined
+[01:29:22.396] probe_thread_local: [62] ok      the steps library_check runs before it / namespace-scope thread_local std::string / std::thread, joined
+[01:29:22.396] probe_thread_local: [63] ok      a pthread key with a destructor made / thread_local int / std::thread, joined
+[01:29:22.397] probe_thread_local: [64] ok      a pthread key with a destructor made / thread_local std::string / std::thread, joined
+[01:29:22.397] probe_thread_local: [65] ok      a pthread key with a destructor made / thread_local with a destructor / std::thread, joined
+[01:29:22.398] probe_thread_local: [66] ok      a pthread key with a destructor made / namespace-scope thread_local std::string / std::thread, joined
+[01:29:22.399] probe_thread_local: [67] ok      nothing before / thread_local std::string / std::thread, detached
+[01:29:22.399] probe_thread_local: [68] ok      nothing before / thread_local with a destructor / std::thread, detached
+[01:29:22.400] probe_thread_local: [69] ok      nothing before / thread_local std::string / std::async
+[01:29:22.401] probe_thread_local: [70] ok      nothing before / thread_local with a destructor / std::async
+[01:29:22.401] probe_thread_local: [71] ok      nothing before / thread_local std::string / pthread_create
+[01:29:22.402] probe_thread_local: [72] ok      nothing before / thread_local with a destructor / pthread_create
+[01:29:22.402] probe_thread_local: [73] ok      nothing before / thread_local std::string / std::jthread
+[01:29:22.403] probe_thread_local: [74] ok      nothing before / thread_local with a destructor / std::jthread
+[01:29:22.403] probe_thread_local: [75] ok      nothing before / thread_local std::string / two threads at once
+[01:29:22.404] probe_thread_local: [76] ok      nothing before / thread_local with a destructor / two threads at once
+[01:29:22.405] probe_thread_local: [77] ok      nothing before / thread_local std::string / eight threads at once
+[01:29:22.405] probe_thread_local: [78] ok      nothing before / thread_local with a destructor / eight threads at once
+[01:29:22.406] probe_thread_local: [79] ok      nothing before / thread_local std::string / twenty threads in a row
+[01:29:22.407] probe_thread_local: [80] ok      nothing before / thread_local with a destructor / twenty threads in a row
+[01:29:22.407] probe_thread_local: [81] ok      nothing before / nothing / two threads at once x25
+[01:29:22.408] probe_thread_local: [82] ok      nothing before / a local std::string, no thread_local / two threads at once x25
+[01:29:22.408] probe_thread_local: [83] ok      nothing before / thread_local int / two threads at once x25
+[01:29:22.409] probe_thread_local: [84] ok      nothing before / thread_local std::string / two threads at once x25
+[01:29:22.409] probe_thread_local: [85] ok      nothing before / namespace-scope thread_local std::string / two threads at once x25
+[01:29:22.410] probe_thread_local: [86] ok      nothing before / thread_local with a destructor / two threads at once x25
+[01:29:22.411] probe_thread_local: [87] ok      nothing before / std::call_once on one flag / two threads at once x25
+[01:29:22.411] probe_thread_local: [88] ok      a pthread key with a destructor made / a pthread key with a destructor / two threads at once x25
+[01:29:22.412] probe_thread_local: [89] ok      nothing before / nothing / eight threads at once x25
+[01:29:22.413] probe_thread_local: [90] ok      nothing before / a local std::string, no thread_local / eight threads at once x25
+[01:29:22.413] probe_thread_local: [91] ok      nothing before / thread_local int / eight threads at once x25
+[01:29:22.414] probe_thread_local: [92] ok      nothing before / thread_local std::string / eight threads at once x25
+[01:29:22.414] probe_thread_local: [93] ok      nothing before / namespace-scope thread_local std::string / eight threads at once x25
+[01:29:22.415] probe_thread_local: [94] ok      nothing before / thread_local with a destructor / eight threads at once x25
+[01:29:22.415] probe_thread_local: [95] ok      nothing before / std::call_once on one flag / eight threads at once x25
+[01:29:22.416] probe_thread_local: [96] ok      a pthread key with a destructor made / a pthread key with a destructor / eight threads at once x25
+[01:29:22.417] probe_thread_local: 96 permutations: 95 ok, 1 failed, 0 crashed
+[01:29:22.418] exit: status 0, launching launch:\xbstore.xex

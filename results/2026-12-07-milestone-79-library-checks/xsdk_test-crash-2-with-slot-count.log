@@ -1,0 +1,672 @@
+[00:55:55.779] log: game:\xsdk_test.log
+[00:55:55.779] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\xsdk_test\xsdk_test.xex
+[00:55:55.779] log: also over UDP to 192.168.1.196:7371
+[00:55:55.779] xsdk test title
+[00:55:55.819] display: 1280x720 scaled to the 1920x1080 output
+[00:55:55.876] display: the line counter reached 720 after 32574 us
+[00:55:58.100] PASS: splash: the vulkan4xenon logo shown
+[00:55:58.100] PASS: start: main gets argc 1, argv[0] the .xex's name without its quotes, and a null argv[1]
+[00:55:58.100] PASS: read-only data
+[00:55:58.101] PASS: initialised data
+[00:55:58.101] PASS: zeroed data
+[00:55:58.101] PASS: data is writable
+[00:55:58.101] PASS: MmQueryStatistics: a wrong size refused
+[00:55:58.101] PASS: MmQueryStatistics: answers
+[00:55:58.101] memory: 131072 pages in all, 784 the kernel's, highest page 0x1FFFF
+[00:55:58.102] memory: title: 118698 pages free; 767 MB virtual, 464 MB reserved
+[00:55:58.102] memory: title pages: 920 physical, 76 pool, 256 stack, 2800 image, 96 heap
+[00:55:58.102] memory: title pages: 16 virtual, 2 page table, 16 cache
+[00:55:58.102] memory: system: 1625 pages free; 31 MB virtual, 11 MB reserved
+[00:55:58.103] memory: system pages: 882 physical, 154 pool, 286 stack, 1968 image, 2416 heap
+[00:55:58.103] memory: system pages: 11 virtual, 2 page table, 64 cache
+[00:55:58.103] memory: 463 MB free for the title
+[00:55:58.103] PASS: MmQueryStatistics: the title's free pages lie within the total
+[00:55:58.103] PASS: sysconf: the physical pages and their size are the console's
+[00:55:58.104] PASS: getpagesize: the page size sysconf gives
+[00:55:58.104] PASS: sbrk: the heap's reservation covers the title's free memory
+[00:55:58.110] memory: 118698 pages free before 16 MB of heap growth, 114598 after
+[00:55:58.111] PASS: MmQueryStatistics: heap growth takes free pages
+[00:55:58.111] PASS: posix_memalign: memory at alignments up to 64 KB, and EINVAL for 24 and 2
+[00:55:58.112] PASS: malloc, calloc and realloc: 16-byte aligned, small, mapped, and moved within the heap and into a map
+[00:55:58.113] memory: 1 MB at 0x1D080010 in 1 new maps of 1028 KB; pages free 118682 before, 118424 held, 118682 after its free
+[00:55:58.113] PASS: malloc: 1 MB lands in a map of its own, outside the sbrk heap
+[00:55:58.118] PASS: realloc: 64 KB grown to 1 MB and 2 MB moves into maps, and back to 64 KB, keeping its contents
+[00:55:58.118] memory: memalign gave 0x1D081000; 118682 pages free before it, 118682 after its free
+[00:55:58.119] PASS: memalign: 512 KB at 4 KB alignment is mapped and aligned, and its free gives its pages back
+[00:55:58.122] PASS: calloc: 1 MB is mapped and reads zero after a freed 1 MB was dirtied
+[00:55:58.126] memory: 16 rounds grew the sbrk heap by 0 KB at most, 0 KB with only the small blocks left
+[00:55:58.126] PASS: malloc: 16 large blocks of 256 KB to 1.2 MB between small ones grow the sbrk heap by 256 KB at most
+[00:55:58.127] threads: producer queued 100 items
+[00:55:58.127] threads: consumer summed 100 items
+[00:55:58.127] threads: done event 0x00000000, sum 5050
+[00:55:58.127] PASS: threads hand work over
+[00:55:58.127] PASS: threads exit
+[00:55:58.128] placement: the main thread runs on hardware thread 0
+[00:55:58.128] PASS: placement: the main thread runs on one of the six hardware threads
+[00:55:58.128] placement: an unplaced thread ran on 0
+[00:55:58.128] PASS: placement: an unplaced thread runs where its creator does
+[00:55:58.129] placement: threads started on 0 to 5 ran on 0 1 2 3 4 5
+[00:55:58.129] PASS: placement: a thread started on each hardware thread runs there
+[00:55:58.129] placement: a thread moved to 0 to 5 ran on 0 1 2 3 4 5
+[00:55:58.130] PASS: placement: a thread moved to each hardware thread runs there
+[00:55:59.055] placement: one busy thread did 18653184 passes in 300 ms; two on two cores 100% and 93% of that, two on one hardware thread 51% and 53%
+[00:55:59.056] PASS: placement: two busy threads on two cores each get most of one's work done
+[00:55:59.056] PASS: placement: two busy threads on one hardware thread share its time
+[00:55:59.056] pthread: a thread's stack is 1048576 bytes by default, 393216 when 393216 are asked for
+[00:55:59.056] PASS: pthread: a thread gets the stack size its attributes ask for
+[00:55:59.058] PASS: pthread: a thread made detached retains its kernel handle
+[00:55:59.058] PASS: pthread: a bad detach state and a one-byte stack are refused
+[00:55:59.058] PASS: pthread: attributes read back their detach state and stack size, 0 for the .xex's default stack
+[00:55:59.058] PASS: pthread_exit: its value reaches pthread_join, the thread's key destructor runs, and nothing after it does
+[00:55:59.060] PASS: pthread_exit: a detached thread and one xsdk_thread_create made end there, each running its key destructor
+[00:55:59.261] pthread: timed waits of 100 ms took 100733413 ns on CLOCK_REALTIME, 99996150 ns on CLOCK_MONOTONIC
+[00:55:59.261] PASS: pthread: a condition's timed wait lasts until its deadline on CLOCK_REALTIME, or on CLOCK_MONOTONIC set in its attributes
+[00:55:59.261] objects: M55 acceptance diagnostics v4
+[00:55:59.261] PASS: objects: wait-any returns the signalled index
+[00:55:59.263] PASS: objects: wait-all needs all three objects
+[00:55:59.263] PASS: objects: 64 waits succeed and 65 are refused
+[00:55:59.263] PASS: objects: clear leaves an event unsignalled
+[00:55:59.283] PASS: objects: signal-and-wait signals ready and wakes on the pulse
+[00:55:59.283] PASS: objects: manual pulse wakes both waiters and leaves clear
+[00:55:59.304] PASS: objects: a non-owner cannot release a mutant
+[00:55:59.304] PASS: objects: recursive ownership blocks another thread until both releases
+[00:55:59.304] PASS: objects: waiting for an abandoned mutant reports abandonment
+[00:55:59.310] objects: 5 ms one-shot set=0x00000000 wait=0x00000000 elapsed=5192201 ns
+[00:55:59.310] PASS: objects: a 5 ms one-shot fires once within a 2 ms tick
+[00:55:59.479] objects: periodic set=0x00000000 last_wait=0x00000000 fires=20 elapsed=117563128 ns intervals=5000161..6000883 ns
+[00:55:59.479] PASS: objects: 20 periodic firings allow 2 ms lateness per period
+[00:55:59.479] objects: cancel=0x00000000 state=0 drain=0x00000102 after=0x00000102
+[00:55:59.479] PASS: objects: a cancelled timer stops firing
+[00:55:59.480] PASS: objects: concurrent list pushes pop 2000 unique entries
+[00:55:59.480] PASS: objects: list flush returns the chain and empties the list
+[00:55:59.480] objects: mixed event create=0x00000000 handle=F8000100
+[00:55:59.481] objects: mixed semaphore create=0x00000000 handle=F800010C
+[00:55:59.481] objects: mixed mutant create=0x00000000 handle=F8000108
+[00:55:59.481] objects: mixed thread create=0x00000000 handle=F80000FC
+[00:55:59.481] objects: mixed completed thread status=0x00000000
+[00:55:59.481] PASS: objects: mixed ready control starts with a completed thread
+[00:55:59.482] objects: mixed wait-all status=0x00000000 elapsed=2867 ns
+[00:55:59.482] PASS: objects: wait-all accepts an event, semaphore, mutant and thread
+[00:55:59.482] objects: mixed mutant release=0x00000000
+[00:55:59.483] PASS: objects: mixed wait releases acquired mutant
+[00:55:59.483] PASS: objects: mixed handle closes
+[00:55:59.483] PASS: objects: mixed handle closes
+[00:55:59.483] PASS: objects: mixed handle closes
+[00:55:59.504] objects: pending ready target=0x00000000 waiter=0x00000000 signal=0x00000000 held=0x00000102 target=0x00000102
+[00:55:59.504] objects: pending gate=0x00000000 target wait=0x00000000 mixed=0x00000003 elapsed=20173514 ns release=0x00000000 token=0x00000102
+[00:55:59.504] PASS: objects: mixed wait-all stays pending while the target thread is gated
+[00:55:59.504] PASS: objects: pending mixed wait-all completes after the target thread ends
+[00:55:59.504] PASS: objects: pending mixed wait takes the semaphore and owns the mutant
+[00:55:59.505] PASS: objects: pending mixed handle closes
+[00:55:59.505] PASS: objects: pending mixed handle closes
+[00:55:59.505] PASS: objects: pending mixed handle closes
+[00:55:59.505] PASS: objects: pending gate handles close
+[00:55:59.506] thread control: original query=0 policy=0 priority=0
+[00:55:59.506] thread control: range=-16..16 restore set=0 get=0 requested=0 actual=0
+[00:55:59.506] thread control: priority requested=-16 set=0 get=0 actual=-16 expected=-16 policy=0
+[00:55:59.506] thread control: priority requested=-15 set=0 get=0 actual=-3 expected=-3 policy=0
+[00:55:59.507] thread control: priority requested=-14 set=0 get=0 actual=-3 expected=-3 policy=0
+[00:55:59.507] thread control: priority requested=-13 set=0 get=0 actual=-3 expected=-3 policy=0
+[00:55:59.507] thread control: priority requested=-12 set=0 get=0 actual=-3 expected=-3 policy=0
+[00:55:59.507] thread control: priority requested=-11 set=0 get=0 actual=-3 expected=-3 policy=0
+[00:55:59.508] thread control: priority requested=-10 set=0 get=0 actual=-3 expected=-3 policy=0
+[00:55:59.508] thread control: priority requested=-9 set=0 get=0 actual=-3 expected=-3 policy=0
+[00:55:59.508] thread control: priority requested=-8 set=0 get=0 actual=-3 expected=-3 policy=0
+[00:55:59.508] thread control: priority requested=-7 set=0 get=0 actual=-3 expected=-3 policy=0
+[00:55:59.508] thread control: priority requested=-6 set=0 get=0 actual=-3 expected=-3 policy=0
+[00:55:59.509] thread control: priority requested=-5 set=0 get=0 actual=-3 expected=-3 policy=0
+[00:55:59.509] thread control: priority requested=-4 set=0 get=0 actual=-3 expected=-3 policy=0
+[00:55:59.509] thread control: priority requested=-3 set=0 get=0 actual=-3 expected=-3 policy=0
+[00:55:59.509] thread control: priority requested=-2 set=0 get=0 actual=-2 expected=-2 policy=0
+[00:55:59.510] thread control: priority requested=-1 set=0 get=0 actual=-1 expected=-1 policy=0
+[00:55:59.510] thread control: priority requested=0 set=0 get=0 actual=0 expected=0 policy=0
+[00:55:59.510] thread control: priority requested=1 set=0 get=0 actual=1 expected=1 policy=0
+[00:55:59.510] thread control: priority requested=2 set=0 get=0 actual=2 expected=2 policy=0
+[00:55:59.511] thread control: priority requested=3 set=0 get=0 actual=3 expected=3 policy=0
+[00:55:59.511] thread control: priority requested=4 set=0 get=0 actual=4 expected=4 policy=0
+[00:55:59.511] thread control: priority requested=5 set=0 get=0 actual=4 expected=4 policy=0
+[00:55:59.511] thread control: priority requested=6 set=0 get=0 actual=4 expected=4 policy=0
+[00:55:59.512] thread control: priority requested=7 set=0 get=0 actual=4 expected=4 policy=0
+[00:55:59.512] thread control: priority requested=8 set=0 get=0 actual=4 expected=4 policy=0
+[00:55:59.512] thread control: priority requested=9 set=0 get=0 actual=4 expected=4 policy=0
+[00:55:59.512] thread control: priority requested=10 set=0 get=0 actual=4 expected=4 policy=0
+[00:55:59.512] thread control: priority requested=11 set=0 get=0 actual=4 expected=4 policy=0
+[00:55:59.513] thread control: priority requested=12 set=0 get=0 actual=4 expected=4 policy=0
+[00:55:59.513] thread control: priority requested=13 set=0 get=0 actual=4 expected=4 policy=0
+[00:55:59.513] thread control: priority requested=14 set=0 get=0 actual=4 expected=4 policy=0
+[00:55:59.514] thread control: priority requested=15 set=0 get=0 actual=4 expected=4 policy=0
+[00:55:59.514] thread control: priority requested=16 set=0 get=0 actual=16 expected=16 policy=0
+[00:55:59.514] PASS: thread control: priorities match kernel limits and restore
+[00:55:59.514] PASS: thread control: invalid priority and hardware thread are refused
+[00:55:59.514] PASS: thread control: pseudo handle sets priority and reports the previous value
+[00:55:59.815] thread control: same-HT passes normal=0 raised=3319463
+[00:55:59.815] PASS: thread control: a raised busy thread gets at least 95 percent on one hardware thread
+[00:55:59.819] PASS: thread control: another busy thread moves from hardware thread 2 to 3
+[00:55:59.819] PASS: thread control: a waiting thread wakes on its new hardware thread
+[00:55:59.819] PASS: thread control: the pseudo handle places the caller
+[00:55:59.840] PASS: semaphore: post wakes a worker in sem_wait
+[00:55:59.840] PASS: semaphore: trywait at zero returns EAGAIN
+[00:55:59.861] PASS: semaphore: realtime timedwait expires at its deadline
+[00:55:59.882] PASS: semaphore: monotonic clockwait expires at its deadline
+[00:55:59.882] PASS: semaphore: invalid clock and nanoseconds are refused
+[00:55:59.882] PASS: semaphore: getvalue counts posts and successful takes
+[00:55:59.882] PASS: semaphore: an available token succeeds even past its deadline
+[00:55:59.883] PASS: semaphore: destroy releases its handle
+[00:55:59.884] PASS: semaphore: shared and excessive initial counts are refused
+[00:55:59.884] PASS: semaphore: post at the limit returns EOVERFLOW without changing count
+[00:55:59.884] PASS: pages: anonymous pages are zeroed and accept writes
+[00:55:59.884] PASS: pages: read-only protection reads back and restores writable
+[00:55:59.884] PASS: pages: no-access protection restores to writable
+[00:55:59.884] PASS: pages: executable protection is refused
+[00:55:59.885] mprotect: NtProtectVirtualMemory failed: 0xC000002D
+[00:55:59.885] PASS: pages: partial unmap preserves neighbours and leaves a hole
+[00:55:59.885] pages: unmap free pages 118616 -> 118681
+[00:55:59.885] PASS: pages: unmap returns committed pages to the kernel
+[00:55:59.886] PASS: pages: a repeated unmap of released memory succeeds
+[00:55:59.886] PASS: pages: msync, mlock and munlock
+[00:55:59.886] PASS: pages: files, fixed and shared mappings are refused
+[00:55:59.886] PASS: pages: zero length, overflow and unaligned ranges are refused
+[00:55:59.886] PASS: pages: executable mappings are refused
+[00:55:59.887] PASS: pages: physical protection changes and restores
+[00:55:59.891] PASS: pages: malloc maps again after the heap check
+[00:55:59.902] pages: heap breaks before=00086000 allocated=02087000 freed=00074000; pages=118681 -> 110481 -> 118697
+[00:55:59.902] PASS: pages: heap buffer stores data on all 8192 pages
+[00:55:59.903] PASS: pages: freeing 32 MB at the heap top returns its pages
+[00:55:59.903] PASS: jit: written code returns 42
+[00:55:59.903] PASS: jit: rewritten code returns 99
+[00:55:59.904] PASS: jit: unaligned range crossing a line returns 42
+[00:55:59.904] PASS: jit: 129-byte range publishes both lines and returns 99
+[00:55:59.965] display: 1280x720 scaled to the 1920x1080 output
+[00:55:59.992] display: the line counter reached 720 after 22349 us
+[00:55:59.994] PASS: clocks: CLOCK_MONOTONIC_RAW reads the time base CLOCK_MONOTONIC does
+[00:55:59.995] clocks: steps of 100 ns monotonic, 80 ns raw, 1000000 ns realtime
+[00:55:59.995] PASS: clocks: CLOCK_MONOTONIC and CLOCK_MONOTONIC_RAW step finer than 0.1 ms
+[00:55:59.995] clocks: clock_getres gives 1000000 ns realtime, 21 ns monotonic, 21 ns raw
+[00:55:59.995] PASS: clocks: clock_getres gives CLOCK_REALTIME's step as measured, the time base's 21 ns tick for the monotonic clocks, and refuses an unknown clock
+[00:56:00.248] clocks: over 252000000 ns of the kernel's system time CLOCK_MONOTONIC counted 251998697 ns, -5 ppm off
+[00:56:00.248] PASS: clocks: CLOCK_MONOTONIC keeps the kernel's time to 0.05%
+[00:56:00.308] clocks: 20 sleeps of 2000000 ns took 2383899 to 3001985 ns
+[00:56:00.308] PASS: clocks: nanosleep never returns early
+[00:56:01.309] clocks: sleep(0) and sleep(1) took 1000537905 ns, 0 s left
+[00:56:01.309] PASS: clocks: sleep(1) lasts a second on CLOCK_MONOTONIC, and sleep leaves none to sleep
+[00:56:01.309] clocks: KeQueryPerformanceFrequency reports 50000000 Hz
+[00:56:01.310] PASS: clocks: KeQueryPerformanceFrequency, declared with its 64-bit return, reads 50 MHz
+[00:56:01.310] kernel entry: while holding 64-bit values and doubles, GCC's code had in r14-r31 low halves FFE00000, high halves FFE00000, f14-f31 FF000000, v14-v31 00000000
+[00:56:01.310] kernel entry: while holding twenty vectors, GCC's code had in r14-r31 low halves FF800000, high halves FF800000, f14-f31 F0000000, v14-v31 FFFFC000
+[00:56:01.310] kernel entry: after it returned, its caller found changed r14-r31 low halves 00000000, high halves 00000000, f14-f31 00000000, v14-v31 00000000
+[00:56:01.310] PASS: kernel entry: GCC's code held 64-bit values in r14-r31, high halves too
+[00:56:01.311] PASS: kernel entry: GCC's code held doubles in f14-f31
+[00:56:01.311] PASS: kernel entry: GCC's code held vectors in v14-v19
+[00:56:01.311] PASS: kernel entry: called as the kernel calls it, GCC's code gives back r14-r31 whole, f14-f31 and v14-v31
+[00:56:01.828] interrupts: 266956 permutations in half a second of clock interrupts, 0 wrong
+[00:56:01.829] PASS: interrupts: 64-bit values held across interrupts come through whole
+[00:56:01.829] PASS: files: basename and dirname split paths as POSIX has them, a drive's with \ too
+[00:56:01.829] PASS: fnmatch: leading periods, slashes under FNM_PATHNAME, escapes, and brackets with ranges, a class, '!' and ']' first; an unknown flag refused
+[00:56:01.829] files: the log opened for reading while it's open: 0x00000000, starting "log: "
+[00:56:01.829] PASS: log read while it's open
+[00:56:01.829] files: a line to time, 1 of 100
+[00:56:01.830] files: a line to time, 2 of 100
+[00:56:01.830] files: a line to time, 3 of 100
+[00:56:01.830] files: a line to time, 4 of 100
+[00:56:01.830] files: a line to time, 5 of 100
+[00:56:01.831] files: a line to time, 6 of 100
+[00:56:01.831] files: a line to time, 7 of 100
+[00:56:01.831] files: a line to time, 8 of 100
+[00:56:01.831] files: a line to time, 9 of 100
+[00:56:01.831] files: a line to time, 10 of 100
+[00:56:01.832] files: a line to time, 11 of 100
+[00:56:01.832] files: a line to time, 12 of 100
+[00:56:01.832] files: a line to time, 13 of 100
+[00:56:01.832] files: a line to time, 14 of 100
+[00:56:01.833] files: a line to time, 15 of 100
+[00:56:01.833] files: a line to time, 16 of 100
+[00:56:01.833] files: a line to time, 17 of 100
+[00:56:01.833] files: a line to time, 18 of 100
+[00:56:01.834] files: a line to time, 19 of 100
+[00:56:01.834] files: a line to time, 20 of 100
+[00:56:01.834] files: a line to time, 21 of 100
+[00:56:01.834] files: a line to time, 22 of 100
+[00:56:01.834] files: a line to time, 23 of 100
+[00:56:01.835] files: a line to time, 24 of 100
+[00:56:01.835] files: a line to time, 25 of 100
+[00:56:01.835] files: a line to time, 26 of 100
+[00:56:01.835] files: a line to time, 27 of 100
+[00:56:01.836] files: a line to time, 28 of 100
+[00:56:01.836] files: a line to time, 29 of 100
+[00:56:01.836] files: a line to time, 30 of 100
+[00:56:01.836] files: a line to time, 31 of 100
+[00:56:01.837] files: a line to time, 32 of 100
+[00:56:01.837] files: a line to time, 33 of 100
+[00:56:01.837] files: a line to time, 34 of 100
+[00:56:01.837] files: a line to time, 35 of 100
+[00:56:01.837] files: a line to time, 36 of 100
+[00:56:01.838] files: a line to time, 37 of 100
+[00:56:01.838] files: a line to time, 38 of 100
+[00:56:01.838] files: a line to time, 39 of 100
+[00:56:01.838] files: a line to time, 40 of 100
+[00:56:01.839] files: a line to time, 41 of 100
+[00:56:01.839] files: a line to time, 42 of 100
+[00:56:01.839] files: a line to time, 43 of 100
+[00:56:01.839] files: a line to time, 44 of 100
+[00:56:01.840] files: a line to time, 45 of 100
+[00:56:01.840] files: a line to time, 46 of 100
+[00:56:01.840] files: a line to time, 47 of 100
+[00:56:01.840] files: a line to time, 48 of 100
+[00:56:01.840] files: a line to time, 49 of 100
+[00:56:01.841] files: a line to time, 50 of 100
+[00:56:01.841] files: a line to time, 51 of 100
+[00:56:01.841] files: a line to time, 52 of 100
+[00:56:01.841] files: a line to time, 53 of 100
+[00:56:01.842] files: a line to time, 54 of 100
+[00:56:01.842] files: a line to time, 55 of 100
+[00:56:01.842] files: a line to time, 56 of 100
+[00:56:01.842] files: a line to time, 57 of 100
+[00:56:01.843] files: a line to time, 58 of 100
+[00:56:01.843] files: a line to time, 59 of 100
+[00:56:01.843] files: a line to time, 60 of 100
+[00:56:01.843] files: a line to time, 61 of 100
+[00:56:01.843] files: a line to time, 62 of 100
+[00:56:01.844] files: a line to time, 63 of 100
+[00:56:01.844] files: a line to time, 64 of 100
+[00:56:01.844] files: a line to time, 65 of 100
+[00:56:01.844] files: a line to time, 66 of 100
+[00:56:01.845] files: a line to time, 67 of 100
+[00:56:01.845] files: a line to time, 68 of 100
+[00:56:01.845] files: a line to time, 69 of 100
+[00:56:01.845] files: a line to time, 70 of 100
+[00:56:01.846] files: a line to time, 71 of 100
+[00:56:01.846] files: a line to time, 72 of 100
+[00:56:01.846] files: a line to time, 73 of 100
+[00:56:01.846] files: a line to time, 74 of 100
+[00:56:01.847] files: a line to time, 75 of 100
+[00:56:01.847] files: a line to time, 76 of 100
+[00:56:01.847] files: a line to time, 77 of 100
+[00:56:01.847] files: a line to time, 78 of 100
+[00:56:01.848] files: a line to time, 79 of 100
+[00:56:01.848] files: a line to time, 80 of 100
+[00:56:01.848] files: a line to time, 81 of 100
+[00:56:01.848] files: a line to time, 82 of 100
+[00:56:01.848] files: a line to time, 83 of 100
+[00:56:01.849] files: a line to time, 84 of 100
+[00:56:01.849] files: a line to time, 85 of 100
+[00:56:01.849] files: a line to time, 86 of 100
+[00:56:01.849] files: a line to time, 87 of 100
+[00:56:01.850] files: a line to time, 88 of 100
+[00:56:01.850] files: a line to time, 89 of 100
+[00:56:01.850] files: a line to time, 90 of 100
+[00:56:01.850] files: a line to time, 91 of 100
+[00:56:01.851] files: a line to time, 92 of 100
+[00:56:01.851] files: a line to time, 93 of 100
+[00:56:01.851] files: a line to time, 94 of 100
+[00:56:01.851] files: a line to time, 95 of 100
+[00:56:01.851] files: a line to time, 96 of 100
+[00:56:01.852] files: a line to time, 97 of 100
+[00:56:01.852] files: a line to time, 98 of 100
+[00:56:01.852] files: a line to time, 99 of 100
+[00:56:01.852] files: a line to time, 100 of 100
+[00:56:01.853] files: 100 log lines as the title runs took 23237 us, 232.373 us a line
+[00:56:01.853] PASS: log: a line costs under 1500 us
+[00:56:01.856] files: a line to time, 1 of 10
+[00:56:01.859] files: a line to time, 2 of 10
+[00:56:01.861] files: a line to time, 3 of 10
+[00:56:01.864] files: a line to time, 4 of 10
+[00:56:01.867] files: a line to time, 5 of 10
+[00:56:01.870] files: a line to time, 6 of 10
+[00:56:01.873] files: a line to time, 7 of 10
+[00:56:01.876] files: a line to time, 8 of 10
+[00:56:01.879] files: a line to time, 9 of 10
+[00:56:01.881] files: a line to time, 10 of 10
+[00:56:01.888] files: 10 log lines with DbgPrint on took 28570 us, 2857.080 us a line
+[00:56:01.888] files: game:\xsdk_file_test.txt
+[00:56:01.893] PASS: file written
+[00:56:01.894] PASS: file read back
+[00:56:01.894] PASS: file size from seek
+[00:56:01.894] PASS: file append
+[00:56:01.895] PASS: pread: reads at an offset and leaves the position
+[00:56:01.895] PASS: pread: reads nothing at the end
+[00:56:01.895] PASS: open: a file opens twice, to write and to read
+[00:56:01.896] PASS: pwrite: writes at an offset, read back by pread, the position and size unchanged
+[00:56:01.998] PASS: flockfile: another thread waits while the lock is held, twice and then once
+[00:56:01.999] PASS: access: a file reads and writes but doesn't run, a folder does all three; ENOENT for nothing, EINVAL for a bad mode
+[00:56:01.999] files: utime set access 1100000000 and modification 1000000000, stat read 1100000000 and 1000000000
+[00:56:02.000] files: utimes set 1200000000 and stat read 1200000002; utime(NULL) at 1796601361 read 1796601362; a bad tv_usec gave errno 22
+[00:56:02.000] PASS: utime and utimes: set a file's access and modification times, now for NULL, as stat reads them; EINVAL for a bad tv_usec
+[00:56:02.002] unlink: NtSetInformationFile(game:\xsdk_rmdir_test) failed: 0xC0000101
+[00:56:02.002] unlink: NtCreateFile(game:\xsdk_rmdir_test\inner.txt) failed: 0xC0000103
+[00:56:02.003] PASS: rmdir: removes an empty folder; ENOTEMPTY for one with a file in it, ENOTDIR for a file, which stays
+[00:56:02.004] files: chmod without the write bit refused 1, with it kept 1, by descriptor 1, folder 1, ENOENT 1
+[00:56:02.004] PASS: chmod and fchmod: a mode with the owner's write bit is kept and one without it refused with EPERM, as FATX keeps no read-only attribute; a folder stays a folder; ENOENT for nothing
+[00:56:02.007] files: realpath(game:\xsdk_realpath_test\\.\sub\..\file.txt) is game:/xsdk_realpath_test/file.txt
+[00:56:02.008] PASS: realpath: a file's absolute path through "//", "." and "..", from a path and from the current directory, in getcwd's form; ENOENT for nothing
+[00:56:02.010] files: identities 405c:9466 and 0648:91ef
+[00:56:02.010] PASS: stat: two files differ in st_dev and st_ino; one file reads alike through stat, fstat and its name in capitals
+[00:56:02.011] files: _SC_OPEN_MAX 267, a file's descriptor 3, a socket's 36
+[00:56:02.011] PASS: sysconf: _SC_OPEN_MAX is past a file's descriptor and a socket's
+[00:56:02.013] files: sync flushed 2 files
+[00:56:02.014] PASS: sync: the kernel flushes every file open, two written here
+[00:56:02.015] open: NtCreateFile(game:\xsdk_file_test.txt) failed: 0xC0000034
+[00:56:02.015] PASS: rename: a file renamed over another takes its place
+[00:56:02.017] files: ftruncate: wrote 16; to 9 bytes 0 (errno 0), size 9; to 16 bytes 0 (errno 0), size 16; pread 16: 6C696E65206F6E650A00000000000000
+[00:56:02.018] files: truncate: wrote 16; to 9 bytes 0 (errno 0), size 9; to 16 bytes 0 (errno 0), size 16; pread 16: 6C696E65206F6E650A00000000000000
+[00:56:02.018] PASS: ftruncate and truncate: shorten a file, then lengthen it with zeros
+[00:56:02.020] files: a byte written at 16 past a 9-byte end: pread 17: 6C696E65206F6E650A0000000000000021
+[00:56:02.020] PASS: pwrite: past the end, the gap before it reads zeros
+[00:56:02.022] PASS: fsync: flushes a file and fails on a socket
+[00:56:02.025] files: statvfs(game:\): 16384-byte units, 25309540 of 30936934 free; a file of 65537 bytes took 5
+[00:56:02.026] PASS: statvfs: a written file takes its allocation units from the free ones, fstatvfs agreeing on the unit
+[00:56:02.026] drives: hdd:\ lists 6 entries; hdd:\Apps\xbstore\tests\xsdk_test\xsdk_test.xex and game:\xsdk_test.xex are the same file
+[00:56:02.026] PASS: drives: hdd: lists its root and holds the .xex game: runs from
+[00:56:02.032] drives: usb: lists 3 entries (errno 0), \Device\Mass0\ 3 (0x00000000); statvfs 0 (errno 0): 16384-byte units, 1877882 of 1877888 free
+[00:56:02.032] PASS: drives: usb: lists its root as \Device\Mass0\ does, or fails as it does
+[00:56:02.041] open: NtCreateFile(\Device\Cdrom0\) failed: 0xC0000013
+[00:56:02.050] statvfs: NtCreateFile(\Device\Cdrom0\) failed: 0xC0000013
+[00:56:02.059] drives: dvd: lists -1 entries (errno 2), \Device\Cdrom0\ -1 (0xC0000013); statvfs -1 (errno 2): 0-byte units, 0 of 0 free
+[00:56:02.059] PASS: drives: dvd: lists its root as \Device\Cdrom0\ does, or fails as it does
+[00:56:02.060] open: NtCreateFile(\Device\Mu0\) failed: 0xC00002B6
+[00:56:02.060] statvfs: NtCreateFile(\Device\Mu0\) failed: 0xC00002B6
+[00:56:02.060] drives: mu: lists -1 entries (errno 2), \Device\Mu0\ -1 (0xC00002B6); statvfs -1 (errno 2): 0-byte units, 0 of 0 free
+[00:56:02.060] PASS: drives: mu: lists its root as \Device\Mu0\ does, or fails as it does
+[00:56:02.061] remove_open: hdd: found, working in \Device\Harddisk0\Partition1\xsdk_test_remove_open
+[00:56:02.062] remove_open: hdd file delete first=R+W second=none: second open 0xC0000043 (sharing violation)
+[00:56:02.063] remove_open: hdd file delete first=R+W second=R+W: second open 0xC0000043 (sharing violation)
+[00:56:02.064] remove_open: hdd file delete first=R+W second=R+W+D: second open 0xC0000043 (sharing violation)
+[00:56:02.065] remove_open: hdd file delete first=R+W+D second=none: second open 0xC0000043 (sharing violation)
+[00:56:02.067] remove_open: hdd file delete first=R+W+D second=R+W: second open ok, dispose 0x00000000 (ok); name with both open: there, open again 0x00000000 (ok), first handle reads 0x00000000 (ok); second closed: there; both closed: gone
+[00:56:02.068] remove_open: hdd file delete first=R+W+D second=R+W+D: second open ok, dispose 0x00000000 (ok); name with both open: there, open again 0x00000000 (ok), first handle reads 0x00000000 (ok); second closed: there; both closed: gone
+[00:56:02.069] remove_open: hdd file rename first=R+W second=none: second open 0xC0000043 (sharing violation)
+[00:56:02.070] remove_open: hdd file rename first=R+W second=R+W: second open 0xC0000043 (sharing violation)
+[00:56:02.071] remove_open: hdd file rename first=R+W second=R+W+D: second open 0xC0000043 (sharing violation)
+[00:56:02.072] remove_open: hdd file rename first=R+W+D second=none: second open 0xC0000043 (sharing violation)
+[00:56:02.073] remove_open: hdd file rename first=R+W+D second=R+W: second open ok, rename 0x00000000 (ok); new name with both open: there, old name: gone, first handle reads 0x00000000 (ok); second closed: there; both closed: there, old name gone
+[00:56:02.075] remove_open: hdd file rename first=R+W+D second=R+W+D: second open ok, rename 0x00000000 (ok); new name with both open: there, old name: gone, first handle reads 0x00000000 (ok); second closed: there; both closed: there, old name gone
+[00:56:02.076] remove_open: hdd folder delete first=R+W second=none: second open 0xC0000043 (sharing violation)
+[00:56:02.077] remove_open: hdd folder delete first=R+W second=R+W: second open 0xC0000043 (sharing violation)
+[00:56:02.078] remove_open: hdd folder delete first=R+W second=R+W+D: second open 0xC0000043 (sharing violation)
+[00:56:02.079] remove_open: hdd folder delete first=R+W+D second=none: second open 0xC0000043 (sharing violation)
+[00:56:02.081] remove_open: hdd folder delete first=R+W+D second=R+W: second open ok, dispose 0x00000000 (ok); name with both open: there, open again 0x00000000 (ok); second closed: there; both closed: gone
+[00:56:02.082] remove_open: hdd folder delete first=R+W+D second=R+W+D: second open ok, dispose 0x00000000 (ok); name with both open: there, open again 0x00000000 (ok); second closed: there; both closed: gone
+[00:56:02.083] remove_open: hdd folder rename first=R+W second=none: second open 0xC0000043 (sharing violation)
+[00:56:02.084] remove_open: hdd folder rename first=R+W second=R+W: second open 0xC0000043 (sharing violation)
+[00:56:02.085] remove_open: hdd folder rename first=R+W second=R+W+D: second open 0xC0000043 (sharing violation)
+[00:56:02.087] remove_open: hdd folder rename first=R+W+D second=none: second open 0xC0000043 (sharing violation)
+[00:56:02.088] remove_open: hdd folder rename first=R+W+D second=R+W: second open ok, rename 0x00000000 (ok); new name with both open: there, old name: gone; second closed: there; both closed: there, old name gone
+[00:56:02.089] remove_open: hdd folder rename first=R+W+D second=R+W+D: second open ok, rename 0x00000000 (ok); new name with both open: there, old name: gone; second closed: there; both closed: there, old name gone
+[00:56:02.090] unlink: NtCreateFile(\Device\Harddisk0\Partition1\xsdk_test_remove_open\lib_file.txt) failed: 0xC0000034
+[00:56:02.091] PASS: remove_open: hdd: unlink removes a file the title has open
+[00:56:02.091] unlink: NtCreateFile(\Device\Harddisk0\Partition1\xsdk_test_remove_open\lib_file.txt) failed: 0xC0000034
+[00:56:02.091] unlink: NtCreateFile(\Device\Harddisk0\Partition1\xsdk_test_remove_open\lib_moved.txt) failed: 0xC0000034
+[00:56:02.092] PASS: remove_open: hdd: rename moves a file the title has open
+[00:56:02.093] unlink: NtCreateFile(\Device\Harddisk0\Partition1\xsdk_test_remove_open\lib_file.txt) failed: 0xC0000034
+[00:56:02.093] unlink: NtCreateFile(\Device\Harddisk0\Partition1\xsdk_test_remove_open\lib_folder) failed: 0xC0000034
+[00:56:02.094] PASS: remove_open: hdd: rmdir removes a folder the title has open
+[00:56:02.094] unlink: NtCreateFile(\Device\Harddisk0\Partition1\xsdk_test_remove_open\lib_folder) failed: 0xC0000034
+[00:56:02.098] PASS: remove_open: hdd: a tree three folders deep goes, remove_all's way
+[00:56:02.099] open: NtCreateFile(\Device\Harddisk0\Partition1\xsdk_test_remove_open\tree) failed: 0xC0000034
+[00:56:02.099] remove_open: hdd: done, \Device\Harddisk0\Partition1\xsdk_test_remove_open is gone
+[00:56:02.107] remove_open: usb0: found, working in \Device\Mass0\xsdk_test_remove_open
+[00:56:02.114] remove_open: usb0 file delete first=R+W second=none: second open 0xC0000043 (sharing violation)
+[00:56:02.122] remove_open: usb0 file delete first=R+W second=R+W: second open 0xC0000043 (sharing violation)
+[00:56:02.130] remove_open: usb0 file delete first=R+W second=R+W+D: second open 0xC0000043 (sharing violation)
+[00:56:02.139] remove_open: usb0 file delete first=R+W+D second=none: second open 0xC0000043 (sharing violation)
+[00:56:02.150] remove_open: usb0 file delete first=R+W+D second=R+W: second open ok, dispose 0x00000000 (ok); name with both open: there, open again 0x00000000 (ok), first handle reads 0x00000000 (ok); second closed: there; both closed: gone
+[00:56:02.157] remove_open: usb0 file delete first=R+W+D second=R+W+D: second open ok, dispose 0x00000000 (ok); name with both open: there, open again 0x00000000 (ok), first handle reads 0x00000000 (ok); second closed: there; both closed: gone
+[00:56:02.164] remove_open: usb0 file rename first=R+W second=none: second open 0xC0000043 (sharing violation)
+[00:56:02.171] remove_open: usb0 file rename first=R+W second=R+W: second open 0xC0000043 (sharing violation)
+[00:56:02.180] remove_open: usb0 file rename first=R+W second=R+W+D: second open 0xC0000043 (sharing violation)
+[00:56:02.188] remove_open: usb0 file rename first=R+W+D second=none: second open 0xC0000043 (sharing violation)
+[00:56:02.198] remove_open: usb0 file rename first=R+W+D second=R+W: second open ok, rename 0x00000000 (ok); new name with both open: there, old name: gone, first handle reads 0x00000000 (ok); second closed: there; both closed: there, old name gone
+[00:56:02.206] remove_open: usb0 file rename first=R+W+D second=R+W+D: second open ok, rename 0x00000000 (ok); new name with both open: there, old name: gone, first handle reads 0x00000000 (ok); second closed: there; both closed: there, old name gone
+[00:56:02.216] remove_open: usb0 folder delete first=R+W second=none: second open 0xC0000043 (sharing violation)
+[00:56:02.225] remove_open: usb0 folder delete first=R+W second=R+W: second open 0xC0000043 (sharing violation)
+[00:56:02.234] remove_open: usb0 folder delete first=R+W second=R+W+D: second open 0xC0000043 (sharing violation)
+[00:56:02.242] remove_open: usb0 folder delete first=R+W+D second=none: second open 0xC0000043 (sharing violation)
+[00:56:02.254] remove_open: usb0 folder delete first=R+W+D second=R+W: second open ok, dispose 0x00000000 (ok); name with both open: there, open again 0x00000000 (ok); second closed: there; both closed: gone
+[00:56:02.264] remove_open: usb0 folder delete first=R+W+D second=R+W+D: second open ok, dispose 0x00000000 (ok); name with both open: there, open again 0x00000000 (ok); second closed: there; both closed: gone
+[00:56:02.270] remove_open: usb0 folder rename first=R+W second=none: second open 0xC0000043 (sharing violation)
+[00:56:02.279] remove_open: usb0 folder rename first=R+W second=R+W: second open 0xC0000043 (sharing violation)
+[00:56:02.288] remove_open: usb0 folder rename first=R+W second=R+W+D: second open 0xC0000043 (sharing violation)
+[00:56:02.297] remove_open: usb0 folder rename first=R+W+D second=none: second open 0xC0000043 (sharing violation)
+[00:56:02.307] remove_open: usb0 folder rename first=R+W+D second=R+W: second open ok, rename 0x00000000 (ok); new name with both open: there, old name: gone; second closed: there; both closed: there, old name gone
+[00:56:02.318] remove_open: usb0 folder rename first=R+W+D second=R+W+D: second open ok, rename 0x00000000 (ok); new name with both open: there, old name: gone; second closed: there; both closed: there, old name gone
+[00:56:02.320] unlink: NtCreateFile(\Device\Mass0\xsdk_test_remove_open\lib_file.txt) failed: 0xC0000034
+[00:56:02.329] PASS: remove_open: usb0: unlink removes a file the title has open
+[00:56:02.329] unlink: NtCreateFile(\Device\Mass0\xsdk_test_remove_open\lib_file.txt) failed: 0xC0000034
+[00:56:02.329] unlink: NtCreateFile(\Device\Mass0\xsdk_test_remove_open\lib_moved.txt) failed: 0xC0000034
+[00:56:02.337] PASS: remove_open: usb0: rename moves a file the title has open
+[00:56:02.337] unlink: NtCreateFile(\Device\Mass0\xsdk_test_remove_open\lib_file.txt) failed: 0xC0000034
+[00:56:02.339] unlink: NtCreateFile(\Device\Mass0\xsdk_test_remove_open\lib_folder) failed: 0xC0000034
+[00:56:02.349] PASS: remove_open: usb0: rmdir removes a folder the title has open
+[00:56:02.349] unlink: NtCreateFile(\Device\Mass0\xsdk_test_remove_open\lib_folder) failed: 0xC0000034
+[00:56:02.382] PASS: remove_open: usb0: a tree three folders deep goes, remove_all's way
+[00:56:02.383] open: NtCreateFile(\Device\Mass0\xsdk_test_remove_open\tree) failed: 0xC0000034
+[00:56:02.385] remove_open: usb0: done, \Device\Mass0\xsdk_test_remove_open is gone
+[00:56:02.385] remove_open: usb1: not there (cannot make \Device\Mass1\xsdk_test_remove_open), skipped
+[00:56:02.386] xam: sign-in states OR'd 0x0; xsdk_xam_signed_in_user 0x00000525, user 0xFE, ''
+[00:56:02.386] PASS: xam: nobody is signed in
+[00:56:02.387] xam: user 0's XamUserGetXUID 0x80070525, XamUserGetName 0x00000525
+[00:56:02.387] PASS: xam: with nobody signed in, user 0's XUID and name fail as on the console
+[00:56:02.387] xam: xsdk_save_device 0x00000000 in 0 ms, device 0x1; its data 0x00000000, type 0x1, 414671503360 bytes free
+[00:56:02.387] PASS: xam: the device enumerator finds the hard disk
+[00:56:02.387] xam: XamContentGetDeviceState(0x1) returned 0x000003E5, then 0x00000000; event closed 1
+[00:56:02.387] PASS: xam: an overlapped call completes through its event
+[00:56:02.455] xam: xsdk_save_mount returned 0x000003E5, then 0x00000000 after 67 ms
+[00:56:02.505] xam: xsdk_save_unmount returned 0x000003E5, then 0x00000000 after 49 ms
+[00:56:02.505] xam: the save's flush 0x00000000
+[00:56:02.505] PASS: xam: a save no profile owns mounts, takes a file and unmounts
+[00:56:02.505] PASS: xam: a save is flushed before it's unmounted
+[00:56:02.537] xam: xsdk_save_mount returned 0x000003E5, then 0x00000000 after 31 ms
+[00:56:02.556] xam: xsdk_save_unmount returned 0x000003E5, then 0x00000000 after 17 ms
+[00:56:02.556] xam: mounted again with disposition 2
+[00:56:02.556] PASS: xam: a save mounted again opens the package and reads back what was written
+[00:56:02.572] xam: XamContentDelete returned 0x000003E5, then 0x00000000 after 15 ms
+[00:56:02.572] PASS: xam: the save is deleted
+[00:56:02.572] launch: xsdk_launch_data gives 0 bytes
+[00:56:02.572] PASS: launch: launched by the agent, xsdk_launch_data finds no launch data
+[00:56:02.573] settings: GetTimeZoneInformation gave 0 and wrote 172 bytes; bias 0; standard "", bias 0, from 0-0-0, day of the week 0, 0:00:00.000; daylight "", bias 0, from 0-0-0, day of the week 0, 0:00:00.000
+[00:56:02.573] settings: time zone +0000, TZ <+0000>0:00; daylight saving off to newlib, off to XAM; local time 23:56, 0 s ahead of UTC
+[00:56:02.574] PASS: settings: localtime is UTC moved by the console's time zone, and mktime takes it back
+[00:56:02.574] settings: language 3, country 13 in XAM's locales; the console's settings hold language 3, country 24
+[00:56:02.574] PASS: settings: the console's language and country read
+[00:56:02.574] system: XeCryptSha of "abc" A9993E36..., split A9993E36..., the bytes after kept
+[00:56:02.574] PASS: system: the kernel's SHA-1 of "abc", whole and in three parts, is FIPS 180-2's, in 20 bytes
+[00:56:02.574] system: uname 0: "Xbox 360", release "2.0.17559.0", machine "ppc"
+[00:56:02.575] PASS: uname: the system's name, the kernel's version in four numbers from 2, and the machine
+[00:56:03.440] PASS: copies: memcpy, 0 to 300 bytes at every source and destination alignment
+[00:56:03.481] PASS: copies: memcpy, 1 MB at four alignments
+[00:56:04.486] PASS: copies: memcpy into write-combined memory, 0 to 300 bytes at every destination alignment, from two sources
+[00:56:04.576] PASS: copies: memmove, ranges moved up and down over themselves
+[00:56:04.577] PASS: xsc: vk_block_literals.vert compiles into the PC's container, literals and resources
+[00:56:04.577] PASS: xsc: vk_texel_offsets.frag compiles into the PC's container, literals and resources
+[00:56:04.580] PASS: xsc: vk_vertex_if.vert compiles into the PC's container, literals and resources
+[00:56:04.582] PASS: xsc: vk_vertex_uniform_if.vert compiles into the PC's container, literals and resources
+[00:56:04.582] PASS: xsc: vk_loop_count_if.frag compiles into the PC's container, literals and resources
+[00:56:04.583] PASS: xsc: vk_clip_distance.vert compiles into the PC's container, literals and resources
+[00:56:04.583] PASS: xsc: vk_point_sprite.vert compiles into the PC's container, literals and resources
+[00:56:04.584] PASS: xsc: vk_point_coord.frag compiles into the PC's container, literals and resources
+[00:56:04.585] PASS: xsc: vk_dynamic_interpolator.vert compiles into the PC's container, literals and resources
+[00:56:04.585] PASS: xsc: vk_dynamic_texcoord.frag compiles into the PC's container, literals and resources
+[00:56:04.586] PASS: xsc: vk_dynamic_if.frag compiles into the PC's container, literals and resources
+[00:56:04.588] PASS: xsc: vk_slow_fetch.frag compiles into the PC's container, literals and resources
+[00:56:04.588] PASS: xsc: vk_frag_coord_rows.frag compiles into the PC's container, literals and resources
+[00:56:04.592] PASS: xsc: vk_loop_if_break.frag compiles into the PC's container, literals and resources
+[00:56:04.778] PASS: xsc: vk_loop_grid.frag compiles into the PC's container, literals and resources
+[00:56:04.829] PASS: xsc: vk_vertex_loop_break.vert compiles into the PC's container, literals and resources
+[00:56:04.830] PASS: xsc: vk_loop_count_grid.frag compiles into the PC's container, literals and resources
+[00:56:04.831] PASS: xsc: vk_loop_break_data.frag compiles into the PC's container, literals and resources
+[00:56:04.831] PASS: xsc: vk_loop_count_stop.frag compiles into the PC's container, literals and resources
+[00:56:04.832] PASS: xsc: vk_vertex_loop_count_break.vert compiles into the PC's container, literals and resources
+[00:56:04.833] PASS: xsc: vk_loop_float_count.frag compiles into the PC's container, literals and resources
+[00:56:04.834] PASS: xsc: vk_loop_data_count.frag compiles into the PC's container, literals and resources
+[00:56:04.835] PASS: xsc: vk_loop_while.frag compiles into the PC's container, literals and resources
+[00:56:04.836] PASS: xsc: vk_loop_count_skip.frag compiles into the PC's container, literals and resources
+[00:56:04.836] PASS: xsc: vk_vertex_loop_data.vert compiles into the PC's container, literals and resources
+[00:56:04.838] PASS: xsc: vk_loop_data_grid.frag compiles into the PC's container, literals and resources
+[00:56:04.839] PASS: xsc: vk_loop_nest2.frag compiles into the PC's container, literals and resources
+[00:56:04.840] PASS: xsc: vk_loop_nest4.frag compiles into the PC's container, literals and resources
+[00:56:04.841] PASS: xsc: vk_loop_in_data_if.frag compiles into the PC's container, literals and resources
+[00:56:04.842] PASS: xsc: vk_loop_in_uniform_if.frag compiles into the PC's container, literals and resources
+[00:56:04.843] PASS: xsc: vk_loop_in_unrolled.frag compiles into the PC's container, literals and resources
+[00:56:04.844] PASS: xsc: vk_vertex_loop_nest.vert compiles into the PC's container, literals and resources
+[00:56:04.846] PASS: xsc: vk_loop_nest_grid.frag compiles into the PC's container, literals and resources
+[00:56:04.846] PASS: xsc: vk_loop_step_grid.frag compiles into the PC's container, literals and resources
+[00:56:04.847] PASS: xsc: vk_loop_sample_lod.frag compiles into the PC's container, literals and resources
+[00:56:04.848] PASS: xsc: vk_loop_sample_grad.frag compiles into the PC's container, literals and resources
+[00:56:04.849] PASS: xsc: vk_loop_sample_computed.frag compiles into the PC's container, literals and resources
+[00:56:04.849] PASS: xsc: vk_loop_derivative.frag compiles into the PC's container, literals and resources
+[00:56:04.851] PASS: xsc: vk_loop_parallax.frag compiles into the PC's container, literals and resources
+[00:56:04.851] PASS: xsc: vk_vertex_loop_sample.vert compiles into the PC's container, literals and resources
+[00:56:04.854] PASS: xsc: vk_loop_sample_grid.frag compiles into the PC's container, literals and resources
+[00:56:04.855] PASS: xsc: vk_scalar_input_loop.frag compiles into the PC's container, literals and resources
+[00:56:04.860] PASS: xsc: vk_scalar_input.frag compiles into the PC's container, literals and resources
+[00:56:04.861] PASS: xsc: vk_vertex_scalar_input.vert compiles into the PC's container, literals and resources
+[00:56:04.862] PASS: xsc: vk_instance_cells.vert compiles into the PC's container, literals and resources
+[00:56:04.863] PASS: xsc: vk_instance_step.vert compiles into the PC's container, literals and resources
+[00:56:04.866] PASS: xsc: vk_indexed_reads.vert compiles into the PC's container, literals and resources
+[00:56:04.867] PASS: xsc: hlsl/grid_vs.hlsl compiles into the PC's container, literals and resources
+[00:56:04.867] PASS: xsc: hlsl/grid_link_ps.hlsl compiles into the PC's container, literals and resources
+[00:56:04.868] PASS: xsc: hlsl/grid_vpos_ps.hlsl compiles into the PC's container, literals and resources
+[00:56:04.868] PASS: xsc: hlsl/grid_vface_ps.hlsl compiles into the PC's container, literals and resources
+[00:56:04.869] PASS: xsc: hlsl/grid_depth_ps.hlsl compiles into the PC's container, literals and resources
+[00:56:04.869] PASS: xsc: hlsl/grid_gaps_vs.hlsl compiles into the PC's container, literals and resources
+[00:56:04.870] PASS: xsc: hlsl/grid_gaps_ps.hlsl compiles into the PC's container, literals and resources
+[00:56:04.871] PASS: xsc: hlsl/grid_loop_ps.hlsl compiles into the PC's container, literals and resources
+[00:56:04.879] PASS: xsc: hlsl/grid_skin_vs.hlsl compiles into the PC's container, literals and resources
+[00:56:04.880] PASS: xsc: hlsl/grid_binding_ps.hlsl compiles into the PC's container, literals and resources
+[00:56:04.882] PASS: xsc: hlsl/grid_if_ps.hlsl compiles into the PC's container, literals and resources
+[00:56:04.886] PASS: xsc: hlsl/grid_return_ps.hlsl compiles into the PC's container, literals and resources
+[00:56:04.888] PASS: xsc: hlsl/grid_switch_ps.hlsl compiles into the PC's container, literals and resources
+[00:56:04.891] PASS: xsc: hlsl/grid_discard_ps.hlsl compiles into the PC's container, literals and resources
+[00:56:04.891] PASS: net: net_host.txt names the PC
+[00:56:04.900] net: connected to 192.168.1.196; getsockname gives 0.0.0.0, port 1202
+[00:56:04.911] PASS: net: TCP to the PC and back, through send and recv
+[00:56:04.916] net: polled for an echo: sent 11, poll 1, revents 0x0001, recv 11, errno 2
+[00:56:04.916] PASS: net: an echo waiting to be read polls as POLLIN, not POLLPRI
+[00:56:04.921] net: the PC sees the console at 192.168.1.108
+[00:56:04.926] PASS: net: a socket is a descriptor: fstat, write, read and close
+[00:56:04.926] net: link 0B, error 0; address 192.168.1.108, error 0
+[00:56:04.926] PASS: net: the link is active, and xsdk_net_address gives the address the PC sees
+[00:56:04.927] net: getifaddrs 0: eth0, flags 41, an address
+[00:56:04.927] PASS: getifaddrs: one interface, up and running, with the address the PC sees
+[00:56:04.930] PASS: net: UDP to the PC and back, through sendto and recvfrom
+[00:56:05.157] PASS: net: a connection from the PC, accepted
+[00:56:05.174] net: example.com: found at 172.66.147.243
+[00:56:05.174] PASS: net: getaddrinfo looks a host name up
+[00:56:05.174] PASS: net: inet_pton and inet_ntop take dotted addresses, and refuse others
+[00:56:05.174] net: a connection to the console's port 7379: connect -1, errno 111
+[00:56:05.175] PASS: net: a connection to a closed port is refused, ECONNREFUSED
+[00:56:05.175] net: without blocking: revents 000C, SO_ERROR 5
+[00:56:05.175] PASS: net: a refused connection without blocking gives POLLERR and an SO_ERROR
+[00:56:05.186] PASS: net: a non-blocking connection completes through poll, and recv with nothing there gives EAGAIN
+[00:56:05.391] net: recv with a 200 ms SO_RCVTIMEO returned -1, errno 11, after 200 ms
+[00:56:05.391] PASS: net: a blocking recv with a 200 ms SO_RCVTIMEO fails with EAGAIN within 300 ms
+[00:56:05.614] net: sends with a 200 ms SO_SNDTIMEO: 196612 bytes went, then -1, errno 11, after 199 ms
+[00:56:05.614] PASS: net: a blocking send with SO_SNDTIMEO fails with EAGAIN once the PC's window fills
+[00:56:05.826] net: options set 1, read 1: SO_RCVTIMEO 1.500000 s, SO_SNDTIMEO 0.250000 s, SO_LINGER {1, 0}
+[00:56:05.826] PASS: net: getsockopt reads SO_RCVTIMEO, SO_SNDTIMEO and SO_LINGER back as set
+[00:56:06.131] net: closed with SO_LINGER {1, 0}, the PC saw open
+[00:56:06.131] PASS: net: closed with SO_LINGER {1, 0}, the PC sees no FIN, the connection left open as XAM does
+[00:56:06.208] net: 33 TCP connections open at once, the last descriptor 68; SO_RCVBUF 65700
+[00:56:06.208] PASS: net: 33 TCP connections open at once, the last numbered past select's and echoing through poll; SO_RCVBUF at least the raised 63 KB
+[00:56:06.212] PASS: net: 1000 sockets opened and closed in turn
+[00:56:06.213] PASS: static constructors run before main
+[00:56:06.213] PASS: aligned and over-aligned allocation
+[00:56:06.214] PASS: jthreads share a mutex and condition variable
+[00:56:06.214] PASS: thread_local differs per thread
+[00:56:06.214] PASS: thread control: a std::thread moves through its borrowed kernel handle
+[00:56:06.231] PASS: 32-bit atomic count
+[00:56:06.231] PASS: 64-bit atomic count
+[00:56:06.433] atomics: over a 200 ms wait the waiter yielded 16 times and blocked 1 times
+[00:56:06.433] PASS: atomic wait sleeps until notified
+[00:56:06.436] PASS: exception thrown and caught
+[00:56:06.436] PASS: exception passed between threads
+[00:56:06.437] PASS: dynamic_cast and typeid
+[00:56:06.473] unwind: of 200 throws, 0 lost registers with an empty catch (first run 200), 0 with a catch that reads them (first run 200)
+[00:56:06.473] PASS: unwind: every one of 400 throws gives back r14-r31 whole, f14-f31 and v14-v31
+[00:56:06.474] unwind: the deepest frame had changed r14-r31 low halves FFFFC000, high halves FFFFC000, f14-f31 FFFFC000, v14-v31 FFFFC000
+[00:56:06.474] unwind: after, its caller found changed r14-r31 low halves 00000000, high halves 00000000, f14-f31 00000000, v14-v31 00000000
+[00:56:06.474] unwind: frame 0 returns to 8222D71C, CFA 7010EF90: r14 FFFFFFFFFFFFFFFF, r31 FFFFFFFFFFFFFFFF, f14 0000000000000000
+[00:56:06.474] unwind: frame 1 returns to 8222D700, CFA 7010F230: r14 FFFFFFFFFFFFFFFF, r31 FFFFFFFFFFFFFFFF, f14 0000000000000000
+[00:56:06.474] unwind: frame 2 returns to 8222D700, CFA 7010F4D0: r14 FFFFFFFFFFFFFFFF, r31 FFFFFFFFFFFFFFFF, f14 0000000000000000
+[00:56:06.475] unwind: frame 3 returns to 8222D700, CFA 7010F770: r14 FFFFFFFFFFFFFFFF, r31 FFFFFFFFFFFFFFFF, f14 0000000000000000
+[00:56:06.475] unwind: frame 4 returns to 8222D834, CFA 7010FA10: r14 5A00000EC300000E, r31 5A00001FC300001F, f14 3FF0000E1234000E
+[00:56:06.475] unwind: frame 5 returns to 82224614, CFA 7010FA70: r14 5A00000EC300000E, r31 5A00001FC300001F, f14 3FF0000E1234000E
+[00:56:06.475] unwind: deepest frame: r14 FFFFFFFFFFFFFFFF, r31 FFFFFFFFFFFFFFFF, f14 0000000000000000, v14 FFFFFFFF
+[00:56:06.476] unwind: in the catch: r14 5A00000EC300000E, r31 5A00001FC300001F, f14 3FF0000E1234000E, v14 7100000E
+[00:56:06.476] unwind: after: r14 5A00000EC300000E, r31 5A00001FC300001F, f14 3FF0000E1234000E, v14 7100000E
+[00:56:06.476] PASS: unwind: r14-r31 whole, f14-f31 and v14-v31, all overwritten below, come back through a C++ exception
+[00:56:06.476] unwind: the deepest frame had changed r14-r31 low halves FFFFC000, high halves FFFFC000, f14-f31 FFFFC000, v14-v31 FFFFC000
+[00:56:06.477] unwind: after, its caller found changed r14-r31 low halves 00000000, high halves 00000000, f14-f31 00000000, v14-v31 00000000
+[00:56:06.477] PASS: unwind: the same come back through setjmp and longjmp
+[00:56:06.477] fp align: writing and reading floats and doubles at offsets 0 to 7
+[00:56:06.477] fp align: 0 of 76 reads gave back other bits
+[00:56:06.478] PASS: fp align: floats and doubles written and read back at every offset from 0 to 7, through memcpy, std::bit_cast and packed structs
+[00:56:06.729] chrono: a 250 ms sleep took 250 ms on steady_clock
+[00:56:06.729] PASS: steady_clock times a known delay
+[00:56:06.729] chrono: system_clock reads 2026-12-06 23:56:06 UTC
+[00:56:06.729] PASS: system_clock gives a plausible date
+[00:56:06.730] open: NtCreateFile(game:\xsdk_fs_test) failed: 0xC0000034
+[00:56:06.731] PASS: filesystem creates a directory
+[00:56:06.732] PASS: filesystem lists a directory
+[00:56:06.732] filesystem: absolute() gives game:/game:/xsdk_fs_test/file.txt, weakly_canonical() game:/game:/xsdk_fs_test/file.txt
+[00:56:06.733] PASS: filesystem reaches a file through absolute() and weakly_canonical()
+[00:56:06.737] PASS: filesystem renames a file over another, and a directory
+[00:56:06.744] PASS: filesystem remove_all removes folders within folders
+[00:56:06.745] PASS: filesystem removes a directory
+[00:56:06.750] library: heap in use 37336 -> 37336 after 10000 std::mutex
+[00:56:06.750] PASS: library: 10,000 std::mutex locked and let go leave the heap whole
+[00:56:06.750] PASS: library: zeroed memory is a mutex that locks twice, and unlocks twice
+[00:56:06.750] PASS: library: PTHREAD_MUTEX_INITIALIZER is all zeros
+[00:56:16.951] PASS: library: six threads racing a mutex's first use count whole
+[00:56:16.958] PASS: library: std::aligned_alloc gives a 256-byte aligned block
+[00:56:16.959] PASS: library: std::timespec_get gives TIME_UTC and a time after 2020
+[00:56:16.959] PASS: library: std::timespec_get refuses another base
+[00:56:16.959] PASS: library: std::quick_exit and std::at_quick_exit link
+[00:56:16.959] PASS: library: code flushed with __builtin___clear_cache returns 42
+[00:56:16.959] PASS: library: rewritten code flushed with __builtin___clear_cache returns 99
+[00:56:16.960] PASS: library: a range across two lines flushed with __builtin___clear_cache returns 42
+[00:56:16.960] PASS: library: the C.UTF-8 locale is there
+[00:56:16.960] PASS: library: c32rtomb writes U+20AC as E2 82 AC
+[00:56:16.960] PASS: library: mbrtoc32 reads E2 82 AC as U+20AC
+[00:56:16.961] PASS: library: mbrtoc16 gives U+1F600 as D83D, then DE00 with (size_t)-3
+[00:56:16.962] PASS: library: c16rtomb writes D83D DE00 as the four bytes of U+1F600
+[00:56:16.962] PASS: library: mbrtoc8 gives U+20AC as E2, then 82 and AC with (size_t)-3
+[00:56:16.962] PASS: library: c8rtomb holds E2 82 until AC, then writes the three bytes
+[00:56:16.962] PASS: library: c16rtomb refuses a lone low surrogate
+[00:56:16.963] PASS: library: c32rtomb refuses a code point past U+10FFFF
+[00:56:16.963] open: NtCreateFile(game:\xsdk_lib_test) failed: 0xC0000034
+[00:56:16.966] PASS: library: a test directory
+[00:56:16.967] PASS: library: last_write_time sets a time
+[00:56:16.968] PASS: library: last_write_time reads it back within 2 s
+[00:56:16.968] library: fs::space available 414671470592 bytes, statvfs 414671470592
+[00:56:16.969] PASS: library: fs::space has what statvfs has
+[00:56:16.971] library: 60 thread-local slots are free at the start
+[00:56:18.972] PASS: library: two readers hold a shared_mutex at once
+[00:56:18.988] PASS: library: a writer holds a shared_mutex alone, readers never beside it
+[00:56:18.989] PASS: library: shared_mutex try_lock fails while a reader holds it
+[00:56:19.041] library: timed_mutex::try_lock_for(50 ms) gave 0 after 51.97 ms
+[00:56:19.041] PASS: library: timed_mutex::try_lock_for times out within 2 ms before and 10 ms after its limit
+[00:56:19.073] library: timed_mutex::try_lock_until(+30 ms) gave 0 after 31.47 ms
+[00:56:19.073] PASS: library: timed_mutex::try_lock_until times out within 2 ms before and 10 ms after its limit
+[00:56:19.104] PASS: library: timed_mutex::try_lock_for takes the lock a release inside its limit leaves
+[00:56:19.148] PASS: library: recursive_timed_mutex holds across two locks and frees after two unlocks
+[00:56:19.148] PASS: library: a barrier of six threads holds each phase until all arrive, and completes it once
+[00:56:19.149] PASS: library: a latch of six opens once all have counted down
+[00:56:19.179] PASS: library: counting_semaphore::try_acquire_for times out when empty, near its limit
+[00:56:19.179] PASS: library: counting_semaphore::release(6) lets six threads through, and no more
+[00:56:19.182] PASS: library: binary_semaphore passes 1,000 rounds between two threads
+[00:56:19.196] PASS: library: osyncstream's lines from six threads never interleave
+[00:56:19.197] library: heap in use 37784 -> 37784 around a synchronized_pool_resource
+[00:56:19.197] PASS: library: six threads draw from a synchronized_pool_resource, each sum right
+[00:56:19.197] PASS: library: a synchronized_pool_resource gives its heap back when it goes
+[00:56:19.200] library: heap in use 37784 -> 37784 after 1000 x a shared_mutex locked and shared-locked
+[00:56:19.200] PASS: library: 1000 x a shared_mutex locked and shared-locked leave the heap whole
+[00:56:19.201] library: heap in use 37784 -> 37784 after 1000 x a timed_mutex locked
+[00:56:19.201] PASS: library: 1000 x a timed_mutex locked leave the heap whole
+[00:56:19.202] library: heap in use 37784 -> 37784 after 1000 x a recursive_mutex locked twice
+[00:56:19.203] PASS: library: 1000 x a recursive_mutex locked twice leave the heap whole
+[00:56:19.206] library: heap in use 37784 -> 37784 after 1000 x a condition_variable notified
+[00:56:19.207] PASS: library: 1000 x a condition_variable notified leave the heap whole
+[00:56:19.213] library: heap in use 37784 -> 37784 after 100 x a thread made and joined
+[00:56:19.213] PASS: library: 100 x a thread made and joined leave the heap whole
+[00:56:19.213] library: 60 thread-local slots are free
+[00:56:19.213] PASS: library: a thread-local slot is free for a thread_local destructor's list

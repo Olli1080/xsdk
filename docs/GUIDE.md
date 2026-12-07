@@ -314,7 +314,10 @@ start a thread on its creator's hardware thread, so every thread a title starts 
   Abandoned mutants return `STATUS_ABANDONED_WAIT_0`. `NT_SUCCESS` alone does not distinguish a successful wait
   from `STATUS_TIMEOUT`. Zero-initialize an 8-byte-aligned `SLIST_HEADER`.
 - **Mutexes, condition variables, read-write locks, `once` and keys** are pthreads', and `std::mutex` and the rest on
-  them. Free a mutex only once no thread can lock it again (docs/PITFALLS.md).
+  them. Free a mutex only once no thread can lock it again (docs/PITFALLS.md). A `once` runs its routine under a state
+  of its own, so the routine may wait for a thread that runs another `once` (`std::async`'s `get` does). A thread's key
+  destructors run newest key first, which GCC's emulated `thread_local` relies on to destroy its objects before it frees
+  their storage.
 - **Atomics** cost by their order: a relaxed `__atomic_fetch_add` 55 ns, acquire or release 70, seq_cst 125, against
   16 ns for a plain increment (docs/HARDWARE.md, "Counted loops end in bdnz, milestone 52"). C++'s `operator++` on a
   `std::atomic` and the `__sync_*` calls are seq_cst, so ask for `memory_order_relaxed` where a counter orders nothing,

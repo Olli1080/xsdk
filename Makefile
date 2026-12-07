@@ -51,7 +51,7 @@ TEST_SOURCES := tests/main.c tests/test_image.c tests/test_memory.c tests/test_t
 	tests/test_pthread.c tests/test_clocks.c tests/test_kernel_entry.c tests/kernel_entry_check.S tests/test_files.c tests/test_remove_open.c \
 	tests/test_input.c tests/test_audio.c tests/audio_frame.c tests/test_cpp_objects.cpp tests/test_cpp_threads.cpp \
 	tests/test_cpp_atomics.cpp tests/test_cpp_exceptions.cpp tests/test_cpp_unwind.cpp tests/test_fp_align.cpp \
-	tests/test_cpp_chrono.cpp tests/test_cpp_filesystem.cpp tests/test_cpp_library.cpp \
+	tests/test_cpp_chrono.cpp tests/test_cpp_filesystem.cpp tests/test_cpp_library.cpp tests/test_cpp_stdlib.cpp \
 	tests/test_cpp_format.cpp tests/test_gpu.c tests/test_present.c tests/test_triangle.c tests/test_texture.c \
 	tests/test_render.c tests/test_pacing.c tests/bar_scene.c tests/test_scale.c tests/test_constants.c \
 	tests/test_indexed.c tests/test_depth.c tests/test_depth_clamp.c tests/test_raster.c tests/test_sampling.c \
@@ -61,7 +61,7 @@ TEST_SOURCES := tests/main.c tests/test_image.c tests/test_memory.c tests/test_t
 	tests/test_interrupts.c tests/test_xsc.c tests/test_cube_volume.c tests/test_targets.c tests/test_resolve_rect.c \
 	tests/test_visibility.c tests/test_tiles.c tests/test_instancing.c tests/test_indexed_reads.c tests/test_xam.c \
 	tests/test_hlsl.c tests/test_text.c tests/test_system.c tests/test_objects.c tests/test_semaphore.c tests/test_thread_control.c tests/test_pages.c \
-	tests/jit_pool.S
+	tests/status_screen.c tests/jit_pool.S
 TEST_OBJECTS := $(patsubst tests/%,$(BUILD)/tests/%.o,$(basename $(TEST_SOURCES)))
 # The text checks compare what's drawn with the font's bits in src/text_font.h.
 $(BUILD)/tests/test_text.o: CFLAGS += -Isrc
@@ -84,7 +84,7 @@ PROBES := probe_spin probe_print probe_cp probe_ring probe_interrupt probe_expor
 	probe_display probe_guide probe_resolve probe_triangle probe_vblank probe_720p probe_constants probe_mip_tail \
 	probe_draw_after_resolve probe_pixel_rate probe_unroll probe_hiz probe_net probe_texel_rate probe_draw_cost \
 	probe_gpu_draw_cost probe_fault probe_depth_export probe_queries probe_occlusion probe_objects probe_exec probe_query_memory \
-	probe_audio probe_byterev probe_exfat_seam probe_exfat_write probe_mass_speed probe_dump_launch probe_hdd_security probe_storage_state probe_xam_exports probe_signin probe_profile_create probe_large_file
+	probe_audio probe_byterev probe_exfat_seam probe_exfat_write probe_mass_speed probe_dump_launch probe_hdd_security probe_storage_state probe_xam_exports probe_signin probe_profile_create probe_large_file probe_cpp_files probe_thread_local
 # vulkan4xenon milestone 28's tries at the sample counts, a probe_occlusion_<try>.xex each, in the order to run them
 # (results/2026-10-16-vulkan4xenon-milestone-28/builds.sh); outside all.
 OCCLUSION_TRIES := registers viz_query reset reset_copy reset_event flush resolve no_counters group_all group_clock \
@@ -108,7 +108,7 @@ EXFAT_TITLES := exfat_load exfat_check exfat_check_hdd exfat_corrupt exfat_forma
 all: $(BUILD)/m55_check.xex $(BUILD)/xsdk_test.xex $(BUILD)/host/libxsc.so $(BUILD)/libxsdk_plugin.a \
 	$(BUILD)/audio_check.xex $(BUILD)/pacing_test.xex \
 	$(BUILD)/guide_check.xex $(BUILD)/save_check.xex $(BUILD)/save_check_t2.xex $(BUILD)/terminate_check.xex \
-	$(BUILD)/launch_check.xex $(BUILD)/launch_target.xex $(BUILD)/launch_from_store.xex $(PROBES:%=$(BUILD)/%.xex) \
+	$(BUILD)/launch_check.xex $(BUILD)/launch_target.xex $(BUILD)/launch_from_store.xex $(BUILD)/library_check.xex $(PROBES:%=$(BUILD)/%.xex) \
 	$(BUILD)/exfat.xex $(EXFAT_TITLES:%=$(BUILD)/%.xex)
 
 # Configures CMake project $(1) in $(2) with this toolchain, afresh when $(2) was configured with another, whose
@@ -183,6 +183,23 @@ $(BUILD)/launch_target.xex: $(BUILD)/launch_target.elf tools/elf2xex.py
 # The title for the XbStore client's Start button (tests/launch_from_store.c).
 $(BUILD)/launch_from_store.xex: $(BUILD)/launch_from_store.elf tools/elf2xex.py
 	$(PYTHON) tools/elf2xex.py --title-id 0x58534454 --title-name "xsdk launch_from_store" $< $@
+
+# Milestone 79's library checks alone (tests/library_check.cpp), which xsdk_test also runs.
+LIBRARY_CHECK_OBJECTS := $(BUILD)/tests/library_check.o $(BUILD)/tests/test_cpp_stdlib.o $(BUILD)/tests/status_screen.o
+$(BUILD)/library_check.elf: $(LIBRARY_CHECK_OBJECTS) $(BUILD)/libxsdk.a src/xsdk.ld
+	$(CC) $(LDFLAGS) -o $@ $(LIBRARY_CHECK_OBJECTS) $(LIBS)
+
+$(BUILD)/library_check.xex: $(BUILD)/library_check.elf tools/elf2xex.py
+	$(PYTHON) tools/elf2xex.py --title-id 0x58534455 --title-name "xsdk library_check" $< $@
+
+# fstream and filesystem past 2 GiB, with the status screen.
+PROBE_CPP_FILES_OBJECTS := $(BUILD)/tests/probe_cpp_files.o $(BUILD)/tests/status_screen.o
+$(BUILD)/probe_cpp_files.elf: $(PROBE_CPP_FILES_OBJECTS) $(BUILD)/libxsdk.a src/xsdk.ld
+	$(CC) $(LDFLAGS) -o $@ $(PROBE_CPP_FILES_OBJECTS) $(LIBS)
+
+PROBE_THREAD_LOCAL_OBJECTS := $(BUILD)/tests/probe_thread_local.o $(BUILD)/tests/status_screen.o
+$(BUILD)/probe_thread_local.elf: $(PROBE_THREAD_LOCAL_OBJECTS) $(BUILD)/libxsdk.a src/xsdk.ld
+	$(CC) $(LDFLAGS) -o $@ $(PROBE_THREAD_LOCAL_OBJECTS) $(LIBS)
 
 $(BUILD)/probe_%.elf: $(BUILD)/tests/probe_%.o $(BUILD)/libxsdk.a src/xsdk.ld
 	$(CC) $(LDFLAGS) -o $@ $(BUILD)/tests/probe_$*.o $(LIBS)

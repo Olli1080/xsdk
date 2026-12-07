@@ -192,6 +192,11 @@ it removes.
 
 ## Questions the console hasn't answered
 
+- **A wait of about a second in `std::async`.** In `library_check` on the console (2026-12-07) the `std::async` checks
+  that start a thread took 0.8 to 1.8 s each and a thread made and joined takes under 5 ms; the first permutation of
+  `probe_thread_local` that crashed also spent 1.6 s before it did. Whether `pthread_once`'s 1 ms poll, the condition
+  variable under `std::future` or something else waits isn't known (docs/scope/79-findings.md, F24). A probe timing
+  `std::async(...).get()` with a trivial task, 20 times, would say whether it is every call or the first.
 - **A 5 s wait on a thread's handle that timed out within milliseconds.** In xsdk_test's audio checks at `aac0931`,
   `NtWaitForSingleObjectEx` on a feeder's or busy thread's handle, `USER_MODE`, relative 5 s, returned `STATUS_TIMEOUT`
   after 0.5 to 12.6 ms by the time base, once on a thread that had ended 76 ms before (docs/HARDWARE.md, "Audio's

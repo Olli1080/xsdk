@@ -34,6 +34,9 @@ unknown.
 | F20 | `fs::last_write_time(path, time)` fails with `function_not_supported`: newlib's `<utime.h>` declares no `utime`, so configure leaves `_GLIBCXX_USE_UTIME` off | Medium | High (configure's test, `c++config.h`, fs_ops.cc:1102-1113) | step 2: done on the PC (`_GLIBCXX_USE_UTIME` set); console 2026-12-06: `last_write_time` sets a time and reads it back within 2 s |
 | F21 | newlib is built without multibyte support (`_MB_CAPABLE` off, `_MB_LEN_MAX` 1), so `setlocale(LC_CTYPE, "C.UTF-8")` returns NULL on the console and `<cuchar>`'s six functions, which the milestone wrote for a UTF-8 locale, went unchecked | Medium | High (console log, `newlib.h`) | fixed (`--enable-newlib-mb`); console 2026-12-06: `C.UTF-8` and the six `<cuchar>` checks pass |
 | F22 | newlib's `fgetpos` and `fsetpos` go through `ftell` and `fseek`, which take a `long`, so they fail past 2 GiB with a 64-bit `fpos_t`; the spike said they reached `lseek` with 64 bits | Medium | High (newlib stdio/fgetpos.c, fsetpos.c; console `large_file` 2026-12-06: 3 of 32 checks) | fixed in newlib-xsdk.patch (`_ftello_r`, `_fseeko_r`); console 2026-12-06: `large_file` all 32 checks pass |
+| F23 | `std::shared_mutex` and `std::pmr::synchronized_pool_resource` leaked 112 bytes each: libstdc++'s `~__shared_mutex_pthread` is `= default` when `PTHREAD_RWLOCK_INITIALIZER` exists, so `pthread_rwlock_destroy` never ran, and xsdk's rwlock allocated two condition variables on first use | Medium | High (console heap counts: 112 bytes a lock) | fixed in src/pthread.c (the lock holds its state, as the mutex does); console 2026-12-07: `library_check` 57 of 57 |
+| F24 | `pthread_once` ran every routine under one lock all `once`s shared, so `std::async(...).get()` deadlocked: `get` joins inside `call_once`, and the task's thread needed another `once` | High | High (console: `probe_thread_local` permutations 62 and 63 hung; log gone, table quoted below) | fixed in src/pthread.c (a state per `once`); console 2026-12-07: `library_check` async checks pass |
+| F25 | A thread's key destructors ran oldest key first, so emutls freed the storage of `thread_local` objects before libstdc++ destroyed them; two threads ending together then crashed the title | High | Medium (inferred from libgcc/libstdc++ source and the console pattern, no stack) | fixed in src/pthread.c (newest key first); console 2026-12-07: 9 of 9 crashes gone, `library_check` 68 of 68 |
 
 ## F1. The time zone decision doesn't hold
 
@@ -336,6 +339,72 @@ failed: `fgetpos`, `fsetpos back` and `ftell refuses 3 GiB with EOVERFLOW`.
   newlib's behaviour, `EOVERFLOW` past `LONG_MAX`, which is POSIX's for a `long` that can't hold the offset.
 - **Console after the fix** (2026-12-06, large_file-hdd-after-fgetpos-fix.log): `probe_large_file: all passed, 0 failed`:
   `fgetpos`, `fsetpos back` and `ftell refuses 3 GiB with EOVERFLOW` pass with the other 29.
+
+## F23. `shared_mutex` and the pool resource leaked 112 bytes
+
+`library_check` on the console (2026-12-07, results/2026-12-07-milestone-79-library-checks/library_check-1-first-run-pool-leak.log):
+every check passed but "a `synchronized_pool_resource` gives its heap back when it goes": the heap held 112 bytes more
+after it. Checks of each primitive alone (`-2-shared_mutex-leaks-112-bytes.log`) put them on `std::shared_mutex`:
+1,000 of them locked and shared-locked left the heap 112,000 bytes larger, and a mutex, a timed mutex, a recursive mutex, a
+condition variable, a thread, a latch, a barrier and a semaphore left none.
+- **Cause:** with `PTHREAD_RWLOCK_INITIALIZER` defined, libstdc++'s `__shared_mutex_pthread` has `~__shared_mutex_pthread() = default`
+  and never calls `pthread_rwlock_destroy`, the same trap `std::mutex` had. xsdk's rwlock made two condition
+  variables on first use and freed them in `pthread_rwlock_destroy`, so a `shared_mutex` leaked them; the pool resource
+  holds one. The old PARITY row said "None known" and the mutex check passed, so only the heap check found it.
+- **Fix:** `pthread_rwlock_t` is now 128 bytes in newlib-xsdk.patch (`_pthreadtypes.h`, `__XSDK__`), and `ReadWriteLock` in
+  src/pthread.c holds its state, a mutex and two `Condition` queues inline, set up on first use through the same
+  three-state word as the mutex (zeroed memory is an unlocked lock). Nothing is allocated, so nothing can leak, and the
+  init and destroy calls only zero it. A toolchain rebuild carried the header change; the ABI marker was not bumped.
+- **Console after the fix:** `library_check-3-after-rwlock-fix-57-of-57.log`: 57 of 57.
+
+## F24. `pthread_once` under one lock: `std::async` hung
+
+`probe_thread_local` (tests/probe_thread_local.cpp, `thread_local` run 1, 2026-12-07): permutations 62 and 63,
+"`thread_local` with a `std::string` or a destructor in a `std::async` task", ended in a black screen with no
+"threads done" line; the other 71 of that run's 73 gave a result. No other title had run `std::async`.
+- **Cause:** `pthread_once` took one critical section for all `once`s while it ran the routine. libstdc++'s
+  `_Async_state_impl::_M_complete_async` does `call_once(_M_once, &thread::join, &_M_thread)`: `get()` joins the task's thread
+  inside the routine. The task's thread, at its first `thread_local` (libgcc's emutls and libstdc++'s `__cxa_thread_atexit`
+  each start with a `__gthread_once`), needs the same lock and waits for the main thread, which waits for it.
+- **Fix:** each `once` carries its own state (not run, running, done); a caller that finds it running polls every
+  millisecond. A routine that waits for another thread no longer blocks another `once`. POSIX leaves a `once` that
+  waits for itself undefined, as before.
+- **Checks:** `library_check`'s step "async, futures and call_once": `std::async` with a value, with a
+  `thread_local std::string`, with an exception out of `get()`, a `call_once` that waits for a thread running another
+  `call_once`, eight threads on one `once_flag`, a `shared_future` for four threads, a `packaged_task`. All pass
+  (`library_check-4-68-of-68.log`).
+- **Not explained:** the first `std::async` checks took 0.8 to 1.8 s each in the run after the fix (log gone; seen in
+  the same run's timestamps), where a thread made and joined takes under 5 ms. A wait of about a second somewhere in
+  `std::async`'s path is open (TODO.md).
+
+## F25. Key destructors in the wrong order crashed `thread_local` objects
+
+The question: `xsdk_test` crashed twice at the first thread that used a `thread_local std::string` (results/
+2026-12-07-milestone-79-library-checks/xsdk_test-crash-*.log), not in `library_check`. `probe_thread_local` runs each
+permutation of what ran before, what a thread does and how it is made in its own process, so a crash ends one.
+- **Run 1** (73 permutations): 67 ok, 6 did not finish: one `std::string` in a `join`ed thread after a
+  `thread_local std::string` on the main thread (35, never again), the two `std::async` hangs (F24), and three with two or eight
+  threads at once (a `std::string` at two, a `std::string` and a destructor object at eight).
+- **Run 2** (96 permutations, with 25 rounds of two and eight threads and the heap, `call_once` and a plain key
+  taken apart): 86 ok, 9 crashed, all `thread_local` objects with a destructor (`std::string`, a namespace-scope
+  `std::string`, a type with a destructor) at two or eight threads; `thread_local int`, a local `std::string`,
+  `call_once` and a key with a destructor in 25 rounds of two and eight threads did not crash
+  (`thread_local-2-tail-of-run-with-9-crashes.log` ends with that table). One failure was the test's own (a key never made).
+  None of the setups (exceptions, 100 threads, every slot taken, `mallinfo`, `pthread_exit` with a key destructor,
+  locks, heap churn, the status screen open or closed, or what `library_check` runs before) made a single-thread
+  permutation fail.
+- **Cause, inferred:** `run_key_destructors` went through the 64 slots from 0 up. libgcc's emutls makes its key when the
+  first `thread_local` is touched, before the object is built, and libstdc++'s `__cxa_thread_atexit` makes the key for the
+  list of destructors when the first object registers one: emutls's key is always the older. emutls's destructor frees
+  each thread's storage, the objects included, and the list then calls `~string` on freed blocks. With one thread allocating,
+  `free` writes only the block's first word and the object survives; with two, the other thread's `malloc` can take
+  the block in between. This fits what ran, and nothing else was found; no stack or trace shows it.
+- **Fix:** `run_key_destructors` (src/pthread.c) runs newest key first. Checks in `library_check`: a thread's two
+  keys end newest first, and four threads at once, 50 rounds, each with `thread_local` objects that have destructors (the
+  crash on the console). Both pass; `probe_thread_local` gives 95 of 96 (the test's own failure) and then 96 of 96, with no
+  crash and no hang (`thread_local-3-...`, `-4-...`).
+- **A user key made before libgcc's** that touches a `thread_local` in its destructor now runs after emutls freed it:
+  the storage is made again on the touch and freed in the next round (`DESTRUCTOR_ROUNDS` is 4). Untried.
 
 ## Checked and fine
 

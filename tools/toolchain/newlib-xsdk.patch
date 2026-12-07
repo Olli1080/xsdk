@@ -331,6 +331,30 @@
  
  /* Condition Variables */
  
+@@ -218,9 +233,23 @@
+ /* POSIX Reader/Writer Lock Types */
+ 
+ #if defined(_POSIX_READER_WRITER_LOCKS)
++#ifdef __XSDK__
++/* The Xbox 360 SDK's reader/writer lock holds everything it needs, as its
++   mutex does: a state word, a mutex, two queues and the counts, 128 bytes
++   (src/pthread.c in the SDK).  All zeros is an unlocked lock, and one that
++   goes away leaves nothing behind: libstdc++'s shared_mutex never destroys
++   one while PTHREAD_RWLOCK_INITIALIZER exists.  */
++typedef struct {
++  __uint32_t state;
++  __uint32_t words[31];
++} pthread_rwlock_t;                          /* POSIX RWLock Object */
++
++#define _PTHREAD_RWLOCK_INITIALIZER { 0, { 0 } }
++#else
+ typedef __uint32_t pthread_rwlock_t;         /* POSIX RWLock Object */
+ 
+ #define _PTHREAD_RWLOCK_INITIALIZER ((pthread_rwlock_t) 0xFFFFFFFF)
++#endif
+ 
+ typedef struct {
+   int   is_initialized;       /* is this structure initialized? */
 --- a/newlib/libc/stdio/fgetpos.c
 +++ b/newlib/libc/stdio/fgetpos.c
 @@ -69,7 +69,7 @@

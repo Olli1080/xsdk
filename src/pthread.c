@@ -23,6 +23,7 @@ enum {
 	THREAD_DETACHED = 1,
 	THREAD_ENDED = 2,
 	ONCE_DONE = 1,
+	ONCE_RUNNING = 2,
 	// glibc's PTHREAD_STACK_MIN; newlib defines one only for Xilinx's kernel.
 	STACK_MIN_BYTES = 16 * 1024,
 };
@@ -50,18 +51,24 @@ typedef struct {
 	clockid_t clock;
 } Condition;
 
+// A reader/writer lock holds everything it needs, as a mutex does: newlib's pthread_rwlock_t is as big as this
+// (newlib-xsdk.patch), PTHREAD_RWLOCK_INITIALIZER is all zeros, and one that goes away leaves nothing behind. libstdc++'s
+// shared_mutex never destroys one when PTHREAD_RWLOCK_INITIALIZER exists, so a lock that took heap blocks would leak
+// them (docs/scope/79-findings.md). Its two queues are Conditions, not pthread_cond_t handles, which would allocate.
 typedef struct {
+	uint32_t state;
 	pthread_mutex_t mutex;
-	pthread_cond_t readers_go;
-	pthread_cond_t writers_go;
+	Condition readers_go;
+	Condition writers_go;
 	uint32_t readers;
 	uint32_t writers_waiting;
-	bool writer;
+	uint32_t writer;
 } ReadWriteLock;
+
+_Static_assert(sizeof(ReadWriteLock) == sizeof(pthread_rwlock_t), "newlib's pthread_rwlock_t holds a ReadWriteLock");
 
 static uint32_t self_slot = TLS_OUT_OF_INDEXES;
 static void (*key_destructors[KEY_SLOTS])(void *);
-static RTL_CRITICAL_SECTION once_lock;
 static RTL_CRITICAL_SECTION creation_lock;
 static uint32_t yield_count;
 static uint32_t blocking_wait_count;
@@ -75,7 +82,6 @@ void xsdk_thread_wait_counts(uint32_t *yields, uint32_t *blocking_waits)
 // libstdc++ reaches this file only through weak references, which never pull an object out of a library.
 void xsdk_pthread_init(void)
 {
-	RtlInitializeCriticalSection(&once_lock);
 	RtlInitializeCriticalSection(&creation_lock);
 	self_slot = KeTlsAlloc();
 	if (self_slot == TLS_OUT_OF_INDEXES)
@@ -125,11 +131,17 @@ static void release_thread(Thread *thread)
 	free(thread);
 }
 
+// The newest key's destructor runs first. With emulated TLS, libgcc's emutls makes its key before libstdc++ makes the one
+// that holds a thread's thread_local destructors (a thread_local object needs its emutls storage before it can register
+// a destructor), and emutls's destructor frees that storage. Run oldest first, the destructors of thread_local objects
+// then read freed blocks: harmless while the thread is the only one allocating, and a crash when another thread
+// allocates in between (milestone 79, probe_thread_local: thread_local std::string in two threads at once).
 static void run_key_destructors(void)
 {
 	for (int round = 0; round < DESTRUCTOR_ROUNDS; round++) {
 		bool ran = false;
-		for (uint32_t slot = 0; slot < KEY_SLOTS; slot++) {
+		for (uint32_t counted = 0; counted < KEY_SLOTS; counted++) {
+			const uint32_t slot = KEY_SLOTS - 1 - counted;
 			void (*destructor)(void *) = __atomic_load_n(&key_destructors[slot], __ATOMIC_ACQUIRE);
 			void *value = destructor ? KeTlsGetValue(slot) : NULL;
 			if (!value)
@@ -401,17 +413,24 @@ int pthread_setspecific(pthread_key_t key, const void *value)
 	return KeTlsSetValue(key, (void *)value) ? 0 : EINVAL;
 }
 
+// Each once runs its routine under its own state, not under a lock the callers share: libstdc++'s std::call_once
+// runs a routine that waits for another thread (std::async's get joins the thread that runs the task), and that thread
+// may itself need a once to finish. A single lock for every once held by the first deadlocked them (milestone 79,
+// probe_thread_local: std::async hung the title). A caller that finds its once running waits, polling, until it is done.
 int pthread_once(pthread_once_t *once, void (*routine)(void))
 {
-	if (__atomic_load_n(&once->init_executed, __ATOMIC_ACQUIRE) == ONCE_DONE)
-		return 0;
-	RtlEnterCriticalSection(&once_lock);
-	if (once->init_executed != ONCE_DONE) {
-		routine();
-		__atomic_store_n(&once->init_executed, ONCE_DONE, __ATOMIC_RELEASE);
+	for (;;) {
+		int state = __atomic_load_n(&once->init_executed, __ATOMIC_ACQUIRE);
+		if (state == ONCE_DONE)
+			return 0;
+		if (state == 0 &&
+			__atomic_compare_exchange_n(&once->init_executed, &state, ONCE_RUNNING, false, __ATOMIC_ACQUIRE, __ATOMIC_RELAXED)) {
+			routine();
+			__atomic_store_n(&once->init_executed, ONCE_DONE, __ATOMIC_RELEASE);
+			return 0;
+		}
+		(void)KeDelayExecutionThread(USER_MODE, 0, &POLL_INTERVAL);
 	}
-	RtlLeaveCriticalSection(&once_lock);
-	return 0;
 }
 
 // Time left until deadline on clock, in 100 ns units.
@@ -565,12 +584,11 @@ static bool remove_waiter(Condition *condition, Thread *waiter)
 }
 
 // Each waiter queues itself and sleeps on its own event, so a signal never wakes a thread that started waiting later.
-static int condition_wait(
-	pthread_cond_t *cond, pthread_mutex_t *mutex, clockid_t clock, const struct timespec *deadline)
+static int condition_queue_wait(
+	Condition *condition, pthread_mutex_t *mutex, clockid_t clock, const struct timespec *deadline)
 {
-	Condition *condition = condition_object(cond);
 	Thread *self = current_thread();
-	if (!condition || !self || !wake_event(self))
+	if (!self || !wake_event(self))
 		return ENOMEM;
 	int64_t timeout_storage = 0;
 	const int64_t *timeout = NULL;
@@ -605,6 +623,15 @@ static int condition_wait(
 	}
 	(void)pthread_mutex_lock(mutex);
 	return result;
+}
+
+static int condition_wait(
+	pthread_cond_t *cond, pthread_mutex_t *mutex, clockid_t clock, const struct timespec *deadline)
+{
+	Condition *condition = condition_object(cond);
+	if (!condition)
+		return ENOMEM;
+	return condition_queue_wait(condition, mutex, clock, deadline);
 }
 
 int pthread_condattr_init(pthread_condattr_t *attr)
@@ -675,11 +702,8 @@ int pthread_cond_timedwait(pthread_cond_t *cond, pthread_mutex_t *mutex, const s
 	return condition_wait(cond, mutex, condition->clock, deadline);
 }
 
-int pthread_cond_signal(pthread_cond_t *cond)
+static void condition_queue_signal(Condition *condition)
 {
-	Condition *condition = condition_object(cond);
-	if (!condition)
-		return ENOMEM;
 	RtlEnterCriticalSection(&condition->lock);
 	Thread *waiter = condition->head;
 	if (waiter) {
@@ -690,14 +714,19 @@ int pthread_cond_signal(pthread_cond_t *cond)
 	RtlLeaveCriticalSection(&condition->lock);
 	if (waiter)
 		(void)NtSetEvent(waiter->wake, NULL);
-	return 0;
 }
 
-int pthread_cond_broadcast(pthread_cond_t *cond)
+int pthread_cond_signal(pthread_cond_t *cond)
 {
 	Condition *condition = condition_object(cond);
 	if (!condition)
 		return ENOMEM;
+	condition_queue_signal(condition);
+	return 0;
+}
+
+static void condition_queue_broadcast(Condition *condition)
+{
 	RtlEnterCriticalSection(&condition->lock);
 	Thread *waiter = condition->head;
 	condition->head = NULL;
@@ -709,44 +738,51 @@ int pthread_cond_broadcast(pthread_cond_t *cond)
 		(void)NtSetEvent(waiter->wake, NULL);
 		waiter = next;
 	}
+}
+
+int pthread_cond_broadcast(pthread_cond_t *cond)
+{
+	Condition *condition = condition_object(cond);
+	if (!condition)
+		return ENOMEM;
+	condition_queue_broadcast(condition);
 	return 0;
 }
 
-// Reader/writer locks start as PTHREAD_RWLOCK_INITIALIZER; writers waiting hold off new readers.
-static ReadWriteLock *rwlock_object(pthread_rwlock_t *rwlock)
+// Reader/writer locks are all zeros when new, and set up on first use as a mutex's critical section is, by whichever
+// thread moves the state from FREE to INITIALIZING; writers waiting hold off new readers.
+static ReadWriteLock *rwlock_object(pthread_rwlock_t *handle)
 {
-	uint32_t value = __atomic_load_n(rwlock, __ATOMIC_ACQUIRE);
-	if (value != (uint32_t)PTHREAD_RWLOCK_INITIALIZER)
-		return (ReadWriteLock *)(uintptr_t)value;
-	ReadWriteLock *created = calloc(1, sizeof(*created));
-	if (!created)
-		return NULL;
-	created->readers_go = PTHREAD_COND_INITIALIZER;
-	created->writers_go = PTHREAD_COND_INITIALIZER;
-	if (__atomic_compare_exchange_n(
-			rwlock, &value, (uint32_t)(uintptr_t)created, false, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE))
-		return created;
-	free(created);
-	return (ReadWriteLock *)(uintptr_t)value;
+	ReadWriteLock *lock = (ReadWriteLock *)handle;
+	for (;;) {
+		uint32_t state = __atomic_load_n(&lock->state, __ATOMIC_ACQUIRE);
+		if (state == MUTEX_READY)
+			return lock;
+		if (state == MUTEX_FREE &&
+			__atomic_compare_exchange_n(
+				&lock->state, &state, MUTEX_INITIALIZING, false, __ATOMIC_ACQUIRE, __ATOMIC_RELAXED)) {
+			RtlInitializeCriticalSection(&lock->readers_go.lock);
+			lock->readers_go.clock = CLOCK_REALTIME;
+			RtlInitializeCriticalSection(&lock->writers_go.lock);
+			lock->writers_go.clock = CLOCK_REALTIME;
+			__atomic_store_n(&lock->state, MUTEX_READY, __ATOMIC_RELEASE);
+			return lock;
+		}
+		// Another thread is setting it up.
+		(void)NtYieldExecution();
+	}
 }
 
 int pthread_rwlock_init(pthread_rwlock_t *rwlock, const pthread_rwlockattr_t *attr)
 {
 	(void)attr;
-	*rwlock = PTHREAD_RWLOCK_INITIALIZER;
+	memset(rwlock, 0, sizeof(*rwlock));
 	return 0;
 }
 
 int pthread_rwlock_destroy(pthread_rwlock_t *rwlock)
 {
-	if (*rwlock != (uint32_t)PTHREAD_RWLOCK_INITIALIZER) {
-		ReadWriteLock *lock = (ReadWriteLock *)(uintptr_t)*rwlock;
-		(void)pthread_cond_destroy(&lock->readers_go);
-		(void)pthread_cond_destroy(&lock->writers_go);
-		(void)pthread_mutex_destroy(&lock->mutex);
-		free(lock);
-	}
-	*rwlock = PTHREAD_RWLOCK_INITIALIZER;
+	memset(rwlock, 0, sizeof(*rwlock));
 	return 0;
 }
 
@@ -754,12 +790,10 @@ int pthread_rwlock_destroy(pthread_rwlock_t *rwlock)
 static int read_lock(pthread_rwlock_t *rwlock, clockid_t clock, const struct timespec *deadline)
 {
 	ReadWriteLock *lock = rwlock_object(rwlock);
-	if (!lock)
-		return ENOMEM;
 	(void)pthread_mutex_lock(&lock->mutex);
 	int result = 0;
 	while (!result && (lock->writer || lock->writers_waiting))
-		result = condition_wait(&lock->readers_go, &lock->mutex, clock, deadline);
+		result = condition_queue_wait(&lock->readers_go, &lock->mutex, clock, deadline);
 	if (!result)
 		lock->readers++;
 	(void)pthread_mutex_unlock(&lock->mutex);
@@ -769,19 +803,17 @@ static int read_lock(pthread_rwlock_t *rwlock, clockid_t clock, const struct tim
 static int write_lock(pthread_rwlock_t *rwlock, clockid_t clock, const struct timespec *deadline)
 {
 	ReadWriteLock *lock = rwlock_object(rwlock);
-	if (!lock)
-		return ENOMEM;
 	(void)pthread_mutex_lock(&lock->mutex);
 	lock->writers_waiting++;
 	int result = 0;
 	while (!result && (lock->writer || lock->readers))
-		result = condition_wait(&lock->writers_go, &lock->mutex, clock, deadline);
+		result = condition_queue_wait(&lock->writers_go, &lock->mutex, clock, deadline);
 	lock->writers_waiting--;
 	if (!result)
 		lock->writer = true;
 	else if (!lock->writer && !lock->writers_waiting)
 		// Readers held off for this writer may go now.
-		(void)pthread_cond_broadcast(&lock->readers_go);
+		condition_queue_broadcast(&lock->readers_go);
 	(void)pthread_mutex_unlock(&lock->mutex);
 	return result;
 }
@@ -799,8 +831,6 @@ int pthread_rwlock_clockrdlock(pthread_rwlock_t *rwlock, clockid_t clock, const 
 int pthread_rwlock_tryrdlock(pthread_rwlock_t *rwlock)
 {
 	ReadWriteLock *lock = rwlock_object(rwlock);
-	if (!lock)
-		return ENOMEM;
 	(void)pthread_mutex_lock(&lock->mutex);
 	const bool free_to_read = !lock->writer && !lock->writers_waiting;
 	if (free_to_read)
@@ -822,8 +852,6 @@ int pthread_rwlock_clockwrlock(pthread_rwlock_t *rwlock, clockid_t clock, const 
 int pthread_rwlock_trywrlock(pthread_rwlock_t *rwlock)
 {
 	ReadWriteLock *lock = rwlock_object(rwlock);
-	if (!lock)
-		return ENOMEM;
 	(void)pthread_mutex_lock(&lock->mutex);
 	const bool free_to_write = !lock->writer && !lock->readers;
 	if (free_to_write)
@@ -835,17 +863,15 @@ int pthread_rwlock_trywrlock(pthread_rwlock_t *rwlock)
 int pthread_rwlock_unlock(pthread_rwlock_t *rwlock)
 {
 	ReadWriteLock *lock = rwlock_object(rwlock);
-	if (!lock)
-		return ENOMEM;
 	(void)pthread_mutex_lock(&lock->mutex);
 	if (lock->writer)
 		lock->writer = false;
 	else if (lock->readers)
 		lock->readers--;
 	if (!lock->readers && lock->writers_waiting)
-		(void)pthread_cond_signal(&lock->writers_go);
+		condition_queue_signal(&lock->writers_go);
 	else if (!lock->writers_waiting)
-		(void)pthread_cond_broadcast(&lock->readers_go);
+		condition_queue_broadcast(&lock->readers_go);
 	(void)pthread_mutex_unlock(&lock->mutex);
 	return 0;
 }
