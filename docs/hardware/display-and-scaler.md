@@ -366,3 +366,40 @@ So milestone 9's pacing holds at the 720p default.
 - **On a 4:3 screen the frame keeps its shape.** The probe's fill case, presenting through `xsdk_present` on a 4:3
   480p output, showed 1280x720 in OBS's 800x600 capture as an 800x450 picture between bars of about 82 and 68 lines,
   128 and 112 rows of the 960, the circle round and the squares square (`letterbox_4x3_480p.png`).
+
+## A 1920x1080 front buffer shows one to one (2026-12-07)
+
+`tests/probe_1080p.c` on the console, its output 1920x1080, progressive and widescreen, over HDMI
+(results/2026-12-07-1080p/):
+- **The display takes 1920x1080 as it takes 1280x720.** Planned by `xsdk_display_plan`, the surface read back with the
+  scaler off, viewport 1920x1080 and pitch 1920, the line counter reaching 1080 and going on to 1125 or 1126. Switching
+  between it and a scaled 1280x720 buffer worked both ways (`probe_1080p_switching.log`, 106 passed, none failed;
+  `probe_1080p_same_size.log`, 230 of 230).
+- **The GPU fills it.** A 1920x1080 colour target takes 1632 of eDRAM's 2048 tiles; two resolves of it finished, and
+  every pixel read back as the clear colour.
+- **On the screen** the user saw the corner squares, the ring and the one-pixel white border of the 1920x1080 picture,
+  and one-pixel lines looking different from the same scene at 1280x720, which can't hold them.
+- `buffer-1080p.png` and `buffer-720p.png` are the two front buffers as the CPU read them (2026-12-08), not what the
+  output showed.
+- **`XSDK_DISPLAY_1080P` through the present** (2026-12-08, `xsdk_test_mode.log`): 1920x1080 with the scaler off, ten
+  flips with none missed or late, the frame on every row, 1280x720 where letterboxing is forced, and the scaler taken
+  back at close. All `scale:` checks passed; the run's 15 failures, 809 passing, were the network checks, run without
+  `tools/net_echo.py` and `net_host.txt`.
+- **XAM draws the Guide through eDRAM's first tiles, and its picture stays there.** With the title's 1920x1080 colour
+  from tile 0, the user saw copies of the Guide at the top of the screen, following its selection; at 1280x720 there
+  were none. XAM's surface, 852x480 with pitch 864 at both sizes, held them in its top 100 rows, and so did the title's
+  own front buffer in its top 220 lines, as XAM's picture read at the title's pitch (`tests/probe_1080p_guide.c`,
+  `front-from-tile-0.png`, `guide-from-tile-0.png`): XAM's commands run in `VdSwap`, after the resolve has cleared
+  eDRAM, so the next frame draws onto them, and XAM puts that frame under the Guide again. 220 lines of 24 tiles each
+  are the 330 tiles an 852x480 target takes. With the colour from tile 416 both pictures were clean
+  (`front-from-tile-416.png`, `guide-from-tile-416.png`, `probe_1080p_guide.log`), as the user saw on the screen.
+  Clearing all of eDRAM before each swap, or describing a 1280x720 front buffer to XAM, changed nothing
+  (`probe_1080p_guide_remedies.log`).
+- **A 1280x720 target's depth lies in those tiles.** `xsdk_gpu_set_target` puts it at tile 0, so with the Guide open a
+  title testing depth would find XAM's picture in it at the top of the frame. Not tried.
+- **The moving bar in parts is open.** In the Guide check the user saw the moving full-height bar in four parts, each
+  about a pixel left of the one above; stopped, it was straight, and six stopped frames read back whole held it on the
+  same columns of every row, with no late flip (`tests/probe_1080p_bar.c`, `probe_1080p_bar.log`). Not compared with
+  1280x720. The Guide check passed, 8 of 8, with the colour still at tile 0 (`guide_check_1080p.log`).
+- **A title with an ImGui interface runs at 1920x1080** with the colour from tile 416 (2026-12-08): the user saw it
+  clean, also with the Guide open.

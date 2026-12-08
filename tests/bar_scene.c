@@ -25,6 +25,8 @@ enum {
 	// A pixel row the checks look at, and a column half the frame away from the bar.
 	CHECK_Y = BAR_FRAME_HEIGHT / 2,
 	FAR_AWAY = BAR_FRAME_WIDTH / 2,
+	// A 1920x1080 colour target in eDRAM's last 1632 tiles (docs/GUIDE.md, "1920x1080").
+	FULL_COLOR_TILE = 416,
 };
 
 static const XsdkVertexElement layout[] = {
@@ -35,6 +37,17 @@ static const XsdkVertexElement layout[] = {
 static uint32_t bar_x(uint32_t frame)
 {
 	return frame % POSITIONS * STEP;
+}
+
+// A 1280x720 coordinate in the scene's frame.
+static uint32_t scaled(const BarScene *scene, uint32_t value)
+{
+	return scene->full ? value * 3 / 2 : value;
+}
+
+static uint32_t pixel_index(const BarScene *scene, uint32_t x)
+{
+	return tiled_index(scaled(scene, x), scaled(scene, CHECK_Y), scaled(scene, BAR_FRAME_WIDTH));
 }
 
 // A resolve stores the colour's bytes B, G, R, A, as the display reads them (docs/HARDWARE.md).
@@ -77,7 +90,9 @@ static volatile uint32_t *upload_bars(uint32_t argb)
 
 bool bar_scene_open(BarScene *scene, uint32_t argb)
 {
-	*scene = (BarScene){ .vertex = { .microcode = NULL }, .pixel = { .microcode = NULL }, .argb = argb };
+	*scene = (BarScene){
+		.vertex = { .microcode = NULL }, .pixel = { .microcode = NULL }, .argb = argb, .color_tile = FULL_COLOR_TILE
+	};
 	if (!NT_SUCCESS(xsdk_shader_load(&scene->vertex, triangle_vertex_shader, sizeof triangle_vertex_shader)) ||
 		!NT_SUCCESS(xsdk_shader_load(&scene->pixel, triangle_pixel_shader, sizeof triangle_pixel_shader)) ||
 		!NT_SUCCESS(xsdk_shader_set_vertex_layout(
@@ -89,29 +104,34 @@ bool bar_scene_open(BarScene *scene, uint32_t argb)
 
 void bar_scene_draw(const BarScene *scene, uint32_t frame, uint32_t address)
 {
-	xsdk_gpu_set_target(BAR_FRAME_WIDTH, BAR_FRAME_HEIGHT);
+	const uint32_t width = scaled(scene, BAR_FRAME_WIDTH);
+	const uint32_t height = scaled(scene, BAR_FRAME_HEIGHT);
+	// 1920x1080 colour leaves no room for depth in front of it.
+	if (scene->full)
+		xsdk_gpu_set_target_at(width, height, scene->color_tile, 0);
+	else
+		xsdk_gpu_set_target(width, height);
 	xsdk_gpu_set_shaders(&scene->vertex, &scene->pixel);
 	xsdk_gpu_set_vertices(0, xsdk_gpu_address(scene->vertices) + frame % POSITIONS * QUAD_BYTES, QUAD_BYTES);
 	xsdk_gpu_draw(XSDK_PRIMITIVE_TRIANGLE_LIST, QUAD_VERTICES);
-	xsdk_gpu_resolve(address, BAR_FRAME_WIDTH, BAR_FRAME_HEIGHT, CLEAR_ARGB);
+	xsdk_gpu_resolve(address, width, height, CLEAR_ARGB);
 }
 
 bool bar_scene_holds(const BarScene *scene, volatile const uint32_t *pixels, uint32_t frame)
 {
 	const uint32_t x = bar_x(frame);
-	return pixels[tiled_index(x + 4, CHECK_Y, BAR_FRAME_WIDTH)] == as_stored(scene->argb) &&
-		pixels[tiled_index((x + FAR_AWAY) % BAR_FRAME_WIDTH, CHECK_Y, BAR_FRAME_WIDTH)] == as_stored(CLEAR_ARGB);
+	return pixels[pixel_index(scene, x + 4)] == as_stored(scene->argb) &&
+		pixels[pixel_index(scene, (x + FAR_AWAY) % BAR_FRAME_WIDTH)] == as_stored(CLEAR_ARGB);
 }
 
 void bar_scene_log_miss(const BarScene *scene, volatile const uint32_t *pixels, uint32_t frame, const char *name)
 {
 	const uint32_t x = bar_x(frame);
 	xsdk_log_write("%s: frame %u: bar pixel (%u, %u) held %08X, not %08X; pixel (%u, %u) held %08X, not %08X", name,
-		(unsigned)frame, (unsigned)(x + 4), (unsigned)CHECK_Y,
-		(unsigned)pixels[tiled_index(x + 4, CHECK_Y, BAR_FRAME_WIDTH)], (unsigned)as_stored(scene->argb),
-		(unsigned)((x + FAR_AWAY) % BAR_FRAME_WIDTH), (unsigned)CHECK_Y,
-		(unsigned)pixels[tiled_index((x + FAR_AWAY) % BAR_FRAME_WIDTH, CHECK_Y, BAR_FRAME_WIDTH)],
-		(unsigned)as_stored(CLEAR_ARGB));
+		(unsigned)frame, (unsigned)scaled(scene, x + 4), (unsigned)scaled(scene, CHECK_Y),
+		(unsigned)pixels[pixel_index(scene, x + 4)], (unsigned)as_stored(scene->argb),
+		(unsigned)scaled(scene, (x + FAR_AWAY) % BAR_FRAME_WIDTH), (unsigned)scaled(scene, CHECK_Y),
+		(unsigned)pixels[pixel_index(scene, (x + FAR_AWAY) % BAR_FRAME_WIDTH)], (unsigned)as_stored(CLEAR_ARGB));
 }
 
 void bar_scene_close(BarScene *scene)

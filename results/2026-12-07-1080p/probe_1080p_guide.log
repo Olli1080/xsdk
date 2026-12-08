@@ -1,0 +1,13 @@
+[21:16:21.487] log: game:\probe_1080p_guide.log
+[21:16:21.487] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\1080p_guide\probe_1080p_guide.xex
+[21:16:21.487] log: also over UDP to 192.168.1.196:7371
+[21:16:21.487] guide: open the Guide twice, five seconds each, then the pictures are sent
+[21:16:21.540] display: 1920x1080 shown 1:1 to the 1920x1080 output
+[21:16:21.580] display: the line counter reached 1080 after 29104 us
+[21:16:21.582] guide: from tile 0: open the Guide
+[21:16:48.813] guide: 1920x1080, pitch 1920, copied
+[21:16:48.903] guide: 852x480, pitch 864, copied
+[21:16:53.904] guide: from tile 416: open the Guide
+[21:17:03.629] guide: 1920x1080, pitch 1920, copied
+[21:17:03.718] guide: 852x480, pitch 864, copied
+[21:17:11.517] exit: status 0, launching launch:\xbstore.xex

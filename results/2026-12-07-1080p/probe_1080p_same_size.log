@@ -1,0 +1,352 @@
+[23:35:43.674] log: game:\probe_1080p.log
+[23:35:43.675] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\1080p\probe_1080p.xex
+[23:35:43.675] log: also over UDP to 192.168.1.196:7371
+[23:35:43.675] 1080p: a 1920x1080 front buffer shown one to one
+[23:35:43.726] display: 1280x720 scaled to the 1920x1080 output
+[23:35:43.726] PASS: the output is 1920x1080 progressive
+[23:35:43.729] 1080p: a 1920x1080 colour target takes 1632 of 2048 eDRAM tiles
+[23:35:43.731] PASS: the GPU finishes two 1920x1080 resolves
+[23:35:44.176] PASS: every pixel of the resolved target is the clear colour
+[23:35:44.707] display: the line counter reached 1080 after 28911 us
+[23:35:44.749] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:35:44.749] PASS: the viewport and pitch are the picture's
+[23:35:44.749] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:35:45.831] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:35:45.840] PASS: the viewport and pitch are the picture's
+[23:35:45.840] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:35:46.601] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:35:46.608] PASS: the viewport and pitch are the picture's
+[23:35:46.609] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:35:47.199] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:35:47.207] PASS: the viewport and pitch are the picture's
+[23:35:47.208] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:35:47.969] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:35:47.976] PASS: the viewport and pitch are the picture's
+[23:35:47.976] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:35:51.580] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:35:51.588] PASS: the viewport and pitch are the picture's
+[23:35:51.589] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:35:52.615] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:35:52.622] PASS: the viewport and pitch are the picture's
+[23:35:52.622] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:35:53.838] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:35:53.846] PASS: the viewport and pitch are the picture's
+[23:35:53.847] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:35:54.646] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:35:54.653] PASS: the viewport and pitch are the picture's
+[23:35:54.653] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:35:55.336] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:35:55.344] PASS: the viewport and pitch are the picture's
+[23:35:55.345] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:35:56.387] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:35:56.394] PASS: the viewport and pitch are the picture's
+[23:35:56.394] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:35:57.781] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:35:57.789] PASS: the viewport and pitch are the picture's
+[23:35:57.790] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:35:58.703] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:35:58.710] PASS: the viewport and pitch are the picture's
+[23:35:58.710] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:35:59.945] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:35:59.953] PASS: the viewport and pitch are the picture's
+[23:35:59.953] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:00.677] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:00.684] PASS: the viewport and pitch are the picture's
+[23:36:00.684] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:03.588] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:03.596] PASS: the viewport and pitch are the picture's
+[23:36:03.596] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:04.376] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:04.383] PASS: the viewport and pitch are the picture's
+[23:36:04.383] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:05.881] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:05.889] PASS: the viewport and pitch are the picture's
+[23:36:05.890] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:06.670] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:06.677] PASS: the viewport and pitch are the picture's
+[23:36:06.677] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:07.230] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:07.238] PASS: the viewport and pitch are the picture's
+[23:36:07.238] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:07.677] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:07.684] PASS: the viewport and pitch are the picture's
+[23:36:07.684] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:08.104] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:08.112] PASS: the viewport and pitch are the picture's
+[23:36:08.112] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:08.381] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:08.388] PASS: the viewport and pitch are the picture's
+[23:36:08.388] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:08.655] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:08.663] PASS: the viewport and pitch are the picture's
+[23:36:08.663] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:08.894] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:08.901] PASS: the viewport and pitch are the picture's
+[23:36:08.901] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:09.093] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:09.101] PASS: the viewport and pitch are the picture's
+[23:36:09.102] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:09.294] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:09.301] PASS: the viewport and pitch are the picture's
+[23:36:09.301] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:09.512] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:09.520] PASS: the viewport and pitch are the picture's
+[23:36:09.520] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:09.751] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:09.758] PASS: the viewport and pitch are the picture's
+[23:36:09.759] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:10.007] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:10.015] PASS: the viewport and pitch are the picture's
+[23:36:10.016] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:10.208] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:10.215] PASS: the viewport and pitch are the picture's
+[23:36:10.215] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:10.407] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:10.415] PASS: the viewport and pitch are the picture's
+[23:36:10.416] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:10.627] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:10.634] PASS: the viewport and pitch are the picture's
+[23:36:10.634] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:10.807] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:10.815] PASS: the viewport and pitch are the picture's
+[23:36:10.816] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:11.007] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:11.014] PASS: the viewport and pitch are the picture's
+[23:36:11.015] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:11.186] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:11.194] PASS: the viewport and pitch are the picture's
+[23:36:11.195] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:11.386] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:11.393] PASS: the viewport and pitch are the picture's
+[23:36:11.393] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:11.566] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:11.574] PASS: the viewport and pitch are the picture's
+[23:36:11.575] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:11.767] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:11.774] PASS: the viewport and pitch are the picture's
+[23:36:11.774] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:11.966] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:11.974] PASS: the viewport and pitch are the picture's
+[23:36:11.975] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:12.148] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:12.155] PASS: the viewport and pitch are the picture's
+[23:36:12.156] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:12.329] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:12.337] PASS: the viewport and pitch are the picture's
+[23:36:12.338] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:12.529] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1126
+[23:36:12.536] PASS: the viewport and pitch are the picture's
+[23:36:12.537] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:12.709] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1126
+[23:36:12.717] PASS: the viewport and pitch are the picture's
+[23:36:12.717] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:12.910] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:12.917] PASS: the viewport and pitch are the picture's
+[23:36:12.917] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:13.090] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:13.098] PASS: the viewport and pitch are the picture's
+[23:36:13.099] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:13.291] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:13.298] PASS: the viewport and pitch are the picture's
+[23:36:13.298] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:13.490] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:13.498] PASS: the viewport and pitch are the picture's
+[23:36:13.499] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:13.691] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1126
+[23:36:13.698] PASS: the viewport and pitch are the picture's
+[23:36:13.698] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:13.890] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:13.898] PASS: the viewport and pitch are the picture's
+[23:36:13.899] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:14.072] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:14.079] PASS: the viewport and pitch are the picture's
+[23:36:14.079] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:14.271] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:14.279] PASS: the viewport and pitch are the picture's
+[23:36:14.280] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:14.415] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:14.422] PASS: the viewport and pitch are the picture's
+[23:36:14.422] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:14.614] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:14.622] PASS: the viewport and pitch are the picture's
+[23:36:14.622] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:14.796] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:14.803] PASS: the viewport and pitch are the picture's
+[23:36:14.803] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:14.995] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:15.003] PASS: the viewport and pitch are the picture's
+[23:36:15.004] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:15.196] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:15.203] PASS: the viewport and pitch are the picture's
+[23:36:15.203] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:15.376] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1126
+[23:36:15.384] PASS: the viewport and pitch are the picture's
+[23:36:15.384] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:15.577] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:15.584] PASS: the viewport and pitch are the picture's
+[23:36:15.584] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:15.774] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:15.782] PASS: the viewport and pitch are the picture's
+[23:36:15.782] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:15.956] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:15.963] PASS: the viewport and pitch are the picture's
+[23:36:15.963] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:16.155] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:16.163] PASS: the viewport and pitch are the picture's
+[23:36:16.164] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:16.337] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:16.344] PASS: the viewport and pitch are the picture's
+[23:36:16.344] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:16.517] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:16.525] PASS: the viewport and pitch are the picture's
+[23:36:16.526] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:16.717] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:16.724] PASS: the viewport and pitch are the picture's
+[23:36:16.724] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:16.896] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:16.904] PASS: the viewport and pitch are the picture's
+[23:36:16.905] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:17.077] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:17.084] PASS: the viewport and pitch are the picture's
+[23:36:17.085] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:17.257] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:17.265] PASS: the viewport and pitch are the picture's
+[23:36:17.266] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:17.439] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:17.446] PASS: the viewport and pitch are the picture's
+[23:36:17.447] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:17.600] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:17.608] PASS: the viewport and pitch are the picture's
+[23:36:17.609] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:17.782] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:17.789] PASS: the viewport and pitch are the picture's
+[23:36:17.790] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:17.943] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:17.951] PASS: the viewport and pitch are the picture's
+[23:36:17.952] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:18.106] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:18.113] PASS: the viewport and pitch are the picture's
+[23:36:18.113] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:18.305] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:18.313] PASS: the viewport and pitch are the picture's
+[23:36:18.313] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:18.506] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:18.513] PASS: the viewport and pitch are the picture's
+[23:36:18.513] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:18.686] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:18.694] PASS: the viewport and pitch are the picture's
+[23:36:18.695] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:18.886] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:18.893] PASS: the viewport and pitch are the picture's
+[23:36:18.893] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:19.066] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:19.074] PASS: the viewport and pitch are the picture's
+[23:36:19.075] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:19.267] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:19.274] PASS: the viewport and pitch are the picture's
+[23:36:19.275] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:19.427] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:19.435] PASS: the viewport and pitch are the picture's
+[23:36:19.435] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:19.627] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:19.634] PASS: the viewport and pitch are the picture's
+[23:36:19.635] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:19.788] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:19.796] PASS: the viewport and pitch are the picture's
+[23:36:19.796] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:19.970] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:19.977] PASS: the viewport and pitch are the picture's
+[23:36:19.977] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:20.150] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:20.158] PASS: the viewport and pitch are the picture's
+[23:36:20.159] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:20.351] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:20.358] PASS: the viewport and pitch are the picture's
+[23:36:20.359] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:20.531] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:20.539] PASS: the viewport and pitch are the picture's
+[23:36:20.540] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:20.713] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:20.720] PASS: the viewport and pitch are the picture's
+[23:36:20.720] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:20.969] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:20.977] PASS: the viewport and pitch are the picture's
+[23:36:20.977] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:21.417] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:21.424] PASS: the viewport and pitch are the picture's
+[23:36:21.424] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:22.147] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:22.155] PASS: the viewport and pitch are the picture's
+[23:36:22.156] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:22.613] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:22.620] PASS: the viewport and pitch are the picture's
+[23:36:22.620] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:23.154] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:23.162] PASS: the viewport and pitch are the picture's
+[23:36:23.162] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:23.600] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1126
+[23:36:23.607] PASS: the viewport and pitch are the picture's
+[23:36:23.607] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:24.102] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:24.110] PASS: the viewport and pitch are the picture's
+[23:36:24.110] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:24.569] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:24.576] PASS: the viewport and pitch are the picture's
+[23:36:24.576] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:25.090] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:25.098] PASS: the viewport and pitch are the picture's
+[23:36:25.099] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:25.481] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:25.488] PASS: the viewport and pitch are the picture's
+[23:36:25.488] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:26.040] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1126
+[23:36:26.048] PASS: the viewport and pitch are the picture's
+[23:36:26.049] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:26.544] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:26.551] PASS: the viewport and pitch are the picture's
+[23:36:26.551] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:27.066] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:27.074] PASS: the viewport and pitch are the picture's
+[23:36:27.075] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:27.551] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:27.558] PASS: the viewport and pitch are the picture's
+[23:36:27.558] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:28.016] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:28.024] PASS: the viewport and pitch are the picture's
+[23:36:28.024] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:28.463] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:28.470] PASS: the viewport and pitch are the picture's
+[23:36:28.470] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:28.909] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:28.917] PASS: the viewport and pitch are the picture's
+[23:36:28.918] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:29.337] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:29.345] PASS: the viewport and pitch are the picture's
+[23:36:29.345] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:29.878] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:29.886] PASS: the viewport and pitch are the picture's
+[23:36:29.887] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:30.325] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:30.332] PASS: the viewport and pitch are the picture's
+[23:36:30.332] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:30.749] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:30.757] PASS: the viewport and pitch are the picture's
+[23:36:30.757] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:31.082] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:31.090] PASS: the viewport and pitch are the picture's
+[23:36:31.090] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:31.773] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:31.781] PASS: the viewport and pitch are the picture's
+[23:36:31.781] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:32.937] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:32.944] PASS: the viewport and pitch are the picture's
+[23:36:32.945] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:34.650] 1080p: showing 1280x720: scaler 1, viewport 1280x720, pitch 1280, highest line 1125
+[23:36:34.659] PASS: the viewport and pitch are the picture's
+[23:36:34.659] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:35.191] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1125
+[23:36:35.198] PASS: the viewport and pitch are the picture's
+[23:36:35.199] PASS: the scaler is off for 1920x1080 and on for 1280x720
+[23:36:51.046] PASS: the GPU closes
+[23:36:51.054] 1080p: 230 passed, 0 failed
+[23:36:51.055] exit: status 0, launching launch:\xbstore.xex

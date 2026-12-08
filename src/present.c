@@ -10,6 +10,7 @@
 #include "xsdk/gpu.h"
 #include "xsdk/kernel.h"
 #include "xsdk/log.h"
+#include "xsdk/splash.h"
 #include "xsdk/thread.h"
 
 enum {
@@ -65,6 +66,7 @@ typedef struct {
 	volatile uint32_t fences[QUEUE_SLOTS];
 	Shown shown[QUEUE_SLOTS];
 	volatile uint32_t system_frames;
+	GpuSurface system_surface;
 	volatile bool stopping;
 	// Written by the callback.
 	volatile uint32_t flipped;
@@ -179,6 +181,9 @@ NTSTATUS xsdk_present_open(
 {
 	assert(!present.open && buffer_count >= 2 && buffer_count <= XSDK_PRESENT_MAX_BUFFERS);
 	assert(swap_interval >= 1 && swap_interval <= 2);
+	// The splash's display is 720p's, so for 1080p it makes way: black until the first frame instead of the logo.
+	if (mode == XSDK_DISPLAY_1080P)
+		xsdk_splash_end();
 	const bool splash_held = mode == XSDK_DISPLAY_720P && xsdk_splash_hand_over(width, height);
 	const NTSTATUS status = splash_held ? STATUS_SUCCESS : xsdk_display_open(mode, width, height);
 	if (!NT_SUCCESS(status))
@@ -280,6 +285,7 @@ void xsdk_present_end(void)
 	if (xsdk_gpu_swap(present.buffers[index], present.width, present.height, &system)) {
 		if (present.sized) {
 			shown->address = system.address;
+			present.system_surface = system;
 			shown->system = true;
 			(void)xsdk_display_plan(system.width, system.height, system.pitch, &shown->size);
 			present.system_frames = present.system_frames + 1;
@@ -293,6 +299,11 @@ void xsdk_present_end(void)
 	// Publish the fence before the count the callback reads.
 	__asm__ volatile("lwsync" ::: "memory");
 	present.queued = frame + 1;
+}
+
+GpuSurface xsdk_present_system_surface(void)
+{
+	return present.system_surface;
 }
 
 void xsdk_present_stats(XsdkPresentStats *stats)

@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <time.h>
+#include <unistd.h>
 
 #include "bar_scene.h"
 #include "xsdk/gpu.h"
@@ -13,7 +14,7 @@
 // Milestone 37's check, watched on the console: the moving bar while the user opens the Guide and closes it, twice,
 // then presses Back. The Guide shows over the bar, the bar moving on under it, and the bar runs on whole after it
 // closes (docs/scope/37-guide.md). The title runs until Back, which XAM keeps from it while the Guide is open, or
-// until the user leaves through the Guide.
+// until the user leaves through the Guide. With display_1080p.txt beside the .xex it presents in the 1080p mode.
 
 enum {
 	SPLASH_MS = 2000,
@@ -70,8 +71,11 @@ int main(void)
 	const bool opened = NT_SUCCESS(status) && bar_scene_open(&scene, BAR_ARGB);
 	uint32_t width = 0;
 	uint32_t height = 0;
-	const bool presenting =
-		opened && NT_SUCCESS(xsdk_present_open(XSDK_DISPLAY_720P, BUFFERS, SWAP_INTERVAL, &width, &height));
+	const XsdkDisplayMode mode = access("game:\\display_1080p.txt", F_OK) == 0 ? XSDK_DISPLAY_1080P : XSDK_DISPLAY_720P;
+	const bool presenting = opened && NT_SUCCESS(xsdk_present_open(mode, BUFFERS, SWAP_INTERVAL, &width, &height));
+	scene.full = presenting && width != BAR_FRAME_WIDTH;
+	if (scene.full)
+		xsdk_gpu_set_resolve_clears(true, false);
 	const HANDLE listener = XamNotifyCreateListener(UINT64_MAX, NOTIFY_MAX_VERSION);
 	xsdk_log_write("guide: GPU 0x%08X, display %ux%u, listener %08X", (unsigned)status, (unsigned)width,
 		(unsigned)height, (unsigned)listener);

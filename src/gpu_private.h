@@ -314,10 +314,10 @@ typedef struct {
 	uint32_t scaler[DISPLAY_SCALER_REGISTERS];
 } DisplaySize;
 
-// Plans a surface of this size filling the output, as the 720p mode's front buffer does; false where the display isn't
-// on that mode's scaling (the kernel's mode, an interlaced output).
+// Plans a surface of this size filling the output, as the SDK's modes show their front buffers; false where the display
+// isn't on the SDK's scaling (the kernel's mode, an interlaced output).
 bool xsdk_display_plan(uint32_t width, uint32_t height, uint32_t pitch, DisplaySize *size);
-// The output the display's scaling fills; false where the display isn't on the 720p mode's scaling.
+// The output the display's scaling fills; false where the display isn't on the SDK's scaling.
 bool xsdk_display_output(uint32_t *width, uint32_t *height);
 // Whether the 720p mode's frames are to be letterboxed: the screen is 4:3, or the title forced it.
 bool xsdk_display_letterboxed(void);
@@ -333,7 +333,12 @@ typedef struct {
 	uint32_t width;
 	uint32_t height;
 	uint32_t pitch;
+	// Where the CPU reads it.
+	volatile const uint32_t *pixels;
 } GpuSurface;
+
+// A test hook: XAM's surface as the present last queued it, all zero before the Guide first showed.
+GpuSurface xsdk_present_system_surface(void);
 
 // Hands the frame ending with the front buffer at front_buffer, width by height as xsdk_gpu_resolve writes it, to the
 // kernel's swap, before the frame's fence. While the Guide is open, XAM's commands it runs draw the Guide over the

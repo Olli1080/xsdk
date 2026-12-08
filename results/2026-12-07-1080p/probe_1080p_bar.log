@@ -1,0 +1,37 @@
+[20:56:34.706] log: game:\probe_1080p_bar.log
+[20:56:34.706] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\1080p_bar\probe_1080p_bar.xex
+[20:56:34.706] log: also over UDP to 192.168.1.196:7371
+[20:56:34.706] bar: A stops the bar, Y switches 1920x1080 and 1280x720, Back ends
+[20:56:34.752] display: 1920x1080 shown 1:1 to the 1920x1080 output
+[20:56:34.788] display: the line counter reached 1080 after 24097 us
+[20:56:34.790] bar: presenting 1920x1080, the bar moving
+[20:56:46.122] bar: stopped
+[20:56:46.626] bar: rows 0 to 1079: columns 480 to 527, 48 pixels
+[20:56:46.634] bar: 1920x1080 read: 1 ranges of rows, 0 pixels neither bar nor background
+[20:56:48.023] bar: moving
+[20:56:48.856] bar: stopped
+[20:56:49.359] bar: rows 0 to 1079: columns 480 to 527, 48 pixels
+[20:56:49.366] bar: 1920x1080 read: 1 ranges of rows, 0 pixels neither bar nor background
+[20:56:49.572] bar: moving
+[20:56:50.172] bar: stopped
+[20:56:50.676] bar: rows 0 to 1079: columns 480 to 527, 48 pixels
+[20:56:50.685] bar: 1920x1080 read: 1 ranges of rows, 0 pixels neither bar nor background
+[20:56:50.706] bar: moving
+[20:56:51.740] bar: stopped
+[20:56:52.243] bar: rows 0 to 1079: columns 480 to 527, 48 pixels
+[20:56:52.251] bar: 1920x1080 read: 1 ranges of rows, 0 pixels neither bar nor background
+[20:56:52.440] bar: moving
+[20:56:53.956] bar: stopped
+[20:56:54.460] bar: rows 0 to 1079: columns 480 to 527, 48 pixels
+[20:56:54.468] bar: 1920x1080 read: 1 ranges of rows, 0 pixels neither bar nor background
+[20:56:54.590] bar: moving
+[20:56:57.389] bar: stopped
+[20:56:57.892] bar: rows 0 to 1079: columns 480 to 527, 48 pixels
+[20:56:57.899] bar: 1920x1080 read: 1 ranges of rows, 0 pixels neither bar nor background
+[20:57:00.989] bar: moving
+[20:57:17.772] bar: 1920x1080: 2429 flips, 150 missed, 0 late, the first at line 0
+[20:57:17.805] display: 1280x720 scaled to the 1920x1080 output
+[20:57:17.838] display: the line counter reached 720 after 27002 us
+[20:57:17.840] bar: presenting 1280x720, the bar moving
+[20:57:19.990] bar: 1280x720: 129 flips, 0 missed, 0 late, the first at line 0
+[20:57:20.078] exit: status 0, launching launch:\xbstore.xex

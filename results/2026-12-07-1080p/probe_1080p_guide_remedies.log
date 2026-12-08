@@ -1,0 +1,15 @@
+[21:11:26.039] log: game:\probe_1080p_guide.log
+[21:11:26.039] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\1080p_guide\probe_1080p_guide.xex
+[21:11:26.039] log: also over UDP to 192.168.1.196:7371
+[21:11:26.039] guide: open the Guide four times, five seconds each, then the pictures are sent
+[21:11:26.094] display: 1920x1080 shown 1:1 to the 1920x1080 output
+[21:11:26.132] display: the line counter reached 1080 after 26969 us
+[21:11:26.134] guide: guide-as-it-is: open the Guide
+[21:13:00.452] guide: XAM's surface 852x480, pitch 864, copied
+[21:13:04.848] guide: guide-edram-cleared: open the Guide
+[21:13:20.001] guide: XAM's surface 852x480, pitch 864, copied
+[21:13:29.416] guide: guide-edram-magenta: open the Guide
+[21:13:45.704] guide: XAM's surface 852x480, pitch 864, copied
+[21:13:53.899] guide: guide-told-720p: open the Guide
+[21:14:07.950] guide: XAM's surface 852x480, pitch 864, copied
+[21:14:18.817] exit: status 0, launching launch:\xbstore.xex

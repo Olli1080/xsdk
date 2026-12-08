@@ -225,6 +225,9 @@ Agreed and done on 2026-10-14: docs/scope/networking.md.
 asks for them, through glslang and xost's compiler in C, both on the console. Agreed in outline on 2026-10-14:
 docs/scope/shader-compiling.md.
 
+**A 1920x1080 display mode**, a scope of its own: `XSDK_DISPLAY_1080P`, shown one to one on a 1080p widescreen output.
+Agreed on 2026-12-08, after tests/probe_1080p.c (HARDWARE.md, "A 1920x1080 front buffer shows one to one").
+
 **Waiting for a use** (CODE_GUIDELINES.md 1.2), each a milestone when something running on xsdk needs it, or, since
 2026-10-15, as XDK parity with a test that exercises all of it on the console: render targets of 64 bits a pixel and
 resolves into other formats (Xenia's ColorRenderTargetFormat); 128-bit textures (`k_32_32_32_32_FLOAT`); clearing eDRAM

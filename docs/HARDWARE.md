@@ -116,6 +116,7 @@ Putting a surface on screen, VdSetDisplayMode, the scaler, 720p and letterboxing
 - 720p at 720p output, and 720p done, item 10 (2026-10-10)
 - Ten minutes of paced frames at 720p (2026-10-10)
 - Letterboxing, milestone 54 step 5 (2026-10-20)
+- A 1920x1080 front buffer shows one to one (2026-12-07)
 
 ### [Resolves, the cleared screen and the first triangle](hardware/resolves-and-the-first-triangle.md)
 

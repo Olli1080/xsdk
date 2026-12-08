@@ -18,6 +18,10 @@ typedef struct {
 	XsdkShader pixel;
 	volatile uint32_t *vertices;
 	uint32_t argb;
+	// Set after bar_scene_open for a 1920x1080 frame, the bar scaled with it; resolves must then leave depth alone.
+	bool full;
+	// The 1920x1080 frame's first eDRAM tile; bar_scene_open gives the one the Guide leaves alone.
+	uint32_t color_tile;
 } BarScene;
 
 bool bar_scene_open(BarScene *scene, uint32_t argb);

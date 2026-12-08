@@ -18,6 +18,9 @@ typedef enum {
 	XSDK_DISPLAY_720P,
 	// The kernel's own front buffer and scaling, 640x480 on the console tested.
 	XSDK_DISPLAY_KERNEL,
+	// 1920x1080, shown 1:1, where the output is 1920x1080 progressive widescreen; else as XSDK_DISPLAY_720P, so draw at
+	// the size returned. eDRAM holds its colour or its depth, not both (docs/GUIDE.md, "1920x1080").
+	XSDK_DISPLAY_1080P,
 } XsdkDisplayMode;
 
 // Takes the display and returns the front buffer's size; STATUS_NOT_SUPPORTED where there is none, as in Xenia.

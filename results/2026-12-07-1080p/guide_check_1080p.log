@@ -1,0 +1,33 @@
+[20:51:16.553] log: game:\guide_check.log
+[20:51:16.553] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\guide_1080p\guide_check.xex
+[20:51:16.553] log: also over UDP to 192.168.1.196:7371
+[20:51:16.553] guide: open the Guide and close it, twice, then press Back
+[20:51:16.600] display: 1280x720 scaled to the 1920x1080 output
+[20:51:16.657] display: the line counter reached 720 after 32197 us
+[20:51:18.928] display: 1920x1080 shown 1:1 to the 1920x1080 output
+[20:51:18.973] display: the line counter reached 1080 after 27141 us
+[20:51:18.975] guide: GPU 0x00000000, display 1920x1080, listener F8000004
+[20:51:18.975] PASS: guide: GPU, scene and present open, and a listener
+[20:51:18.975] guide: the Guide closed at 0 ms, frame 0: XAM drew 0 frames, its surface showed 0; 0 flips, 0 missed, longest wait 0 us
+[20:52:23.425] guide: the Guide opened at 64450 ms, frame 3868: XAM drew 0 frames, its surface showed 0; 3867 flips, 0 missed, longest wait 17989 us
+[20:52:29.725] guide: the Guide closed at 70750 ms, frame 4246: XAM drew 378 frames, its surface showed 378; 4245 flips, 0 missed, longest wait 17989 us
+[20:52:30.607] guide: the Guide opened at 71632 ms, frame 4299: XAM drew 379 frames, its surface showed 379; 4298 flips, 0 missed, longest wait 17989 us
+[20:52:32.506] guide: the Guide closed at 73532 ms, frame 4413: XAM drew 493 frames, its surface showed 493; 4412 flips, 0 missed, longest wait 19968 us
+[20:52:33.242] guide: the Guide opened at 74266 ms, frame 4457: XAM drew 494 frames, its surface showed 494; 4456 flips, 0 missed, longest wait 19968 us
+[20:52:34.592] guide: the Guide closed at 75617 ms, frame 4538: XAM drew 575 frames, its surface showed 575; 4537 flips, 0 missed, longest wait 19968 us
+[20:52:35.157] guide: the Guide opened at 76182 ms, frame 4572: XAM drew 576 frames, its surface showed 576; 4571 flips, 0 missed, longest wait 19968 us
+[20:52:36.458] guide: the Guide closed at 77483 ms, frame 4650: XAM drew 654 frames, its surface showed 654; 4649 flips, 0 missed, longest wait 19968 us
+[20:52:36.941] guide: the Guide opened at 77967 ms, frame 4679: XAM drew 655 frames, its surface showed 655; 4678 flips, 0 missed, longest wait 19968 us
+[20:52:44.124] guide: the Guide closed at 85147 ms, frame 5110: XAM drew 1086 frames, its surface showed 1086; 5109 flips, 0 missed, longest wait 19968 us
+[20:52:44.640] guide: the Guide opened at 85665 ms, frame 5141: XAM drew 1087 frames, its surface showed 1087; 5140 flips, 0 missed, longest wait 19968 us
+[20:56:13.744] guide: the Guide closed at 294764 ms, frame 17687: XAM drew 13633 frames, its surface showed 13633; 17686 flips, 0 missed, longest wait 19968 us
+[20:56:19.706] guide: done at 300731 ms, frame 18046: XAM drew 13633 frames, its surface showed 13633; 18044 flips, 0 missed, longest wait 19968 us
+[20:56:19.740] PASS: guide: every frame queued in time
+[20:56:19.741] PASS: guide: the Guide opened and closed twice
+[20:56:19.741] PASS: guide: XAM drew the Guide over frames
+[20:56:19.741] PASS: guide: XAM's surface showed in their place
+[20:56:19.741] PASS: guide: the title's own frames showed again after it closed
+[20:56:19.742] PASS: guide: every frame resolved with its bar
+[20:56:19.796] PASS: guide: GPU close
+[20:56:19.796] guide: 8 passed, 0 failed
+[20:56:19.797] exit: status 0

@@ -12,7 +12,7 @@
 #include "xsdk/thread.h"
 
 // Shows a 1280x720 image on the SDK's scaling long enough for a capture, and checks the scaler's settings, then
-// letterboxing's, forced, through the present.
+// letterboxing's, forced, through the present, and the 1920x1080 mode's.
 
 enum {
 	WIDTH = 1280,
@@ -40,6 +40,10 @@ enum {
 	LETTERBOX_TOP = 128,
 	LETTERBOX_BUFFERS = 2,
 	LETTERBOX_FRAMES = 10,
+	FULL_WIDTH = 1920,
+	FULL_HEIGHT = 1080,
+	// Past the tiles the Guide draws in.
+	FULL_COLOR_TILE = 416,
 	BEGIN_TIMEOUT_MS = 1000,
 	// Opaque black as present fills its buffers, and the columns read on each row.
 	STORED_BLACK = 0x000000FF,
@@ -118,16 +122,16 @@ static void read_scaler(uint32_t *values)
 		values[i] = probe_gpu_registers[scaler_registers[i]];
 }
 
-// What the scaler should read back for a 1280-wide surface this high on this output, worked out apart from
-// src/display.c.
-static void expect_scaler(const VIDEO_MODE *video, uint32_t height, const uint32_t *start, uint32_t *expected)
+// What the scaler should read back for a surface of this size on this output, worked out apart from src/display.c.
+static void expect_scaler(
+	const VIDEO_MODE *video, uint32_t width, uint32_t height, const uint32_t *start, uint32_t *expected)
 {
-	const uint32_t horizontal = (uint32_t)(((uint64_t)WIDTH << SCALE_ONE_LOG2) / video->display_width);
+	const uint32_t horizontal = (uint32_t)(((uint64_t)width << SCALE_ONE_LOG2) / video->display_width);
 	const uint32_t vertical = (uint32_t)(((uint64_t)height << SCALE_ONE_LOG2) / video->display_height);
-	expected[SCALER_ENABLE] = video->display_width != WIDTH || video->display_height != height;
+	expected[SCALER_ENABLE] = video->display_width != width || video->display_height != height;
 	expected[SCALER_TAP_CONTROL] = TWO_TAPS;
-	expected[VIEWPORT_SIZE] = WIDTH << 16 | height;
-	expected[VIEWPORT_WIDTH_QUARTER] = WIDTH / 4 - 1;
+	expected[VIEWPORT_SIZE] = width << 16 | height;
+	expected[VIEWPORT_WIDTH_QUARTER] = width / 4 - 1;
 	expected[HORIZONTAL_FILTER] = start[HORIZONTAL_FILTER] | BUILT_IN_FILTER;
 	expected[HORIZONTAL_SCALE] = horizontal & SCALE_KEPT;
 	// 2 taps: (scale + 3) / 2 (docs/HARDWARE.md, "What AMD's code says about the scaler").
@@ -233,7 +237,7 @@ static void check_letterbox(const VIDEO_MODE *video, const uint32_t *start)
 	uint32_t values[SCALER_REGISTERS];
 	read_scaler(values);
 	uint32_t expected[SCALER_REGISTERS];
-	expect_scaler(video, LETTERBOX_HEIGHT, start, expected);
+	expect_scaler(video, WIDTH, LETTERBOX_HEIGHT, start, expected);
 	const bool surface = probe_gpu_registers[D1GRPH_PITCH] == WIDTH && probe_gpu_registers[D1GRPH_X_END] == WIDTH &&
 		probe_gpu_registers[D1GRPH_Y_END] == LETTERBOX_HEIGHT;
 	if (shown && !surface)
@@ -250,6 +254,81 @@ static void check_letterbox(const VIDEO_MODE *video, const uint32_t *start)
 	read_scaler(values);
 	check("scale: letterboxing's scaler is taken back as the present closes",
 		scaler_matches(values, start, "letterbox closed", true));
+}
+
+// The left edge, the middle and the right edge of every row of the 1920x1080 frame hold its colour.
+static bool full_frame_holds(uint32_t address)
+{
+	volatile const uint32_t *const buffer = xsdk_present_pixels(address);
+	const uint32_t columns[COLUMNS] = { 0, FULL_WIDTH / 2, FULL_WIDTH - 1 };
+	uint32_t wrong = 0;
+	for (uint32_t y = 0; y < FULL_HEIGHT; y++) {
+		for (uint32_t i = 0; i < COLUMNS; i++) {
+			const uint32_t held = buffer[tiled_index(columns[i], y, FULL_WIDTH)];
+			if (held == __builtin_bswap32(BACKGROUND))
+				continue;
+			if (wrong < MAX_WRONG_LOGGED)
+				xsdk_log_write(
+					"scale: 1080p: row %u, column %u held %08X", (unsigned)y, (unsigned)columns[i], (unsigned)held);
+			wrong++;
+		}
+	}
+	return wrong == 0;
+}
+
+// On a 1080p widescreen output the 1080p mode presents 1920x1080 with the scaler off, eDRAM holding its colour alone.
+static void check_full_mode(const VIDEO_MODE *video, const uint32_t *start)
+{
+	uint32_t width = 0;
+	uint32_t height = 0;
+	const NTSTATUS status = xsdk_present_open(XSDK_DISPLAY_1080P, LETTERBOX_BUFFERS, 1, &width, &height);
+	const bool full =
+		video->display_width == FULL_WIDTH && video->display_height == FULL_HEIGHT && video->is_widescreen;
+	check("scale: the 1080p mode gives 1920x1080 on a 1080p widescreen output, else 1280x720",
+		NT_SUCCESS(status) && width == (full ? FULL_WIDTH : WIDTH) && height == (full ? FULL_HEIGHT : HEIGHT));
+	uint32_t presented = 0;
+	uint32_t address = 0;
+	if (NT_SUCCESS(status) && width == FULL_WIDTH) {
+		xsdk_gpu_set_resolve_clears(true, false);
+		for (; presented < LETTERBOX_FRAMES && NT_SUCCESS(xsdk_present_begin(&address, BEGIN_TIMEOUT_MS));
+			presented++) {
+			// Each frame holds the colour the resolve before it cleared to.
+			xsdk_gpu_set_target_at(FULL_WIDTH, FULL_HEIGHT, FULL_COLOR_TILE, 0);
+			xsdk_gpu_resolve(address, FULL_WIDTH, FULL_HEIGHT, BACKGROUND);
+			xsdk_present_end();
+		}
+		xsdk_gpu_set_resolve_clears(true, true);
+		XsdkPresentStats stats;
+		test_present_stats_at_last_flip(presented, &stats);
+		const bool shown = presented == LETTERBOX_FRAMES && stats.flips == LETTERBOX_FRAMES;
+		uint32_t values[SCALER_REGISTERS];
+		read_scaler(values);
+		uint32_t expected[SCALER_REGISTERS];
+		expect_scaler(video, FULL_WIDTH, FULL_HEIGHT, start, expected);
+		const bool surface = probe_gpu_registers[D1GRPH_PITCH] == FULL_WIDTH &&
+			probe_gpu_registers[D1GRPH_X_END] == FULL_WIDTH && probe_gpu_registers[D1GRPH_Y_END] == FULL_HEIGHT;
+		check("scale: 1080p, the display shows a 1920x1080 front buffer with the scaler off",
+			shown && surface && !values[SCALER_ENABLE] && scaler_matches(values, expected, "1080p", true));
+		xsdk_log_write("scale: 1080p: %u flips, %u missed, %u late", (unsigned)stats.flips, (unsigned)stats.missed,
+			(unsigned)stats.late);
+		check("scale: 1080p, no flip came late", shown && !stats.late);
+		check("scale: 1080p, the front buffer holds the frame on every row", shown && full_frame_holds(address));
+	}
+	if (NT_SUCCESS(status))
+		xsdk_present_close();
+	// A 4:3 screen, forced here, isn't given 1920x1080.
+	xsdk_display_force_letterbox(true);
+	const NTSTATUS narrow = xsdk_display_open(XSDK_DISPLAY_1080P, &width, &height);
+	xsdk_display_force_letterbox(false);
+	check("scale: the 1080p mode gives 1280x720 where the frame is to be letterboxed",
+		NT_SUCCESS(narrow) && width == WIDTH && height == HEIGHT);
+	if (NT_SUCCESS(narrow))
+		xsdk_display_close();
+	(void)xsdk_thread_sleep(SETTLE_MS);
+	uint32_t values[SCALER_REGISTERS];
+	read_scaler(values);
+	check("scale: the 1080p mode's scaler is taken back as the present closes",
+		scaler_matches(values, start, "1080p closed", true));
 }
 
 void test_scale(void)
@@ -269,7 +348,7 @@ void test_scale(void)
 	uint32_t start[SCALER_REGISTERS];
 	read_scaler(start);
 	uint32_t expected[SCALER_REGISTERS];
-	expect_scaler(&video, HEIGHT, start, expected);
+	expect_scaler(&video, WIDTH, HEIGHT, start, expected);
 	// The kernel's own 640x480 scaling must fail the comparison, or it would pass anything.
 	check("scale: the kernel's own scaler settings fail the check", !scaler_matches(start, expected, "", false));
 	uint32_t width = 0;
@@ -302,6 +381,7 @@ void test_scale(void)
 	if (has_display) {
 		check_kernel_mode(start);
 		check_letterbox(&video, start);
+		check_full_mode(&video, start);
 	}
 	check("scale: GPU close", NT_SUCCESS(xsdk_gpu_close()));
 }

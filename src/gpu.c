@@ -661,6 +661,7 @@ bool xsdk_gpu_swap(volatile const uint32_t *front_buffer, uint32_t width, uint32
 		.width = shown_width,
 		.height = shown_height,
 		.pitch = (shown_width + SURFACE_PITCH_ALIGNMENT - 1) & ~(uint32_t)(SURFACE_PITCH_ALIGNMENT - 1),
+		.pixels = (volatile const uint32_t *)address,
 	};
 	return true;
 }

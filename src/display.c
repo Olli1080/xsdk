@@ -22,7 +22,8 @@ enum {
 	D1GRPH_Y_END = 0x184E,
 	DC_LUT_RW_MODE = 0x1921,
 	DC_LUT_RW_INDEX = 0x1922,
-	// Each write sets the entry at DC_LUT_RW_INDEX, 10 bits a channel, and moves the index on (radeon:avivo_crtc_load_lut).
+	// Each write sets the entry at DC_LUT_RW_INDEX, 10 bits a channel, and moves the index on
+	// (radeon:avivo_crtc_load_lut).
 	DC_LUT_30_COLOR = 0x1925,
 	DC_LUT_WRITE_EN_MASK = 0x1927,
 	DC_LUT_AUTOFILL = 0x1928,
@@ -54,6 +55,8 @@ enum {
 	LUT_ENTRIES = 256,
 	WIDTH_720P = 1280,
 	HEIGHT_720P = 720,
+	WIDTH_1080P = 1920,
+	HEIGHT_1080P = 1080,
 	SCALE_ONE_LOG2 = 24,
 	// 2 taps each way through the built-in filter, the only setting that scaled whole (docs/HARDWARE.md).
 	TWO_TAPS = 0x101,
@@ -95,9 +98,10 @@ static const uint32_t scaler_registers[SCALER_REGISTERS] = { AVIVO_D1SCL_SCALER_
 	UNKNOWN_1972 };
 
 static bool is_open;
+static uint32_t mode_width;
 static uint32_t mode_height;
 static Surface old_surface;
-// Set while the title's front buffer is 1280x720 on the SDK's scaling rather than the kernel's.
+// Set while the title's front buffer is shown on the SDK's scaling rather than the kernel's.
 static bool scaling;
 // Set where the screen is 4:3, or the title forced it, for xsdk_present to letterbox its frames.
 static bool letterboxed;
@@ -140,8 +144,8 @@ static void blank_lut(void)
 		gpu_registers[DC_LUT_30_COLOR] = 0;
 }
 
-// At title start the display scans XAM's surface at address 0, whatever memory holds there, and only the black LUT keeps
-// it off the screen; so the LUT fills once the title's own surface has taken, not when the display opens.
+// At title start the display scans XAM's surface at address 0, whatever memory holds there, and only the black LUT
+// keeps it off the screen; so the LUT fills once the title's own surface has taken, not when the display opens.
 static NTSTATUS fill_lut_once(NTSTATUS shown)
 {
 	if (!NT_SUCCESS(shown) || lut_filled)
@@ -185,13 +189,13 @@ static void plan_values(uint32_t width, uint32_t height, uint32_t *values)
 	values[VERTICAL_PHASE] = phase(vertical);
 }
 
-// Plans 1280x720 filling the output.
-static bool plan_scaler(void)
+// Plans the mode's front buffer filling the output, and notes its size.
+static bool plan_scaler(XsdkDisplayMode mode)
 {
 	VIDEO_MODE video;
 	VdQueryVideoMode(&video);
 	if (video.is_interlaced || !video.display_width || !video.display_height) {
-		xsdk_log_write("display: the output is %ux%u, interlaced %u, which 1280x720 isn't tried on; the kernel's mode",
+		xsdk_log_write("display: the output is %ux%u, interlaced %u, which no mode is tried on; the kernel's mode",
 			(unsigned)video.display_width, (unsigned)video.display_height, (unsigned)video.is_interlaced);
 		return false;
 	}
@@ -200,9 +204,15 @@ static bool plan_scaler(void)
 	output_width = video.display_width;
 	output_height = video.display_height;
 	letterboxed = !video.is_widescreen || letterbox_forced;
-	plan_values(WIDTH_720P, HEIGHT_720P, new_scaler);
-	xsdk_log_write("display: 1280x720 %s to the %ux%u output", new_scaler[SCALER_ENABLE] ? "scaled" : "shown 1:1",
-		(unsigned)video.display_width, (unsigned)video.display_height);
+	// 1920x1080 only 1:1, as scaling it down or letterboxing it isn't tried.
+	const bool full =
+		mode == XSDK_DISPLAY_1080P && !letterboxed && output_width == WIDTH_1080P && output_height == HEIGHT_1080P;
+	mode_width = full ? WIDTH_1080P : WIDTH_720P;
+	mode_height = full ? HEIGHT_1080P : HEIGHT_720P;
+	plan_values(mode_width, mode_height, new_scaler);
+	xsdk_log_write("display: %ux%u %s to the %ux%u output", (unsigned)mode_width, (unsigned)mode_height,
+		new_scaler[SCALER_ENABLE] ? "scaled" : "shown 1:1", (unsigned)video.display_width,
+		(unsigned)video.display_height);
 	if (letterboxed)
 		xsdk_log_write("display: xsdk_present letterboxes its frames, as %s",
 			video.is_widescreen ? "the title asks" : "the screen is 4:3");
@@ -256,11 +266,14 @@ NTSTATUS xsdk_display_open(XsdkDisplayMode mode, uint32_t *width, uint32_t *heig
 		.x_end = gpu_registers[D1GRPH_X_END],
 		.y_end = gpu_registers[D1GRPH_Y_END],
 	};
-	scaling = mode == XSDK_DISPLAY_720P && plan_scaler();
+	scaling = mode != XSDK_DISPLAY_KERNEL && plan_scaler(mode);
 	scaler_applied = false;
-	*width = scaling ? WIDTH_720P : viewport >> 16;
-	*height = scaling ? HEIGHT_720P : viewport & 0xFFFF;
-	mode_height = *height;
+	if (!scaling) {
+		mode_width = viewport >> 16;
+		mode_height = viewport & 0xFFFF;
+	}
+	*width = mode_width;
+	*height = mode_height;
 	is_open = true;
 	return STATUS_SUCCESS;
 }
@@ -330,7 +343,7 @@ NTSTATUS xsdk_display_show(uint32_t address, uint32_t pitch_pixels)
 	const Surface surface = { .address = address, .pitch = pitch_pixels, .x_end = pitch_pixels, .y_end = mode_height };
 	if (!scaling)
 		return fill_lut_once(apply(&surface));
-	DisplaySize size = { .pitch = pitch_pixels, .width = WIDTH_720P, .height = mode_height };
+	DisplaySize size = { .pitch = pitch_pixels, .width = mode_width, .height = mode_height };
 	memcpy(size.scaler, new_scaler, sizeof size.scaler);
 	return xsdk_display_show_sized(address, &size);
 }
@@ -345,7 +358,7 @@ NTSTATUS xsdk_display_show_sized(uint32_t address, const DisplaySize *size)
 	shown_size = *size;
 	if (scaler_applied)
 		return fill_lut_once(apply(&surface));
-	// Not at open, while XAM's 640x480 surface still shows: the scaler changes with the first 1280x720 surface.
+	// Not at open, while XAM's 640x480 surface still shows: the scaler changes with the title's first surface.
 	write_scaler(size->scaler);
 	scaler_applied = true;
 	const NTSTATUS status = apply(&surface);

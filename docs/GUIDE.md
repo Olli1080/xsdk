@@ -39,7 +39,7 @@ out once it returns, and at exit, as one left in place froze the console as the 
 | `xsdk_splash_show(ms)` | nothing: fades the logo in, holds it `ms` from the start, lets the GPU and the display go | itself | one, before `xsdk_gpu_open` |
 | `xsdk_gpu_open()` | the GPU taken from XAM's D3D device, its ring and xsdk's set-up | `xsdk_gpu_close`, or exit | drawing |
 | `xsdk_splash_begin()` | the logo up on a 1280x720 display, the GPU open | `xsdk_splash_end`, or `xsdk_present_open` taking the display over, the logo staying until its first frame | drawing |
-| `xsdk_present_open(mode, buffers, interval, &w, &h)` | the display at `w` by `h`, 1280x720 in `XSDK_DISPLAY_720P`, scaled to the output; 2 to 4 front buffers, 1280x960 on a 4:3 screen, the frame on rows 128 to 847 between black bars; frames paced to vblank, each shown `interval` vblanks | `xsdk_present_close`, or exit | drawing |
+| `xsdk_present_open(mode, buffers, interval, &w, &h)` | the display at `w` by `h`, 1280x720 in `XSDK_DISPLAY_720P`, scaled to the output, or 1920x1080 in `XSDK_DISPLAY_1080P` (below); 2 to 4 front buffers, 1280x960 on a 4:3 screen, the frame on rows 128 to 847 between black bars; frames paced to vblank, each shown `interval` vblanks | `xsdk_present_close`, or exit | drawing |
 | `xsdk_present_begin(&address, ms)` | the GPU address to resolve the next frame into, once its buffer is off screen; 128 rows into the buffer where letterboxed | `xsdk_present_end` | drawing |
 | `xsdk_present_end()` | the frame queued, shown at a vblank once the GPU has finished it | | drawing |
 | `xsdk_present_close()` | nothing: waits for the queued frames, closes the display, frees the buffers | | drawing |
@@ -64,6 +64,22 @@ to 847, and the scaler fills the screen with it, so the frame keeps its shape. T
 `xsdk_present_begin`, `xsdk_present_pixels` and `xsdk_present_buffer_address` give the frame's address, not the
 buffer's. `xsdk_display_force_letterbox` is a test hook that letterboxes on any screen, which squashes the picture on
 a widescreen one (docs/HARDWARE.md, "Letterboxing, milestone 54 step 5").
+
+### 1920x1080
+
+`XSDK_DISPLAY_1080P` gives 1920x1080, shown one to one, where the output is 1920x1080, progressive and widescreen.
+Anywhere else it does what `XSDK_DISPLAY_720P` does, so draw at the size returned (docs/HARDWARE.md, "A 1920x1080 front
+buffer shows one to one").
+
+- **eDRAM holds its colour or its depth, not both:** the colour takes 1632 of 2048 tiles. A title without depth calls
+  `xsdk_gpu_set_target_at(1920, 1080, 416, 0)` for its target, as `xsdk_gpu_set_target` asserts at this size, and
+  `xsdk_gpu_set_resolve_clears(true, false)`, so a resolve's depth clear doesn't land on the colour. With depth, draw
+  in tiled passes (`xsdk_gpu_begin_tiles`).
+- **The colour goes at tile 416, the last 1632,** because XAM draws the Guide in eDRAM's first tiles between a title's
+  frames: from tile 0 the title's frame holds the Guide's leftovers in its top 220 lines (docs/HARDWARE.md, the same
+  section).
+- **A splash ends as the present opens,** its display being 1280x720: the screen is black until the first frame.
+- **Each frame has 2.25 times the pixels** of 1280x720 to fill and resolve.
 
 ## Memory the GPU reads
 
@@ -199,7 +215,9 @@ until a resolve copies it out, and the resolve then clears eDRAM for the next fr
 - **After a resolve, set everything again:** the target, the depth test, the shaders and their literals, and slot 0's
   texture. Float constants stay. A draw after a resolve before `xsdk_gpu_set_target` stops at an assert.
 - **What a frame shows is the clear before it:** a resolve copies eDRAM, then clears it, so the next frame's draws land
-  on that clear. The first frame after `xsdk_gpu_open` lands on whatever eDRAM held.
+  on that clear. The first frame after `xsdk_gpu_open` lands on whatever eDRAM held. While the Guide is open, XAM draws
+  in eDRAM's first tiles as each frame is presented, so what a resolve cleared there is gone by the next frame; a
+  1280x720 target's depth lies there (docs/HARDWARE.md, "A 1920x1080 front buffer shows one to one").
 - **A resolve's width is a multiple of 32.** Targets past eDRAM's 10 MiB, such as 1920x1080 with depth, go in tiled
   passes (`xsdk_gpu_begin_tiles`); 2 and 4 samples, several targets and float formats are `xsdk_gpu_set_target_samples`,
   `xsdk_gpu_set_targets` and `xsdk_gpu_set_targets_samples`, which takes 16_16_FLOAT, 16_16_16_16_FLOAT and 32_FLOAT at

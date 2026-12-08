@@ -93,7 +93,7 @@ PROBES := probe_spin probe_print probe_cp probe_ring probe_interrupt probe_expor
 	probe_display probe_guide probe_resolve probe_triangle probe_vblank probe_720p probe_constants probe_mip_tail \
 	probe_draw_after_resolve probe_pixel_rate probe_unroll probe_hiz probe_net probe_texel_rate probe_draw_cost \
 	probe_gpu_draw_cost probe_fault probe_depth_export probe_queries probe_occlusion probe_objects probe_exec probe_query_memory \
-	probe_audio probe_byterev probe_exfat_seam probe_exfat_write probe_mass_speed probe_dump_launch probe_hdd_security probe_storage_state probe_xam_exports probe_signin probe_profile_create probe_large_file probe_cpp_files probe_thread_local probe_async_timing probe_stacktrace probe_text_colour
+	probe_audio probe_byterev probe_exfat_seam probe_exfat_write probe_mass_speed probe_dump_launch probe_hdd_security probe_storage_state probe_xam_exports probe_signin probe_profile_create probe_large_file probe_cpp_files probe_thread_local probe_async_timing probe_stacktrace probe_text_colour probe_1080p probe_1080p_bar probe_1080p_guide
 # vulkan4xenon milestone 28's tries at the sample counts, a probe_occlusion_<try>.xex each, in the order to run them
 # (results/2026-10-16-vulkan4xenon-milestone-28/builds.sh); outside all.
 OCCLUSION_TRIES := registers viz_query reset reset_copy reset_event flush resolve no_counters group_all group_clock \
@@ -236,6 +236,21 @@ $(BUILD)/probe_thread_local.elf: $(PROBE_THREAD_LOCAL_OBJECTS) $(BUILD)/libxsdk.
 # std::stacktrace with names: probe_stacktrace always links the ELF reader, as XSDK_STACKTRACE=elf does.
 $(BUILD)/probe_stacktrace.elf: $(BUILD)/tests/probe_stacktrace.o $(BUILD)/libxsdk.a src/xsdk.ld
 	$(CC) $(LDFLAGS) -o $@ $(BUILD)/tests/probe_stacktrace.o $(STACKTRACE_ELF) $(LIBS)
+
+# Includes src/gpu_private.h, for the display's plan for a size of its own.
+$(BUILD)/tests/probe_1080p.o: CFLAGS += -Isrc
+PROBE_1080P_OBJECTS := $(BUILD)/tests/probe_1080p.o $(BUILD)/tests/log_image.o
+$(BUILD)/probe_1080p.elf: $(PROBE_1080P_OBJECTS) $(BUILD)/libxsdk.a src/xsdk.ld
+	$(CC) $(LDFLAGS) -o $@ $(PROBE_1080P_OBJECTS) $(LIBS)
+
+PROBE_1080P_BAR_OBJECTS := $(BUILD)/tests/probe_1080p_bar.o $(BUILD)/tests/bar_scene.o
+$(BUILD)/probe_1080p_bar.elf: $(PROBE_1080P_BAR_OBJECTS) $(BUILD)/libxsdk.a src/xsdk.ld
+	$(CC) $(LDFLAGS) -o $@ $(PROBE_1080P_BAR_OBJECTS) $(LIBS)
+
+PROBE_1080P_GUIDE_OBJECTS := $(BUILD)/tests/probe_1080p_guide.o $(BUILD)/tests/bar_scene.o $(BUILD)/tests/log_image.o
+$(BUILD)/tests/probe_1080p_guide.o: CFLAGS += -Isrc
+$(BUILD)/probe_1080p_guide.elf: $(PROBE_1080P_GUIDE_OBJECTS) $(BUILD)/libxsdk.a src/xsdk.ld
+	$(CC) $(LDFLAGS) -o $@ $(PROBE_1080P_GUIDE_OBJECTS) $(LIBS)
 
 PROBE_TEXT_COLOUR_OBJECTS := $(BUILD)/tests/probe_text_colour.o $(BUILD)/tests/log_image.o
 $(BUILD)/tests/probe_text_colour.o: CFLAGS += -Isrc

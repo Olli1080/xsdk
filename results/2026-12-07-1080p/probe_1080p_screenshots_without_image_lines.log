@@ -1,0 +1,13 @@
+[20:23:46.401] log: game:\probe_1080p.log
+[20:23:46.401] log: named after \Device\Harddisk0\Partition1\Apps\xbstore\tests\1080p\probe_1080p.xex
+[20:23:46.401] log: also over UDP to 192.168.1.196:7371
+[20:23:46.402] 1080p: a 1920x1080 front buffer shown one to one
+[20:23:46.450] display: 1280x720 scaled to the 1920x1080 output
+[20:23:46.451] PASS: the output is 1920x1080 progressive
+[20:23:46.453] 1080p: a 1920x1080 colour target takes 1632 of 2048 eDRAM tiles
+[20:23:46.455] PASS: the GPU finishes two 1920x1080 resolves
+[20:23:46.900] PASS: every pixel of the resolved target is the clear colour
+[20:23:55.600] display: the line counter reached 1080 after 28066 us
+[20:23:55.641] 1080p: showing 1920x1080: scaler 0, viewport 1920x1080, pitch 1920, highest line 1126
+[20:23:55.642] PASS: the viewport and pitch are the picture's
+[20:23:55.642] PASS: the scaler is off for 1920x1080 and on for 1280x720
