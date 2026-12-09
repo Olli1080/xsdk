@@ -411,6 +411,13 @@ extern const char *const ExLoadedImageName;
 // (docs/HARDWARE.md, "XAM's sockets and loader, milestone 56"); in Xenia "default.xex" in quotes, then its --cl option
 // (xenia:src/xenia/kernel/xboxkrnl/xboxkrnl_module.cc:187-204).
 extern const char *const ExLoadedCommandLine;
+// A message to the system management controller, 16 bytes with the command in the first, and its answer when response
+// isn't NULL (xenia:src/xenia/kernel/xboxkrnl/xboxkrnl_hal.cc, HalSendSMCMessage; the commands in xenia:
+// src/xenia/kernel/smc.h). Command 0x07 asks for the temperatures: the answer's bytes 1-8 are four 16-bit little-endian
+// values, CPU, GPU, eDRAM and board, each in 1/256 degrees Celsius (smc.h X_TEMPERATURE_DATA; libxenon:
+// libxenon/drivers/xenon_smc/xenon_smc.c, xenon_smc_query_sensors). Xenia answers with fixed values; the console's
+// own are unverified until a hardware run.
+void HalSendSMCMessage(void *message, void *response);
 NTSTATUS KeDelayExecutionThread(uint32_t processor_mode, uint32_t alertable, const int64_t *interval);
 // Xenia returns it as 32 bits (xenia:src/xenia/kernel/xboxkrnl/xboxkrnl_threading.cc:312-315).
 uint64_t KeQueryPerformanceFrequency(void);
